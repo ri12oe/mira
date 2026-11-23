@@ -1,5 +1,7 @@
 import { AppText } from "@/components/app-test";
 import { InviteHero } from "@/components/invite-hero";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import { PrimaryButton } from "@/components/primary-button";
 import { Rise } from "@/components/rise";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import type { InviteStatus } from "@/hooks/use-invite";
@@ -232,51 +234,45 @@ export function InviteWaiting({
 
         <View style={styles.footer}>
           {manual && confirmFailed && (
-            <AppText style={styles.confirmProblem} accessibilityRole="alert">
-              {confirmFailed === "offline"
-                ? "We couldn't reach Mira. Check that you're online, then try again."
-                : "We couldn't confirm that. Please try again in a moment."}
-            </AppText>
+            <View style={styles.confirmProblemRow} accessibilityRole="alert">
+              <AlertCircleIcon size={20} color={Colors.alertDeep} />
+              <AppText style={styles.confirmProblem}>
+                {confirmFailed === "offline"
+                  ? "We couldn't reach Mira. Check that you're online, then try again."
+                  : "We couldn't confirm that. Please try again in a moment."}
+              </AppText>
+            </View>
           )}
+          {/* Free mode: confirming the YES is a deliberate, outlined button, not the big one */}
           {manual && (
             <Pressable
-              style={({ pressed }) => [styles.button, confirming && styles.buttonBusy, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.button, styles.buttonSecondary, pressed && styles.pressedSecondary]}
               onPress={onConfirm}
               disabled={confirming}
               accessibilityRole="button"
+              accessibilityLabel={replied}
+              accessibilityHint="Starts the daily check-ins"
               accessibilityState={{ busy: confirming, disabled: confirming }}
             >
-              {confirming && <ActivityIndicator color={Colors.white} />}
-              <AppText style={styles.buttonText}>{replied}</AppText>
+              {confirming && <ActivityIndicator color={INK} />}
+              <AppText style={[styles.buttonText, styles.buttonTextSecondary]}>{replied}</AppText>
             </Pressable>
           )}
-          {status === "failed" && (
-            <Pressable
-              style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-              onPress={onRetry}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.buttonText}>Try again</AppText>
-            </Pressable>
+          {status === "failed" ? (
+            <>
+              <PrimaryButton label="Try again" onPress={onRetry} />
+              <Pressable
+                style={({ pressed }) => [styles.button, styles.buttonSecondary, pressed && styles.pressedSecondary]}
+                onPress={onDashboard}
+                accessibilityRole="button"
+                accessibilityLabel="Go to my dashboard"
+              >
+                <AppText style={[styles.buttonText, styles.buttonTextSecondary]}>Go to my dashboard</AppText>
+              </Pressable>
+            </>
+          ) : (
+            <PrimaryButton label="Go to my dashboard" onPress={onDashboard} />
           )}
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              (status === "failed" || manual) && styles.buttonSecondary,
-              pressed && styles.pressed,
-            ]}
-            onPress={onDashboard}
-            accessibilityRole="button"
-          >
-            <AppText
-              style={[
-                styles.buttonText,
-                (status === "failed" || manual) && styles.buttonTextSecondary,
-              ]}
-            >
-              Go to my dashboard
-            </AppText>
-          </Pressable>
           {waiting && (
             <AppText style={styles.leaveNote}>
               {manual
@@ -317,7 +313,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   pill: {
-    height: 32,
+    minHeight: 32,
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: PILL_WAIT_BG,
@@ -346,7 +343,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: INK,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
@@ -406,6 +403,7 @@ const styles = StyleSheet.create({
     color: INK,
     fontFamily: FigtreeFont.bold,
     fontSize: 16,
+    lineHeight: 21,
   },
   stepLabelMuted: {
     color: SUBTITLE,
@@ -446,20 +444,19 @@ const styles = StyleSheet.create({
     marginTop: "auto",
     gap: 10,
   },
+  // Outlined secondary button (white, full width, grows with Bigger text)
   button: {
-    height: 60,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
+    minHeight: 60,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 999,
     flexDirection: "row",
     gap: 12,
     justifyContent: "center",
     alignItems: "center",
   },
-  buttonBusy: {
-    opacity: 0.75,
-  },
   smallButton: {
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: 14,
     borderRadius: 14,
     backgroundColor: PRIMARY,
@@ -470,23 +467,33 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.bold,
     fontSize: 15,
   },
+  confirmProblemRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
   confirmProblem: {
+    flex: 1,
     color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
-    textAlign: "center",
   },
   buttonSecondary: {
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: SURFACE,
   },
+  pressedSecondary: {
+    backgroundColor: Colors.lilacPale,
+  },
   buttonText: {
     color: Colors.white,
     fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
+    fontSize: 18,
+    lineHeight: 23,
+    textAlign: "center",
+    flexShrink: 1,
   },
   buttonTextSecondary: {
     color: INK,

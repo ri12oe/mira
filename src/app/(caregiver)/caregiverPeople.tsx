@@ -274,7 +274,7 @@ export default function CaregiverPeople() {
           </View>
           <AlertOrder
             recipientName={selected.name}
-            method={selected.method}
+            youName={yourFirstName}
             backups={selected.backups}
             onChangeBackups={setBackups}
             onEditBackup={openBackupSheet}

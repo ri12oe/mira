@@ -13,7 +13,7 @@ const PRIMARY = Colors.indigo;
 const BACKGROUND = Colors.canvas;
 const SURFACE = Colors.borderStrong;
 const LILAC = Colors.lilac;
-const MUTED = Colors.muted;
+const MUTED = Colors.slate; // placeholders: 6.6:1, the old grey was 3:1
 
 /** Appended to every invite so the recipient always knows how to opt in. */
 /** Always added after the caregiver's words (the server adds "Mira:" in front) */
@@ -346,8 +346,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   optionChip: {
-    height: 44,
-    paddingHorizontal: 14,
+    minHeight: 48,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     alignItems: "center",
     gap: 6,
     borderRadius: 999,

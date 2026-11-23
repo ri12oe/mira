@@ -12,11 +12,7 @@ import {
 } from "@/context/caregiver-setup";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
+import { StyleSheet, View } from "react-native";
 // Gesture Handler's ScrollView coordinates with the drag/swipe gestures inside it
 import { ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,16 +20,16 @@ import { StepProgress } from "@/components/step-progress";
 import { defaultInviteMessage } from "@/lib/invites";
 import { toE164 } from "@/utils/phone";
 import Svg, { Path } from "react-native-svg";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import { PrimaryButton } from "@/components/primary-button";
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
 const BACKGROUND = Colors.canvas;
 
 export default function CaregiverSetup3() {
   const {
     firstName,
-    method,
     displayName,
     phone,
     yourFirstName,
@@ -103,16 +99,18 @@ export default function CaregiverSetup3() {
           <StepProgress step={3} total={3} />
         </View>
         <View style={styles.callout}>
-          <AppText style={styles.calloutText}>Who should we alert?</AppText>
+          <AppText style={styles.calloutText} accessibilityRole="header">
+            Who should we alert?
+          </AppText>
           <AppText style={styles.calloutSubtext}>
-            If {recipientName} misses a check-in, we&apos;ll reach out in this
-            order.
+            {firstName.trim() ? `If ${firstName.trim()} misses` : "If they miss"} a check-in,
+            we&apos;ll reach out in this order.
           </AppText>
         </View>
         <AlertOrder
           style={styles.alertOrder}
           recipientName={recipientName}
-          method={method}
+          youName={yourFirstName}
           backups={backups}
           onChangeBackups={(next) => update({ backups: next })}
           onEditBackup={openEditBackup}
@@ -120,43 +118,40 @@ export default function CaregiverSetup3() {
         />
         <InviteMessage
           style={styles.invites}
-          recipientName={displayName}
+          recipientName={firstName.trim() || "them"}
           phone={phone}
           message={`${savedInvite ?? defaultInvite} ${INVITE_SUFFIX}`}
           onEdit={() => setSheet("editInvite")}
         />
         <View style={styles.buttons}>
           {badPhone && (
-            <AppText style={styles.problemText} accessibilityRole="alert">
-              {badPhone === "yours"
-                ? "Your"
-                : firstName.trim()
-                  ? `${firstName.trim()}'s`
-                  : "Their"}{" "}
-              phone
-              number in step 1 looks too short. Go back and enter all 10 digits.
-            </AppText>
+            <View style={styles.problem} accessibilityRole="alert">
+              <AlertCircleIcon size={20} color={Colors.alertText} />
+              <AppText style={styles.problemText}>
+                {badPhone === "yours"
+                  ? "Your"
+                  : firstName.trim()
+                    ? `${firstName.trim()}'s`
+                    : "Their"}{" "}
+                phone number in step 1 looks too short. Go back and enter all 10 digits.
+              </AppText>
+            </View>
           )}
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel={`Send invite to ${displayName}`}
-            accessibilityRole="button"
+          <PrimaryButton
+            label={`Send invite to ${firstName.trim() || "them"}`}
             onPress={sendInvite}
-          >
-            <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-              <Path
-                d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
-                stroke="white"
-                strokeWidth={1.83333}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-            <AppText style={styles.nextButtonText}>Send invite to {displayName}</AppText>
-          </Pressable>
+            icon={
+              <Svg width={22} height={22} viewBox="0 0 20 20" fill="none">
+                <Path
+                  d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
+                  stroke={Colors.ink}
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            }
+          />
         </View>
       </ScrollView>
       <BackupSheet
@@ -207,7 +202,7 @@ const styles = StyleSheet.create({
   },
   calloutText: {
     color: INK,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
@@ -226,37 +221,20 @@ const styles = StyleSheet.create({
     marginTop: 22,
   },
   buttons: {
-    marginTop: 49,
+    marginTop: 40,
+    marginBottom: 24,
     gap: 12,
   },
+  problem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
   problemText: {
+    flex: 1,
     color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
-  },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-    flexDirection: "row",
-    gap: 10,
-  },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
-  },
-  disabled: {
-    opacity: 0.4,
   },
 });

@@ -11,16 +11,18 @@ import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StepProgress } from "@/components/step-progress";
 import SunRiseIcon from "@/components/icons/SunRiseIcon";
 import AlarmIcon from "@/components/icons/AlarmIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { SmallButton } from "@/components/small-button";
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
 const BACKGROUND = Colors.canvas;
 const BORDERCOLOR = Colors.border;
 const MINT = Colors.mint;
@@ -61,6 +63,13 @@ export default function CaregiverSetup2() {
   )?.id;
   const rangeText = formatTimeRange(start, end);
   const isValid = end > start;
+  // Say why Next is greyed out, right above it
+  const blocked =
+    days.length === 0
+      ? "Pick at least one day to continue"
+      : !isValid
+        ? "The window has to end after it starts"
+        : null;
 
   const [sheet, setSheet] = useState<null | "window" | "extraTime">(null);
   const setExtraMinutes = (value: number) => update({ extraMinutes: value });
@@ -77,19 +86,20 @@ export default function CaregiverSetup2() {
           <StepProgress step={2} total={3} />
         </View>
         <View style={styles.callout}>
-          <AppText style={styles.calloutText}>
+          <AppText style={styles.calloutText} accessibilityRole="header">
             When should {displayName} be checked in?
           </AppText>
         </View>
         <View style={styles.checkInWindow}>
           <AppText style={styles.checkInWindowText}>Check-in window</AppText>
-          <View style={styles.chips}>
+          <View style={styles.chips} accessibilityRole="radiogroup">
             {WINDOWS.map((w) => {
               const selected = matchingWindowId === w.id;
               return (
                 <Chip
                   key={w.id}
                   label={w.label}
+                  accessibilityLabel={w.range}
                   selected={selected}
                   onPress={() => {
                     setStart(w.start);
@@ -111,13 +121,11 @@ export default function CaregiverSetup2() {
                 <AppText style={styles.windowSummaryBody}>{rangeText}</AppText>
               </View>
             </View>
-            <Pressable
+            <SmallButton
+              label="Change"
+              accessibilityLabel="Change check-in window"
               onPress={() => setSheet("window")}
-              hitSlop={10}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.windowSummaryButtonText}>Change</AppText>
-            </Pressable>
+            />
           </View>
         </View>
         <WhichDays days={days} onChange={setDays} style={styles.whichDays} />
@@ -154,30 +162,27 @@ export default function CaregiverSetup2() {
                   )}
                 </View>
               </View>
-              <Pressable
+              <SmallButton
+                label="Change"
+                accessibilityLabel="Change the wait before alerts"
                 onPress={() => setSheet("extraTime")}
-                hitSlop={10}
-                accessibilityRole="button"
-              >
-                <AppText style={styles.windowSummaryButtonText}>Change</AppText>
-              </Pressable>
+              />
             </View>
           </View>
         </View>
         <View style={styles.buttons}>
-          <Pressable
-            disabled={days.length === 0 || !isValid}
-            style={({ pressed }) => [
-              styles.nextButton,
-              pressed && styles.pressed,
-              (days.length === 0 || !isValid) && styles.disabled,
-            ]}
-            accessibilityLabel="Next"
-            accessibilityRole="button"
+          {blocked && (
+            <View style={styles.blocked} accessibilityLiveRegion="polite">
+              <AlertCircleIcon size={20} color={Colors.alertText} />
+              <AppText style={styles.blockedText}>{blocked}</AppText>
+            </View>
+          )}
+          <PrimaryButton
+            label="Next"
+            disabled={!!blocked}
+            accessibilityHint={blocked ?? undefined}
             onPress={() => router.push("/caregiverSetup3")}
-          >
-            <AppText style={styles.nextButtonText}>Next</AppText>
-          </Pressable>
+          />
         </View>
       </ScrollView>
       <BottomSheet
@@ -185,13 +190,14 @@ export default function CaregiverSetup2() {
         title="Check-in window"
         onClose={() => setSheet(null)}
       >
-        <View style={styles.chips}>
+        <View style={styles.chips} accessibilityRole="radiogroup">
           {WINDOWS.map((w) => {
             const selected = matchingWindowId === w.id;
             return (
               <Chip
                 key={w.id}
                 label={w.label}
+                accessibilityLabel={w.range}
                 selected={selected}
                 onPress={() => {
                   setStart(w.start);
@@ -208,13 +214,7 @@ export default function CaregiverSetup2() {
           onChangeEnd={setEnd}
         />
 
-        <Pressable
-          style={styles.nextButton}
-          onPress={() => setSheet(null)}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.nextButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" disabled={!isValid} onPress={() => setSheet(null)} />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "extraTime"}
@@ -228,13 +228,7 @@ export default function CaregiverSetup2() {
           windowEnd={end}
         />
 
-        <Pressable
-          style={styles.nextButton}
-          onPress={() => setSheet(null)}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.nextButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" onPress={() => setSheet(null)} />
       </BottomSheet>
     </SafeAreaView>
   );
@@ -265,7 +259,7 @@ const styles = StyleSheet.create({
   },
   calloutText: {
     color: INK,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
@@ -281,7 +275,7 @@ const styles = StyleSheet.create({
     lineHeight: 22.1,
   },
   chips: {
-    alignItems: "flex-start",
+    alignItems: "stretch",
     gap: 8,
     alignSelf: "stretch",
     flexDirection: "row",
@@ -303,6 +297,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
+    flex: 1,
   },
   windowSummaryIcon: {
     width: 42,
@@ -315,6 +310,7 @@ const styles = StyleSheet.create({
   windowSummaryLabel: {
     flexDirection: "column",
     gap: 2,
+    flex: 1,
   },
   windowSummaryHeader: {
     fontFamily: FigtreeFont.regular,
@@ -326,11 +322,6 @@ const styles = StyleSheet.create({
     color: INK,
     fontSize: 18,
     fontFamily: FigtreeFont.extraBold,
-  },
-  windowSummaryButtonText: {
-    color: PRIMARY,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 16,
   },
   whichDays: {
     marginTop: 24,
@@ -378,6 +369,7 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.bold,
   },
   divider: {
+    alignSelf: "stretch",
     height: 1,
     backgroundColor: Colors.divider,
   },
@@ -432,29 +424,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   buttons: {
-    marginTop: 49,
+    marginTop: 40,
+    gap: 12,
   },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
+  blocked: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
   },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
-  },
-  disabled: {
-    opacity: 0.4,
+  blockedText: {
+    flex: 1,
+    color: Colors.alertText,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 15,
+    lineHeight: 20,
   },
   sheetNote: {
     fontFamily: FigtreeFont.medium,

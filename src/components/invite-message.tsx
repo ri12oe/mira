@@ -1,12 +1,12 @@
 import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { SmallButton } from "@/components/small-button";
 import Svg, { Path } from "react-native-svg";
 
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
 const BORDERCOLOR = Colors.border;
 const SELECTED_BG = Colors.lilacPale;
 
@@ -36,13 +36,7 @@ export function InviteMessage({
           We&apos;ll text {recipientName} this invite
         </AppText>
         {onEdit ? (
-          <Pressable
-            onPress={onEdit}
-            accessibilityRole="button"
-            accessibilityLabel="Edit invite"
-          >
-            <AppText style={styles.editText}>Edit</AppText>
-          </Pressable>
+          <SmallButton label="Edit" accessibilityLabel="Edit invite" onPress={onEdit} />
         ) : null}
       </View>
       <View style={styles.messagePreview}>
@@ -77,17 +71,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "stretch",
     flexDirection: "row",
+    gap: 12,
   },
   labelText: {
+    flex: 1,
     color: INK,
     fontSize: 17,
     lineHeight: 22.1,
     fontFamily: FigtreeFont.bold,
-  },
-  editText: {
-    color: PRIMARY,
-    fontSize: 15,
-    fontFamily: FigtreeFont.extraBold,
   },
   messagePreview: {
     padding: 16,

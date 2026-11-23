@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MiraIcon from "../components/icons/MiraIcon";
+import { PrimaryButton } from "@/components/primary-button";
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
@@ -57,22 +58,9 @@ export default function HomeScreen() {
         </View>
         <Rise delay={750}>
           <View style={[styles.buttons, { marginTop: space(28) }]}>
+            <PrimaryButton label="Get Started" onPress={() => router.push("/whoUsesMira")} />
             <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Get started"
-              onPress={() => router.push("/whoUsesMira")}
-            >
-              <AppText style={styles.buttonText}>Get Started</AppText>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.buttonSecondary,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.buttonSecondary, pressed && styles.linkPressed]}
               accessibilityRole="button"
               accessibilityLabel="I already have an account"
               onPress={() => router.push("/signIn")}
@@ -104,6 +92,7 @@ const styles = StyleSheet.create({
   logoheader: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 10,
     marginTop: 64,
   },
@@ -127,50 +116,38 @@ const styles = StyleSheet.create({
   calloutHeader: {
     color: INK,
     fontSize: 38,
-    fontWeight: 700,
     lineHeight: 41.04,
+    textAlign: "center",
     letterSpacing: -1,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
   },
   calloutBody: {
     fontSize: 17,
     fontFamily: FigtreeFont.medium,
     color: SUBTITLE,
     lineHeight: 24.65,
+    textAlign: "center",
   },
   buttons: {
     marginTop: 28,
     justifyContent: "center",
     alignItems: "center",
-    gap: 8,
+    gap: 12,
   },
-  button: {
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-    paddingVertical: 18.5,
-    paddingHorizontal: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "stretch",
-  },
-  buttonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
+  // Text link: indigo, with a full 48px hit area
   buttonTextSecondary: {
-    color: INK,
+    color: PRIMARY,
     fontFamily: FigtreeFont.bold,
     lineHeight: 22.1,
     fontSize: 17,
-    textDecorationLine: "underline",
-    textDecorationStyle: "solid",
-    marginTop: 8,
+    textAlign: "center",
   },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+  linkPressed: {
+    opacity: 0.6,
   },
-  buttonSecondary: {},
+  buttonSecondary: {
+    minHeight: 48,
+    paddingHorizontal: 16,
+    justifyContent: "center",
+  },
 });

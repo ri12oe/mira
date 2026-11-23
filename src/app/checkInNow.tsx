@@ -437,8 +437,8 @@ export default function CheckInNow() {
         onClose={closeSheet}
       >
         <AlertOrder
-          recipientName={yourFirstName.trim() || "You"}
-          method={method}
+          recipientName={primaryName}
+          youName={yourFirstName}
           backups={draftBackups}
           onChangeBackups={setDraftBackups}
           onEditBackup={openBackup}

@@ -40,7 +40,6 @@ export function Chip({
   style,
 }: Props) {
   const isPerson = variant === "person";
-  const shrinkText = variant === "block";
 
   return (
     <Pressable
@@ -60,10 +59,8 @@ export function Chip({
           <AppText style={styles.avatarText}>{avatar}</AppText>
         </View>
       ) : null}
+      {/* No auto-shrink: long labels and Bigger text wrap onto a second line instead */}
       <AppText
-        numberOfLines={shrinkText ? 1 : undefined}
-        adjustsFontSizeToFit={shrinkText}
-        minimumFontScale={shrinkText ? 0.75 : undefined}
         style={[
           styles.text,
           selected && selectedTextStyles[variant],
@@ -84,23 +81,26 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   block: {
-    height: 48,
+    minHeight: 52,
     flex: 1,
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
     borderRadius: 16,
   },
   pill: {
-    height: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 24,
   },
   person: {
     flexDirection: "row",
     alignSelf: "flex-start",
     gap: 8,
+    minHeight: 48,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 24,
     borderColor: BORDERCOLOR,
   },
   text: {
@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20.8,
     fontFamily: FigtreeFont.bold,
+    textAlign: "center",
   },
   avatar: {
     width: 30,

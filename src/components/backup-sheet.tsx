@@ -12,7 +12,7 @@ import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const PRIMARY = Colors.indigo;
 const SURFACE = Colors.borderStrong;
-const MUTED = Colors.muted;
+const MUTED = Colors.slate; // placeholders: 6.6:1, the old grey was 3:1
 const ORANGE_TEXT = Colors.orangeDeep;
 
 const RELATIONSHIPS = ["Family", "Friend", "Neighbor"];

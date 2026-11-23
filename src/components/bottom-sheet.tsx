@@ -221,9 +221,9 @@ const styles = StyleSheet.create({
     color: Colors.slate,
   },
   close: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: Colors.canvas,
     justifyContent: "center",
     alignItems: "center",

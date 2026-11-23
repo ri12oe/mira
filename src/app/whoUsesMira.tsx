@@ -1,11 +1,11 @@
 import { AppText } from "@/components/app-test";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { useScreenScale } from "@/hooks/use-screen-scale";
-import { useGoBack } from "@/components/back-button";
+import { BackButton } from "@/components/back-button";
+import { Dot } from "@/components/dot";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ArrowLeftIcon from "../components/icons/ArrowLeftIcon";
 import HeartIcon from "../components/icons/HeartIcon";
 import ArrowRightIcon from "../components/icons/ArrowRightIcon";
 import CheckCircleIcon from "../components/icons/CheckCircleIcon";
@@ -17,10 +17,9 @@ const BACKGROUND = Colors.canvas;
 const BORDERCOLOR = Colors.border;
 const MINT = Colors.mint;
 const SUN = Colors.sun;
-const CALM = Colors.mintDeep;
+const CALM = Colors.mintText;
 export default function WhoUsesMira() {
   const { space } = useScreenScale();
-  const goBack = useGoBack();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -30,20 +29,17 @@ export default function WhoUsesMira() {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <Pressable
-          onPress={goBack}
-          accessibilityLabel="Go Back"
-          accessibilityRole="button"
-          hitSlop={12}
-          style={[styles.backButton, { marginTop: space(36) }]}
-        >
-          <ArrowLeftIcon />
-        </Pressable>
-        <View style={[styles.callout, { marginTop: space(32) }]}>
-          <AppText style={styles.calloutHeader}>Who is using Mira?</AppText>
-          <AppText style={styles.calloutBody}>
-            Pick the one that fits. You can add more people later.
-          </AppText>
+        <BackButton style={{ marginTop: space(36) }} />
+        <View style={[styles.calloutRow, { marginTop: space(32) }]}>
+          <View style={styles.callout}>
+            <AppText style={styles.calloutHeader} accessibilityRole="header">
+              Who is using Mira?
+            </AppText>
+            <AppText style={styles.calloutBody}>
+              Pick the one that fits. You can add more people later.
+            </AppText>
+          </View>
+          <Dot size={84} pose="wave" label={null} />
         </View>
         <View
           style={[
@@ -53,7 +49,8 @@ export default function WhoUsesMira() {
         >
           <Pressable 
             style={({ pressed }) => [styles.optionButton, pressed && styles.pressed]}
-            accessibilityLabel="button"
+            accessibilityRole="button"
+            accessibilityLabel="I'm a caregiver. Set up Mira for someone I look after"
             onPress={() => router.push("/caregiverSetup1")}
             >
             <View style={styles.optionButtonContent}>
@@ -69,13 +66,14 @@ export default function WhoUsesMira() {
                 </AppText>
               </View>
               <View style={styles.optionButtonArrow}>
-                <ArrowRightIcon />
+                <ArrowRightIcon color={SUBTITLE} />
               </View>
             </View>
           </Pressable>
           <Pressable 
             style={({ pressed }) => [styles.optionButton, pressed && styles.pressed]}
-            accessibilityLabel="button"
+            accessibilityRole="button"
+            accessibilityLabel="I'm checking in. Use Mira for myself"
             onPress={() => router.push("/selfSetupindex")}
             >
             <View style={styles.optionButtonContent}>
@@ -91,13 +89,13 @@ export default function WhoUsesMira() {
                 </AppText>
               </View>
               <View style={styles.optionButtonArrow}>
-                <ArrowRightIcon />
+                <ArrowRightIcon color={SUBTITLE} />
               </View>
             </View>
           </Pressable>
         </View>
         <View style={styles.info}>
-          <LockIcon size={22}/>
+          <LockIcon size={22} color={CALM} />
           <AppText style={styles.infoText}>
             Mira only shares whether a check-in happened. Never messages or
             location.
@@ -120,20 +118,13 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
   },
-  backButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    borderColor: BORDERCOLOR,
-    borderWidth: 1,
-    backgroundColor: Colors.white,
-    justifyContent: "center",
+  calloutRow: {
+    flexDirection: "row",
     alignItems: "center",
-    flexShrink: 0,
-    marginTop: 36,
+    gap: 12,
   },
   callout: {
-    marginTop: 32,
+    flex: 1,
     gap: 10,
   },
   calloutHeader: {
@@ -141,7 +132,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
     alignSelf: "stretch",
   },
   calloutBody: {
@@ -160,7 +151,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     backgroundColor: Colors.white,
     borderRadius: 24,
-    boxShadow: "0px 8px 24px 0px rgba(20, 23, 59, 0.07)",
     gap: 16,
     alignSelf: "stretch",
     padding: 20,
@@ -177,7 +167,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 18,
-    backgroundColor: Colors.grayLine,
+    backgroundColor: Colors.lilac,
   },
   optionButtonIcon2: {
     width: 56,
@@ -206,8 +196,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   optionButtonArrow: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     justifyContent: "center",
     alignItems: "center",
   },

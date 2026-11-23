@@ -732,7 +732,7 @@ export default function CaregiverHome() {
         </View>
         <AlertOrder
           recipientName={newRecipientName}
-          method={newMethod}
+          youName={yourFirstName}
           backups={newBackups}
           onChangeBackups={setNewBackups}
           onEditBackup={openBackupSheet}

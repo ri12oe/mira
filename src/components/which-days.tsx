@@ -65,19 +65,23 @@ export function WhichDays({ days, onChange, style }: Props) {
           const on = days.includes(i);
 
           return (
+            // The whole cell is the touch target (48 tall, no gaps between cells);
+            // the circle inside is what you see.
             <Pressable
               key={i}
               onPress={() => toggleDay(i)}
-              style={[styles.day, on ? styles.dayOn : styles.dayOff]}
+              style={styles.cell}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
               accessibilityLabel={DAY_NAMES[i]}
             >
-              <AppText
-                style={[styles.dayText, on ? styles.dayTextOn : styles.dayTextOff]}
-              >
-                {letter}
-              </AppText>
+              <View style={[styles.day, on ? styles.dayOn : styles.dayOff]}>
+                <AppText
+                  style={[styles.dayText, on ? styles.dayTextOn : styles.dayTextOff]}
+                >
+                  {letter}
+                </AppText>
+              </View>
             </Pressable>
           );
         })}
@@ -115,13 +119,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  day: {
+  cell: {
     flex: 1,
-    maxWidth: 44,
+    minHeight: 48,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  day: {
+    width: "94%",
+    maxWidth: 46,
     aspectRatio: 1,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 22,
+    borderRadius: 23,
   },
   dayOn: {
     backgroundColor: PRIMARY,

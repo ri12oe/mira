@@ -50,7 +50,7 @@ const BORDERCOLOR = Colors.border;
 const MINT = Colors.mint;
 const RISE = Colors.rust;
 const GREEN = Colors.mintInk;
-const PLACEHOLDER = Colors.muted;
+const PLACEHOLDER = Colors.slate; // the old grey was 3:1
 const ALERT = Colors.alert;
 
 const METHOD_OPTIONS = [
@@ -417,7 +417,7 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
         </View>
         <AlertOrder
           recipientName={newRecipientName}
-          method={newMethod}
+          youName={yourFirstName}
           backups={newBackups}
           onChangeBackups={setNewBackups}
           onEditBackup={openBackupSheet}

@@ -4,18 +4,16 @@ import { RadioCircle } from "@/components/radio-circle";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { router } from "expo-router";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StepProgress } from "@/components/step-progress";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { TextField } from "@/components/text-field";
+import { toE164 } from "@/utils/phone";
 
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
@@ -27,7 +25,6 @@ const SUN = Colors.sun;
 const SURFACE = Colors.borderStrong;
 const LILAC = Colors.lilac;
 const SELECTED_BG = Colors.lilacPale;
-const MUTED = Colors.muted;
 
 type MethodId = "text" | "call" | "app";
 
@@ -128,6 +125,21 @@ export default function CaregiverSetup1() {
     }
   };
 
+  // Check the details here, not two steps later. Errors show only after Next is tapped once.
+  const [tried, setTried] = useState(false);
+  const errors = {
+    firstName: firstName.trim() ? null : "Add their first name",
+    phone: toE164(phone) ? null : "Enter their 10-digit phone number",
+    yourFirstName: yourFirstName.trim() ? null : "Add your first name",
+    yourPhone: toE164(yourPhone) ? null : "Enter your 10-digit phone number",
+  };
+  const shown = (key: keyof typeof errors) => (tried ? errors[key] : null);
+  const next = () => {
+    setTried(true);
+    if (Object.values(errors).some(Boolean)) return;
+    router.push("/caregiverSetup2");
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
@@ -143,66 +155,58 @@ export default function CaregiverSetup1() {
         </View>
 
         <View style={styles.callout}>
-          <AppText style={styles.calloutText}>Who are you caring for?</AppText>
+          <AppText style={styles.calloutText} accessibilityRole="header">
+            Who are you caring for?
+          </AppText>
         </View>
 
         <View style={styles.information}>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>First Name</AppText>
-            <TextInput
-              style={styles.inputField}
-              value={firstName}
-              onChangeText={(text) => update({ firstName: text })}
-              placeholder="e.g. John"
-              accessibilityLabel="First Name"
-              placeholderTextColor={MUTED}
-              autoCapitalize="words"
-              autoComplete="given-name"
-              textContentType="givenName"
-            />
-          </View>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>Their Phone Number</AppText>
-            <TextInput
-              style={styles.inputField}
-              value={phone}
-              onChangeText={(text) => update({ phone: text })}
-              placeholder="(555) 123-4567"
-              accessibilityLabel="Their Phone Number"
-              placeholderTextColor={MUTED}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-            />
-          </View>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>Your First Name</AppText>
-            <TextInput
-              style={styles.inputField}
-              value={yourFirstName}
-              onChangeText={(text) => update({ yourFirstName: text })}
-              placeholder="e.g. Sarah"
-              accessibilityLabel="Your First Name"
-              placeholderTextColor={MUTED}
-              autoCapitalize="words"
-              autoComplete="given-name"
-              textContentType="givenName"
-            />
-          </View>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>Your Phone Number</AppText>
-            <TextInput
-              style={styles.inputField}
-              value={yourPhone}
-              onChangeText={(text) => update({ yourPhone: text })}
-              placeholder="(555) 123-4567"
-              accessibilityLabel="Your Phone Number"
-              placeholderTextColor={MUTED}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-            />
-          </View>
+          <TextField
+            label="First Name"
+            value={firstName}
+            onChangeText={(text) => update({ firstName: text })}
+            placeholder="e.g. John"
+            error={shown("firstName")}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            textContentType="givenName"
+          />
+          <TextField
+            label="Their Phone Number"
+            value={phone}
+            onChangeText={(text) => update({ phone: text })}
+            placeholder="(555) 123-4567"
+            error={shown("phone")}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+          />
+        </View>
+
+        <View style={styles.information}>
+          <AppText style={styles.sectionLabel} accessibilityRole="header">
+            About you
+          </AppText>
+          <TextField
+            label="Your First Name"
+            value={yourFirstName}
+            onChangeText={(text) => update({ yourFirstName: text })}
+            placeholder="e.g. Sarah"
+            error={shown("yourFirstName")}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            textContentType="givenName"
+          />
+          <TextField
+            label="Your Phone Number"
+            value={yourPhone}
+            onChangeText={(text) => update({ yourPhone: text })}
+            placeholder="(555) 123-4567"
+            error={shown("yourPhone")}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+          />
         </View>
 
         <View style={styles.methods} accessibilityRole="radiogroup">
@@ -220,17 +224,7 @@ export default function CaregiverSetup1() {
         </View>
 
         <View style={styles.buttons}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel="Next"
-            accessibilityRole="button"
-            onPress={() => router.push("/caregiverSetup2")}
-          >
-            <AppText style={styles.nextButtonText}>Next</AppText>
-          </Pressable>
+          <PrimaryButton label="Next" onPress={next} />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -262,7 +256,7 @@ const styles = StyleSheet.create({
   },
   calloutText: {
     color: INK,
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.extraBold,
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
@@ -274,29 +268,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     alignSelf: "stretch",
   },
-  NameContainer: {
-    flexDirection: "column",
-    gap: 8,
-    alignSelf: "stretch",
-    alignItems: "flex-start",
-  },
-  inputLabel: {
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    color: INK,
-    lineHeight: 22.1,
-  },
-  inputField: {
-    height: 56,
-    paddingHorizontal: 16,
-    alignSelf: "stretch",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-    color: INK,
-    fontSize: 18,
-    fontFamily: FigtreeFont.bold,
+  sectionLabel: {
+    color: SUBTITLE,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 15,
+    lineHeight: 19.5,
   },
   methods: {
     marginTop: 24,
@@ -369,25 +345,6 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   buttons: {
-    marginTop: 49,
-  },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+    marginTop: 40,
   },
 });
