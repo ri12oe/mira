@@ -13,9 +13,10 @@ import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
 
 export default function CaregiverHistory() {
   const {

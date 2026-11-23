@@ -1,6 +1,7 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
-const PRIMARY = "#4338CA";
+import { Colors } from "@/constants/theme";
+const PRIMARY = Colors.indigo;
 
 /**
  * The caregiver's four tabs, drawn by the system: Liquid Glass on iOS 26,

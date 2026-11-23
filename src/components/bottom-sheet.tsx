@@ -18,6 +18,7 @@ import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
+import { Colors } from "@/constants/theme";
 type Props = {
   visible: boolean;
   title: string;
@@ -137,7 +138,7 @@ export function BottomSheet({ visible, title, subtitle, onClose, children, keybo
               </View>
               <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
                 <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                  <Path d="M6 6l12 12M18 6L6 18" stroke="#15163A" strokeWidth={2.4} strokeLinecap="round" />
+                  <Path d="M6 6l12 12M18 6L6 18" stroke={Colors.ink} strokeWidth={2.4} strokeLinecap="round" />
                 </Svg>
               </Pressable>
             </View>
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     paddingTop: 12,
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#DCD9E8",
+    backgroundColor: Colors.borderStrong,
   },
   header: {
     flexDirection: "row",
@@ -210,20 +211,20 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FontFamily.bold,
     fontSize: 26,
-    color: "#15163A",
+    color: Colors.ink,
     letterSpacing: -0.4,
   },
   subtitle: {
     fontFamily: FigtreeFont.medium,
     fontSize: 16,
     lineHeight: 22,
-    color: "#54566E",
+    color: Colors.slate,
   },
   close: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#F5F4FA",
+    backgroundColor: Colors.canvas,
     justifyContent: "center",
     alignItems: "center",
   },

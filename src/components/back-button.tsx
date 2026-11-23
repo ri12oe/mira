@@ -3,7 +3,8 @@ import { useAuth } from "@/context/auth";
 import { router } from "expo-router";
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
 
-const BORDERCOLOR = "#E6E4EF";
+import { Colors } from "@/constants/theme";
+const BORDERCOLOR = Colors.border;
 
 /** Goes back, or to the start screen when there is no history (e.g. a page refresh on web). */
 export function useGoBack() {
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderColor: BORDERCOLOR,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,

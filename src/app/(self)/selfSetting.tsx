@@ -25,19 +25,20 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BORDERCOLOR = "#E6E4EF";
-const PRIMARY = "#4338CA";
-const SUN = "#FFE8DB";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#9A6408";
-const TEAL = "#0B7A66";
-const RED_BG = "#FDE7E3";
-const RED_TEXT = "#A52F22";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BORDERCOLOR = Colors.border;
+const PRIMARY = Colors.indigo;
+const SUN = Colors.sun;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk;
+const TEAL = Colors.teal;
+const RED_BG = Colors.alertBg;
+const RED_TEXT = Colors.alertText;
 
 function Tile({ background, children }: { background: string; children: ReactNode }) {
   return <View style={[styles.tile, { backgroundColor: background }]}>{children}</View>;
@@ -133,7 +134,7 @@ export default function SelfSetting() {
               accessibilityLabel={`Time, ${formatTime(windowStart)}`}
             >
               <Tile background={SUN}>
-                <ClockIcon size={20} color="#C2551F" />
+                <ClockIcon size={20} color={Colors.orange} />
               </Tile>
               <AppText style={styles.rowText}>Time</AppText>
               <AppText style={styles.rowValue}>{formatTime(windowStart)}</AppText>
@@ -429,7 +430,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   tile: {
@@ -511,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

@@ -11,19 +11,20 @@ import type { TodayState } from "@/utils/today-state";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const SUN = "#FFE8DB";
-const ORANGE = "#C2551F";
-const GREEN = "#075E4F";
-const RED = "#A52F22";
-const ALERT = "#C43A2B";
-const MUTED = "#8B8DA3";
-const WAITING_BG = "#F1EFFD";
-const PAUSED_BG = "#EFEDF5";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const SUN = Colors.sun;
+const ORANGE = Colors.orange;
+const GREEN = Colors.mintInk;
+const RED = Colors.alertText;
+const ALERT = Colors.alert;
+const MUTED = Colors.muted;
+const WAITING_BG = Colors.lilacPale;
+const PAUSED_BG = Colors.divider;
 
 // Matches the canvas: "9:14 AM by text"
 const VIA: Record<CheckInMethod, string> = {
@@ -346,7 +347,7 @@ function MissedCard(props: Props & { row: { window_ends_at: string; alert_at: st
           accessibilityRole="button"
           accessibilityLabel={`Call ${name} now`}
         >
-          <PhoneIcon size={20} color="#FFFFFF" />
+          <PhoneIcon size={20} color={Colors.white} />
           <AppText style={styles.alertButtonText}>Call {name} now</AppText>
         </Pressable>
         <MarkButton {...props} label={`I reached ${name}, ${name} is okay`} tone="alert" />
@@ -359,7 +360,7 @@ function TimelineIcon({ kind }: { kind: TimelineItem["kind"] }) {
   if (kind === "done") {
     return (
       <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-        <Path d="M4.17 10.42L7.92 14.17L15.83 6.25" stroke="#0B7A66" strokeWidth={2.17} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M4.17 10.42L7.92 14.17L15.83 6.25" stroke={Colors.teal} strokeWidth={2.17} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     );
   }
@@ -393,7 +394,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
   },
   plainCard: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
   },
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 16,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
@@ -496,7 +497,7 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.bold,
   },
   alertSecondary: {
-    borderColor: "#F0C2BA",
+    borderColor: Colors.alertLine,
   },
   secondaryButtonText: {
     color: INK,
@@ -512,7 +513,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     borderWidth: 2,
     borderColor: RED,
-    backgroundColor: "#FDE7E3",
+    backgroundColor: Colors.alertBg,
   },
   alertHeadline: {
     color: INK,
@@ -532,7 +533,7 @@ const styles = StyleSheet.create({
     gap: 12,
     alignSelf: "stretch",
     borderRadius: 18,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   timelineRow: {
     flexDirection: "row",
@@ -569,7 +570,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   alertButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 18,
     lineHeight: 21.6,
     fontFamily: FigtreeFont.bold,

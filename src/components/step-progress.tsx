@@ -2,9 +2,10 @@ import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
 import { StyleSheet, View } from "react-native";
 
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const SURFACE = "#DCD9E8";
+import { Colors } from "@/constants/theme";
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const SURFACE = Colors.borderStrong;
 
 /** "Step X of Y" label with a segmented progress bar. `step` is 1-based. */
 export function StepProgress({ step, total }: { step: number; total: number }) {

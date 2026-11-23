@@ -5,15 +5,16 @@ import type { CheckInRow } from "@/lib/check-ins";
 import { dayIndex, weekdayName } from "@/utils/local-date";
 import { StyleSheet, View } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const ON_TIME = "#0B7A66";
-const LATE = "#F5B53D";
-const MISSED = "#C43A2B";
-const SKIPPED = "#B9B6C8";
-const OFF_DAY = "#D6D4E0";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const ON_TIME = Colors.teal;
+const LATE = Colors.amberBright;
+const MISSED = Colors.alert;
+const SKIPPED = Colors.skipped;
+const OFF_DAY = Colors.offDay;
 
 const LETTERS = ["M", "T", "W", "Th", "F", "S", "Su"];
 
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   title: {
     fontSize: 16,

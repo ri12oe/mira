@@ -11,17 +11,18 @@ import { LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from "react-
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Svg, Path } from "react-native-svg";
 
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const SUBTITLE = "#54566E";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
-const TEAL = "#0B7A66";
-const SELECTED_BG = "#F1EFFD";
-const DIVIDER = "#EFEDF5";
-const ANSWER_TEXT = "#3A3C55";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const SUBTITLE = Colors.slate;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
+const TEAL = Colors.teal;
+const SELECTED_BG = Colors.lilacPale;
+const DIVIDER = Colors.divider;
+const ANSWER_TEXT = Colors.inkSoft;
 
 function FaqRow({
   question,
@@ -57,7 +58,7 @@ function FaqRow({
           <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
             <Path
               d="M6 9l6 6 6-6"
-              stroke={open ? "#FFFFFF" : SUBTITLE}
+              stroke={open ? Colors.white : SUBTITLE}
               strokeWidth={2.6}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -155,7 +156,7 @@ export default function SelfHelp() {
             style={({ pressed }) => [styles.contactRow, pressed && styles.pressed]}
           >
             <View style={[styles.avatar, { backgroundColor: PRIMARY }]}>
-              <MiraIcon size={26} strokeColor="#fff" />
+              <MiraIcon size={26} strokeColor={Colors.white} />
             </View>
             <View style={styles.contactText}>
               <AppText style={styles.contactName}>Call Mira support</AppText>
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   avatar: {
     width: 48,
@@ -294,11 +295,11 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden", // keeps the open row's lilac inside the rounded corners
   },
   faqRow: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   faqRowOpen: {
     backgroundColor: SELECTED_BG,

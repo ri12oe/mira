@@ -17,16 +17,17 @@ import { StepProgress } from "@/components/step-progress";
 import SunRiseIcon from "@/components/icons/SunRiseIcon";
 import AlarmIcon from "@/components/icons/AlarmIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const SUN = "#FFE8DB";
-const SURFACE = "#DCD9E8";
-const LILAC = "#E7E4FB";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const SUN = Colors.sun;
+const SURFACE = Colors.borderStrong;
+const LILAC = Colors.lilac;
 
 export default function CaregiverSetup2() {
   const goBack = () => {
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "space-between",
     flexDirection: "row",
   },
@@ -352,7 +353,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   reminder: {
     paddingVertical: 14,
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 13,
-    backgroundColor: "#FFF3D1",
+    backgroundColor: Colors.amberPale,
   },
   reminderText: {
     flex: 1,
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: "#EFEDF5",
+    backgroundColor: Colors.divider,
   },
   alert: {
     paddingVertical: 14,
@@ -443,7 +444,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

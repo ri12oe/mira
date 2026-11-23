@@ -17,16 +17,17 @@ import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const MINT = "#DDF3EE";
-const SUN = "#FFE8DB";
-const SURFACE = "#DCD9E8";
-const LILAC = "#E7E4FB";
-const SELECTED_BG = "#F1EFFD";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const MINT = Colors.mint;
+const SUN = Colors.sun;
+const SURFACE = Colors.borderStrong;
+const LILAC = Colors.lilac;
+const SELECTED_BG = Colors.lilacPale;
+const MUTED = Colors.muted;
 
 type MethodId = "text" | "call" | "app";
 
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     color: INK,
     fontSize: 18,
     fontFamily: FigtreeFont.bold,
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   // Option card: selected. The border grows from 1 to 2, so padding shrinks by 1
   // to keep the card exactly the same size (no jump when you tap).
@@ -380,7 +381,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

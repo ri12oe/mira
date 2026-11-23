@@ -7,10 +7,11 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MiraIcon from "../components/icons/MiraIcon";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
 
 export default function HomeScreen() {
   const { space, font } = useScreenScale();
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

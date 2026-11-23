@@ -5,6 +5,7 @@ import Svg, { Circle, Ellipse, G, Path } from "react-native-svg";
 import { DOT_COLORS as c } from "@/components/dot";
 import { EASE_POP, useEntrance, useLoop } from "@/hooks/use-entrance";
 
+import { Colors } from "@/constants/theme";
 /**
  * The picture in the middle of the Welcome screen:
  * a peach "sunrise" circle, two faint rings, Dot waving inside the logo ring,
@@ -133,7 +134,7 @@ export function WelcomeHero() {
       {/* sunrise */}
       <Layer style={sunriseStyle}>
         <Drawing>
-          <Circle cx={182} cy={112} r={100} fill="#FFE8DB" />
+          <Circle cx={182} cy={112} r={100} fill={Colors.sun} />
         </Drawing>
       </Layer>
 

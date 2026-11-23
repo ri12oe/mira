@@ -10,13 +10,14 @@ import HeartIcon from "../components/icons/HeartIcon";
 import ArrowRightIcon from "../components/icons/ArrowRightIcon";
 import CheckCircleIcon from "../components/icons/CheckCircleIcon";
 import LockIcon from "../components/icons/LockIcon";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const SUN = "#FFE8DB";
-const CALM = "#134A40";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const SUN = Colors.sun;
+const CALM = Colors.mintDeep;
 export default function WhoUsesMira() {
   const { space } = useScreenScale();
   const goBack = useGoBack();
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderColor: BORDERCOLOR,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
   optionButton: {
     borderColor: BORDERCOLOR,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderRadius: 24,
     boxShadow: "0px 8px 24px 0px rgba(20, 23, 59, 0.07)",
     gap: 16,
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 18,
-    backgroundColor: "#F0F1F5",
+    backgroundColor: Colors.grayLine,
   },
   optionButtonIcon2: {
     width: 56,

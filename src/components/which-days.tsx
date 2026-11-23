@@ -2,10 +2,11 @@ import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const SURFACE = "#DCD9E8";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const SURFACE = Colors.borderStrong;
 
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_NAMES = [
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   dayOff: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: SURFACE,
   },
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.bold,
   },
   dayTextOn: {
-    color: "#fff",
+    color: Colors.white,
   },
   dayTextOff: {
     color: INK,

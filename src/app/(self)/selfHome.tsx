@@ -32,21 +32,22 @@ import { Pressable, ScrollView, StyleSheet, View, RefreshControl } from "react-n
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const LILAC = "#E7E4FB";
-const SUN = "#FFE8DB";
-const RISE = "#8A3A12";
-const HELP = "#B3261E";
-const HELP_BG = "#FDE4E1";
-const HELP_BORDER = "#E8998F";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#7A4F06";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const LILAC = Colors.lilac;
+const SUN = Colors.sun;
+const RISE = Colors.rust;
+const HELP = Colors.danger;
+const HELP_BG = Colors.alertBg3;
+const HELP_BORDER = Colors.alertBorder;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk2;
 
 function HelpIcon() {
   return (
@@ -431,7 +432,7 @@ export default function SelfHome() {
                     reach(backup, "call");
                   }}
                 >
-                  <PhoneIcon size={18} color="#fff" />
+                  <PhoneIcon size={18} color={Colors.white} />
                   <AppText style={styles.helpCallText}>Call</AppText>
                 </Pressable>
                 <Pressable
@@ -570,7 +571,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   person: {
     paddingVertical: 14,
@@ -581,7 +582,7 @@ const styles = StyleSheet.create({
   },
   personDivider: {
     borderTopWidth: 1,
-    borderTopColor: "#EFEDF5",
+    borderTopColor: Colors.divider,
   },
   avatar: {
     width: 52,
@@ -662,7 +663,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   helpCall: {
     minHeight: 48,
@@ -674,7 +675,7 @@ const styles = StyleSheet.create({
     backgroundColor: HELP,
   },
   helpCallText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 16,
     fontFamily: FigtreeFont.extraBold,
   },
@@ -700,7 +701,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   sheetPrimaryText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 19,
     fontFamily: FigtreeFont.bold,
   },

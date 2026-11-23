@@ -17,17 +17,18 @@ import AfternoonIcon from "@/components/icons/AfternoonIcon";
 import EveningIcon from "@/components/icons/EveningIcon";
 import MorningIcon from "@/components/icons/MorningIcon";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const SUN = "#FFE8DB";
-const LILAC = "#E7E4FB";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#9A6408";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const SUN = Colors.sun;
+const LILAC = Colors.lilac;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk;
 
 const PERIOD_ICON = {
   morning: { bg: SUN, Icon: MorningIcon },
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   row: {
     flexDirection: "row",
@@ -302,7 +303,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

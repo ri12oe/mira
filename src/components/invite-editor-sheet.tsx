@@ -6,13 +6,14 @@ import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const SURFACE = "#DCD9E8";
-const LILAC = "#E7E4FB";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const SURFACE = Colors.borderStrong;
+const LILAC = Colors.lilac;
+const MUTED = Colors.muted;
 
 /** Appended to every invite so the recipient always knows how to opt in. */
 /** Always added after the caregiver's words (the server adds "Mira:" in front) */
@@ -50,7 +51,7 @@ function PlusIcon() {
     <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
       <Path
         d="M8.00011 3.35986V12.6399M3.36011 7.99986H12.6401"
-        stroke="#2D2A8C"
+        stroke={Colors.indigoDeep}
         strokeWidth={1.52}
         strokeLinecap="round"
       />
@@ -101,14 +102,14 @@ function InviteForm({
               <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
                 <Path
                   d="M2.66676 7.99987C2.66473 9.23185 3.08928 10.4265 3.86828 11.381C4.64727 12.3354 5.73267 12.9907 6.94008 13.2356C8.14748 13.4804 9.40242 13.2997 10.4917 12.7242C11.581 12.1486 12.4374 11.2137 12.9155 10.0783C13.3935 8.94283 13.4638 7.6769 13.1143 6.49554C12.7648 5.31418 12.017 4.29025 10.9981 3.59771C9.97921 2.90518 8.75197 2.58674 7.52489 2.69651C6.29781 2.80628 5.14657 3.33748 4.26676 4.19987"
-                  stroke="#4338CA"
+                  stroke={Colors.indigo}
                   strokeWidth={1.6}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 <Path
                   d="M2.66675 2.6665V5.33317H5.33341"
-                  stroke="#4338CA"
+                  stroke={Colors.indigo}
                   strokeWidth={1.6}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -137,14 +138,14 @@ function InviteForm({
                 <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
                   <Path
                     d="M11.3333 7.3335H4.66659C3.93021 7.3335 3.33325 7.93045 3.33325 8.66683V12.0002C3.33325 12.7365 3.93021 13.3335 4.66659 13.3335H11.3333C12.0696 13.3335 12.6666 12.7365 12.6666 12.0002V8.66683C12.6666 7.93045 12.0696 7.3335 11.3333 7.3335Z"
-                    stroke="#54566E"
+                    stroke={Colors.slate}
                     strokeWidth={1.46667}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <Path
                     d="M5.33325 7.33317V5.33317C5.33325 4.62593 5.6142 3.94765 6.1143 3.44755C6.6144 2.94746 7.29267 2.6665 7.99992 2.6665C8.70716 2.6665 9.38544 2.94746 9.88554 3.44755C10.3856 3.94765 10.6666 4.62593 10.6666 5.33317V7.33317"
-                    stroke="#54566E"
+                    stroke={Colors.slate}
                     strokeWidth={1.46667}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 999,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderColor: SURFACE,
     flexDirection: "row",
   },
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 19,
     lineHeight: 22.8,

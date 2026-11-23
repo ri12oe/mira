@@ -1,6 +1,7 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
-const PRIMARY = "#4338CA";
+import { Colors } from "@/constants/theme";
+const PRIMARY = Colors.indigo;
 
 /**
  * The tabs for someone using Mira for themselves, drawn by the system like

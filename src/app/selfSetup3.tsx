@@ -22,16 +22,17 @@ import PhoneIcon from "@/components/icons/PhoneIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import UserIcon from "@/components/icons/UserIcon";
 import { joinNames } from "@/utils/day-period";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const TEAL = "#2F8F7C";
-const AMBER_BG = "#FFF3D1";
-const LILAC = "#E7E4FB";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const TEAL = Colors.tealSoft;
+const AMBER_BG = Colors.amberPale;
+const LILAC = Colors.lilac;
 
 export default function SelfSetup3() {
   const { backups, update } = useCaregiverSetup();
@@ -123,7 +124,7 @@ export default function SelfSetup3() {
           <AppText style={styles.missTitle}>If you miss a check-in</AppText>
           <View style={styles.missRow}>
             <View style={[styles.missIcon, { backgroundColor: AMBER_BG }]}>
-              <BellIcon size={18} color="#9A6408" />
+              <BellIcon size={18} color={Colors.amberInk} />
             </View>
             <AppText style={styles.missText}>We send you a reminder</AppText>
           </View>
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 2,
     borderColor: TEAL,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   avatar: {
     width: 56,
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: "#CFCBE3",
+    borderColor: Colors.lilacLine,
     borderStyle: "dashed",
   },
   addButtonText: {
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   missTitle: {
     color: SUBTITLE,
@@ -317,7 +318,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

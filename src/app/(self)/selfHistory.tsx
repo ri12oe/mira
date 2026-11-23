@@ -10,9 +10,10 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const INK = "#15163A";
-const BACKGROUND = "#F5F4FA";
-const PRIMARY = "#4338CA";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const BACKGROUND = Colors.canvas;
+const PRIMARY = Colors.indigo;
 
 export default function SelfHistory() {
   const { days, timeZone, takerId } = useCaregiverSetup();

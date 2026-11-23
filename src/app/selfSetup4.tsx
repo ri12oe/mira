@@ -9,14 +9,15 @@ import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from "reac
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const SUN = "#FFE8DB";
-const LILAC = "#E7E4FB";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#7A4F06";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const SUN = Colors.sun;
+const LILAC = Colors.lilac;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk2;
 
 // The design's sizes: a 310px peach circle, a 264px lilac ring, a 216px button
 const DESIGN_SIZE = 310;
@@ -107,7 +108,7 @@ export default function SelfSetup4() {
             ]}
           >
             <Svg width={56} height={56} viewBox="0 0 24 24" fill="none">
-              <Path d="M5 12.5l4.5 4.5L19 7.5" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={Colors.white} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
             <AppText style={styles.okayText}>I&apos;m okay</AppText>
           </Pressable>
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.93 }],
   },
   okayText: {
-    color: "#FFFFFF",
+    color: Colors.white,
     fontFamily: FontFamily.bold,
     fontSize: 32,
     lineHeight: 36,

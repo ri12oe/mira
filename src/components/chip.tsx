@@ -2,14 +2,15 @@ import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const PURPLE = "#2D2A8C";
-const SURFACE = "#DCD9E8";
-const BORDERCOLOR = "#E6E4EF";
-const SELECTED_BG = "#F1EFFD";
-const SUN = "#FFE8DB";
-const RISE = "#8A3A12";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const PURPLE = Colors.indigoDeep;
+const SURFACE = Colors.borderStrong;
+const BORDERCOLOR = Colors.border;
+const SELECTED_BG = Colors.lilacPale;
+const SUN = Colors.sun;
+const RISE = Colors.rust;
 
 /**
  * - `block`: equal-width option in a row (use inside a `flexDirection: "row"` parent)
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   block: {
     height: 48,
@@ -147,5 +148,5 @@ const selectedStyles = StyleSheet.create({
 const selectedTextStyles = StyleSheet.create({
   block: { color: PURPLE },
   pill: { fontFamily: FigtreeFont.extraBold },
-  person: { color: "#fff" },
+  person: { color: Colors.white },
 });

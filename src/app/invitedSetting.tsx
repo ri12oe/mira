@@ -23,16 +23,17 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BORDERCOLOR = "#E6E4EF";
-const PRIMARY = "#4338CA";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
-const TEAL = "#0B7A66";
-const RED_BG = "#FDE7E3";
-const RED_TEXT = "#A52F22";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BORDERCOLOR = Colors.border;
+const PRIMARY = Colors.indigo;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
+const TEAL = Colors.teal;
+const RED_BG = Colors.alertBg;
+const RED_TEXT = Colors.alertText;
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   tile: {
@@ -508,7 +509,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   privacy: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   problem: {
     color: RED_TEXT,

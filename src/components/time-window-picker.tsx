@@ -5,11 +5,12 @@ import { formatTime } from "@/utils/format-time";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const SURFACE = "#DCD9E8";
-const SELECTED_BG = "#F1EFFD";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const SURFACE = Colors.borderStrong;
+const SELECTED_BG = Colors.lilacPale;
 
 const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const MINUTES = [0, 15, 30, 45];
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     gap: 2,
   },
   timeBoxActive: {

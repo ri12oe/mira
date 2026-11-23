@@ -8,10 +8,11 @@ import { CheckInMethod } from "@/context/caregiver-setup";
 import { ReactNode, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-const PRIMARY = "#4338CA";
-const SUBTITLE = "#54566E";
-const INK = "#15163A";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const PRIMARY = Colors.indigo;
+const SUBTITLE = Colors.slate;
+const INK = Colors.ink;
+const MUTED = Colors.muted;
 
 export const METHOD_LABELS: Record<CheckInMethod, string> = {
   text: "Text reply",
@@ -30,21 +31,21 @@ const OPTIONS: {
     id: "text",
     subtitle: "Replies OK to a daily text",
     selfSubtitle: "I reply OK to a daily text",
-    iconBg: "#E7E4FB",
+    iconBg: Colors.lilac,
     icon: <MessageIcon size={22} />,
   },
   {
     id: "call",
     subtitle: "Presses 1 on a short call",
     selfSubtitle: "I press 1 on a short call",
-    iconBg: "#FFE8DB",
+    iconBg: Colors.sun,
     icon: <PhoneIcon size={22} />,
   },
   {
     id: "app",
     subtitle: "Taps one button in the app",
     selfSubtitle: "I tap one button in the app",
-    iconBg: "#DDF3EE",
+    iconBg: Colors.mint,
     icon: <PhoneSquareIcon size={22} />,
   },
 ];
@@ -139,21 +140,21 @@ export function CheckInMethodSheet({
         <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
           <Path
             d="M10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5Z"
-            stroke="#9A6408"
+            stroke={Colors.amberInk}
             strokeWidth={1.83333}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <Path
             d="M10 9.1665V13.3332"
-            stroke="#9A6408"
+            stroke={Colors.amberInk}
             strokeWidth={1.83333}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <Path
             d="M10 6.25V6.66667"
-            stroke="#9A6408"
+            stroke={Colors.amberInk}
             strokeWidth={1.83333}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,
@@ -209,15 +210,15 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#DCD9E8",
-    backgroundColor: "#fff",
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     flexDirection: "row",
   },
   // Border grows 1 → 2, so padding shrinks by 1 to keep the card the same size
   choiceSelected: {
     borderWidth: 2,
     borderColor: PRIMARY,
-    backgroundColor: "#F1EFFD",
+    backgroundColor: Colors.lilacPale,
     paddingVertical: 11,
     paddingHorizontal: 15,
   },
@@ -257,13 +258,13 @@ const styles = StyleSheet.create({
     gap: 10,
     alignSelf: "stretch",
     borderRadius: 14,
-    backgroundColor: "#FFF3D1",
+    backgroundColor: Colors.amberPale,
     flexDirection: "row",
     alignItems: "center",
   },
   noteText: {
     flex: 1,
-    color: "#7A4F06",
+    color: Colors.amberInk2,
     fontSize: 15,
     lineHeight: 21,
     fontFamily: FigtreeFont.semiBold,

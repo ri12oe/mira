@@ -41,16 +41,17 @@ import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const RISE = "#8A3A12";
-const GREEN = "#075E4F";
-const PLACEHOLDER = "#8B8DA3";
-const ALERT = "#C43A2B";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const RISE = Colors.rust;
+const GREEN = Colors.mintInk;
+const PLACEHOLDER = Colors.muted;
+const ALERT = Colors.alert;
 
 const METHOD_OPTIONS = [
   {
@@ -260,7 +261,7 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
           accessibilityState={{ disabled: !canSavePerson }}
         >
           <AppText style={styles.nextButtonText}>Next: check-in time</AppText>
-          <ArrowRightIcon size={20} color="#fff" strokeWidth={2} />
+          <ArrowRightIcon size={20} color={Colors.white} strokeWidth={2} />
         </Pressable>
       </BottomSheet>
       <BottomSheet
@@ -339,7 +340,7 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
             <Svg width={48} height={12} viewBox="0 0 48 12" fill="none">
               <Path
                 d="M2 6H42M36 11L42 6L36 1"
-                stroke="#8B8DA3"
+                stroke={Colors.muted}
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -362,7 +363,7 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
           accessibilityState={{ disabled: newDays.length === 0 }}
         >
           <AppText style={styles.nextButtonText}>Next: who we alert</AppText>
-          <ArrowRightIcon size={20} color="#fff" strokeWidth={2} />
+          <ArrowRightIcon size={20} color={Colors.white} strokeWidth={2} />
         </Pressable>
       </BottomSheet>
       <BottomSheet
@@ -564,8 +565,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#DCD9E8",
-    backgroundColor: "#fff",
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     color: INK,
     fontSize: 18,
     lineHeight: 23.4,
@@ -599,7 +600,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,
@@ -614,12 +615,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   divider: {
     height: 1,
     alignSelf: "stretch",
-    backgroundColor: "#EFEDF5",
+    backgroundColor: Colors.divider,
   },
   row: {
     paddingVertical: 12,
@@ -635,7 +636,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 13,
-    backgroundColor: "#E7E4FB",
+    backgroundColor: Colors.lilac,
   },
   textLabel: {
     flexDirection: "column",

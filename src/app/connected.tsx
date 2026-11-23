@@ -18,20 +18,21 @@ import PhoneIcon from "../components/icons/PhoneIcon";
 import PhoneSquareIcon from "../components/icons/PhoneSquareIcon";
 import { router } from "expo-router";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const SUN = "#FFE8DB";
-const LILAC = "#E7E4FB";
-const ORANGE = "#C2551F";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const SUN = Colors.sun;
+const LILAC = Colors.lilac;
+const ORANGE = Colors.orange;
 // Row icons that never overlap with the check-in method palette above.
-const SKY = "#DCEBFA";
-const SKY_ICON = "#1D5FA8";
-const ROSE = "#FDE4EC";
-const ROSE_ICON = "#B4325A";
+const SKY = Colors.sky;
+const SKY_ICON = Colors.skyIcon;
+const ROSE = Colors.rose;
+const ROSE_ICON = Colors.roseIcon;
 
 // Matches the options on the "how do they check in" step.
 const METHOD_SUMMARY: Record<
@@ -51,7 +52,7 @@ const METHOD_SUMMARY: Record<
   app: {
     label: "Mira app",
     bg: MINT,
-    icon: <PhoneSquareIcon size={20} color="#0B7A66" />,
+    icon: <PhoneSquareIcon size={20} color={Colors.teal} />,
   },
 };
 
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     marginTop: 32,
   },
   row: {
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

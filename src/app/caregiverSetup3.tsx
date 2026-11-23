@@ -24,10 +24,11 @@ import { StepProgress } from "@/components/step-progress";
 import { defaultInviteMessage } from "@/lib/invites";
 import { toE164 } from "@/utils/phone";
 import Svg, { Path } from "react-native-svg";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
 
 export default function CaregiverSetup3() {
   const {
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   problemText: {
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

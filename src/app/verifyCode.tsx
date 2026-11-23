@@ -27,19 +27,20 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const SURFACE = "#DCD9E8";
-const SUN = "#FFE8DB";
-const ORANGE = "#C2551F";
-const SUN_TEXT = "#6B3A1D";
-const RED = "#B3261E";
-const RED_TEXT = "#8C1D18";
-const RED_BG = "#FDECEC";
-const DISABLED_BG = "#D9D6EA";
-const FADED = "#8E8FA3";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const SURFACE = Colors.borderStrong;
+const SUN = Colors.sun;
+const ORANGE = Colors.orange;
+const SUN_TEXT = Colors.sunInk;
+const RED = Colors.danger;
+const RED_TEXT = Colors.alertDeep;
+const RED_BG = Colors.alertBg2;
+const DISABLED_BG = Colors.lilacLine2;
+const FADED = Colors.mutedAlt;
 
 const CODE_LENGTH = 6;
 
@@ -538,7 +539,7 @@ export default function VerifyCode() {
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSubmit, busy }}
           >
-            {busy && <ActivityIndicator color="#fff" />}
+            {busy && <ActivityIndicator color={Colors.white} />}
             <AppText
               style={[
                 styles.buttonText,
@@ -624,7 +625,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -638,7 +639,7 @@ const styles = StyleSheet.create({
     backgroundColor: RED_BG,
   },
   boxExpired: {
-    backgroundColor: "#F9F8FC",
+    backgroundColor: Colors.canvasRaised2,
   },
   digit: {
     color: INK,
@@ -701,7 +702,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -750,7 +751,7 @@ const styles = StyleSheet.create({
     backgroundColor: DISABLED_BG,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

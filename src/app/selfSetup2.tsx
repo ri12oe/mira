@@ -15,17 +15,18 @@ import AfternoonIcon from "@/components/icons/AfternoonIcon";
 import EveningIcon from "@/components/icons/EveningIcon";
 import MiraIcon from "@/components/icons/MiraIcon";
 import MorningIcon from "@/components/icons/MorningIcon";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const SUN = "#FFE8DB";
-const SURFACE = "#DCD9E8";
-const LILAC = "#E7E4FB";
-const SELECTED_BG = "#F1EFFD";
-const PURPLE = "#2D2A8C";
-const AMBER_BG = "#FFF3D1";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const SUN = Colors.sun;
+const SURFACE = Colors.borderStrong;
+const LILAC = Colors.lilac;
+const SELECTED_BG = Colors.lilacPale;
+const PURPLE = Colors.indigoDeep;
+const AMBER_BG = Colors.amberPale;
 
 const PERIODS: {
   id: PeriodId;
@@ -63,7 +64,7 @@ export default function SelfSetup2() {
     title: `Each ${period} you'll see`,
     sender: "Mira",
     body: `${greeting} Tap to let everyone know you're okay.`,
-    icon: <MiraIcon size={26} strokeColor="#fff" />,
+    icon: <MiraIcon size={26} strokeColor={Colors.white} />,
     iconBg: PRIMARY,
   };
 
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   periodCardSelected: {
     borderWidth: 2,
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   timeCardLabel: {
     fontFamily: FigtreeFont.regular,
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   previewIcon: {
     width: 48,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

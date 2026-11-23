@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T00:00:00Z",
+  "title": "Design System: Mira",
+  "extensions": {
+    "colorMeta": {
+      "indigo": { "role": "primary", "displayName": "Porch Indigo" },
+      "ink": { "role": "primary", "displayName": "Night Ink" },
+      "mint": { "role": "secondary", "displayName": "Morning Mint" },
+      "teal": { "role": "secondary", "displayName": "Deep Teal" },
+      "sun": { "role": "secondary", "displayName": "Sunrise" },
+      "amber": { "role": "secondary", "displayName": "Amber Light" },
+      "canvas": { "role": "neutral", "displayName": "Porch Canvas" },
+      "slate": { "role": "neutral", "displayName": "Slate" },
+      "dot-orange": { "role": "tertiary", "displayName": "Dot Orange" }
+    },
+    "shadows": [
+      { "name": "action-lift", "value": "0 8px 20px rgba(21,22,58,0.25)", "purpose": "Only the primary action on a screen (ink CTA pill or I'm okay)." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "EASE_OUT from src/hooks/use-entrance.ts", "purpose": "Entrances (Rise). Replaced by a fade under Reduce Motion." },
+      { "name": "press", "value": "scale 0.97, opacity 0.9", "purpose": "Pressed state on buttons and cards." }
+    ]
+  },
+  "components": [
+    { "name": "Primary CTA", "kind": "button", "refersTo": "button-primary", "description": "Ink pill with a white arrow chip; one per screen.",
+      "html": "<button class=\"ds-cta\">Get started<span class=\"ds-cta-chip\">→</span></button>",
+      "css": ".ds-cta{display:flex;align-items:center;justify-content:center;position:relative;width:340px;height:64px;border:0;border-radius:999px;background:#15163A;color:#fff;font:700 17px Figtree,sans-serif;box-shadow:0 8px 20px rgba(21,22,58,.25)}.ds-cta-chip{position:absolute;right:8px;width:48px;height:48px;border-radius:50%;background:#fff;color:#15163A;display:grid;place-items:center;font-size:20px}.ds-cta:focus-visible{outline:3px solid #4338CA;outline-offset:3px}" },
+    { "name": "I'm okay", "kind": "button", "refersTo": "button-check-in", "description": "The daily check-in button, at least 120px tall.",
+      "html": "<button class=\"ds-okay\"><b>I'm okay</b><span>Check in for today</span></button>",
+      "css": ".ds-okay{display:flex;flex-direction:column;align-items:center;justify-content:center;width:300px;height:120px;border:0;border-radius:32px;background:#4338CA;color:#fff;box-shadow:0 8px 20px rgba(67,56,202,.3)}.ds-okay b{font:800 32px 'Bricolage Grotesque',sans-serif}.ds-okay span{font:600 15px Figtree,sans-serif;opacity:.9}" },
+    { "name": "Status card (checked in)", "kind": "card", "refersTo": "card-status-ok", "description": "Today's status hero; word + icon + color.",
+      "html": "<div class=\"ds-ok\"><small>✓ Checked in</small><h3>Lin is okay today</h3><p>Replied by text at 9:14 AM</p></div>",
+      "css": ".ds-ok{width:300px;padding:24px;border-radius:32px;background:#0B7A66;color:#fff;font-family:Figtree,sans-serif}.ds-ok small{font-weight:700;font-size:15px}.ds-ok h3{font:800 26px 'Bricolage Grotesque',sans-serif;margin:6px 0}.ds-ok p{margin:0;font-size:17px}" },
+    { "name": "Person chip", "kind": "chip", "refersTo": "chip-person-selected", "description": "Selects a person on Home.",
+      "html": "<button class=\"ds-chip\"><i>L</i>Lin</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 8px;border-radius:999px;border:2px solid #4338CA;background:#E7E4FB;color:#15163A;font:700 17px Figtree,sans-serif}.ds-chip i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#FFE8DB;color:#8A3509;display:grid;place-items:center}" },
+    { "name": "Card", "kind": "card", "refersTo": "card", "description": "Flat white card with a hairline border.",
+      "html": "<div class=\"ds-card\"><b>This week</b><p>Week starts today</p></div>",
+      "css": ".ds-card{width:300px;padding:20px;border-radius:24px;background:#fff;border:1px solid #E6E4EF;font-family:Figtree,sans-serif;color:#15163A}.ds-card p{color:#54566E;margin:4px 0 0}" }
+  ],
+  "narrative": {
+    "northStar": "The Morning Porch",
+    "keyCharacteristics": ["Soft lilac canvas, flat white cards, one ink pill CTA per screen", "Bricolage Grotesque ExtraBold headings, Figtree body", "Status in pastel surfaces with same-hue text, always with a word and icon", "Dot greets on welcome/setup/check-in only", "Native platform chrome"],
+    "rules": [
+      { "name": "The Word-and-Color Rule", "body": "Status is never shown by color alone.", "section": "colors" },
+      { "name": "The Same-Hue Text Rule", "body": "Text on a pastel surface uses that hue's dark token; every pairing reaches 4.5:1.", "section": "colors" },
+      { "name": "The No-Grey-Whisper Rule", "body": "No body or helper text lighter than slate.", "section": "colors" },
+      { "name": "The 14px Floor Rule", "body": "No text below 14px, at any scale.", "section": "typography" },
+      { "name": "The Scale-With-Them Rule", "body": "All text goes through AppText; containers grow with Bigger text and Dynamic Type.", "section": "typography" },
+      { "name": "The Flat-Plus-One-Lift Rule", "body": "At most one lifted element per screen, and it is the thing to tap.", "section": "elevation" }
+    ]
+  }
+}

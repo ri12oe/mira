@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Svg, { Circle } from "react-native-svg";
 
+import { Colors } from "@/constants/theme";
 type Props = {
   label: string;
   onStart: () => void;
@@ -37,7 +38,7 @@ export function DragHandle({ label, onStart, onMove, onEnd, onNudge }: Props) {
           onNudge(e.nativeEvent.actionName === "increment" ? 1 : -1)
         }
       >
-        <Svg width={20} height={20} viewBox="0 0 20 20" fill="#8B8DA3">
+        <Svg width={20} height={20} viewBox="0 0 20 20" fill={Colors.muted}>
           {[5, 10, 15].map((cy) =>
             [7, 13].map((cx) => (
               <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={1.5} />

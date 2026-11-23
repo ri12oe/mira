@@ -14,14 +14,15 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const LILAC = "#E7E4FB";
-const SELECTED_BG = "#F1EFFD";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const LILAC = Colors.lilac;
+const SELECTED_BG = Colors.lilacPale;
 
 const CHECK_IN_METHOD_LABELS: Record<CheckInMethod, string> = {
   text: "Text and Call",
@@ -61,7 +62,7 @@ function PlusIcon() {
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
       <Path
         d="M9.99996 4.16663V15.8333M4.16663 9.99996H15.8333"
-        stroke="#2D2A8C"
+        stroke={Colors.indigoDeep}
         strokeWidth={1.83333}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -323,16 +324,16 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   rowWrap: {
     alignSelf: "stretch",
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   rowDragging: {
     zIndex: 2,
-    shadowColor: "#14173B",
+    shadowColor: Colors.inkShadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     alignSelf: "stretch",
-    backgroundColor: "#EFEDF5",
+    backgroundColor: Colors.divider,
   },
   editButtonText: {
     color: PRIMARY,
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: "#CFCBE3",
+    borderColor: Colors.lilacLine,
     borderStyle: "dashed",
     flexDirection: "row",
   },

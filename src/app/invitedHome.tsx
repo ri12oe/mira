@@ -41,22 +41,23 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDER = "#E6E4EF";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
-const SUN = "#FFE8DB";
-const TEAL = "#0B7A66";
-const GREEN_TEXT = "#075E4F";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#9A6408";
-const HELP_BG = "#FDE7E3";
-const HELP_BORDER = "#C43A2B";
-const HELP_TEXT = "#A52F22";
-const RISE_TEXT = "#8A3A12";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDER = Colors.border;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
+const SUN = Colors.sun;
+const TEAL = Colors.teal;
+const GREEN_TEXT = Colors.mintInk;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk;
+const HELP_BG = Colors.alertBg;
+const HELP_BORDER = Colors.alert;
+const HELP_TEXT = Colors.alertText;
+const RISE_TEXT = Colors.rust;
 
 const REFRESH_MS = 60 * 1000;
 
@@ -65,7 +66,7 @@ const OUTER = 310;
 const INNER = 264;
 const BUTTON = 216;
 
-function CheckMark({ size, color = "#fff" }: { size: number; color?: string }) {
+function CheckMark({ size, color = Colors.white }: { size: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -576,7 +577,7 @@ export default function InvitedHome() {
                     call(row.caregiverPhone);
                   }}
                 >
-                  <PhoneIcon size={18} color="#fff" />
+                  <PhoneIcon size={18} color={Colors.white} />
                   <AppText style={styles.helpCallText}>Call</AppText>
                 </Pressable>
                 <Pressable
@@ -715,7 +716,7 @@ const styles = StyleSheet.create({
     shadowColor: TEAL,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FontFamily.bold,
     fontSize: 32,
     lineHeight: 36,
@@ -763,7 +764,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   nextIcon: {
     width: 40,
@@ -801,7 +802,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   callIcon: {
     width: 34,
@@ -842,7 +843,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   settingsText: {
     color: INK,
@@ -860,7 +861,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   avatar: {
     width: 44,
@@ -891,7 +892,7 @@ const styles = StyleSheet.create({
     backgroundColor: HELP_BORDER,
   },
   helpCallText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 16,
   },

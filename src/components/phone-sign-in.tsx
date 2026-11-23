@@ -16,16 +16,17 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDER = "#E6E4EF";
-const SURFACE = "#DCD9E8";
-const SUN = "#FFE8DB";
-const ORANGE = "#C2551F";
-const SUN_TEXT = "#6B3A1D";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDER = Colors.border;
+const SURFACE = Colors.borderStrong;
+const SUN = Colors.sun;
+const ORANGE = Colors.orange;
+const SUN_TEXT = Colors.sunInk;
+const MUTED = Colors.muted;
 
 type Problem = AuthProblem | "badNumber";
 
@@ -261,7 +262,7 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
             accessibilityLabel={sending ? "Sending your code" : "Text me a code"}
             accessibilityState={{ busy: sending, disabled: sending }}
           >
-            {sending && <ActivityIndicator color="#fff" />}
+            {sending && <ActivityIndicator color={Colors.white} />}
             <AppText style={styles.buttonText}>
               {sending ? "Sending your code…" : "Text me a code"}
             </AppText>
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   // Thicker orange border; 1px less inside so the field doesn't jump
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
   countryCode: {
     paddingHorizontal: 14,
     justifyContent: "center",
-    backgroundColor: "#FAF9FD",
+    backgroundColor: Colors.canvasRaised,
     borderRightWidth: 1,
     borderRightColor: BORDER,
   },
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
     backgroundColor: SUN,
   },
   problemPlain: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: BORDER,
   },
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
   problemButton: {
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -429,7 +430,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

@@ -27,15 +27,16 @@ import { ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const BACKGROUND = "#F5F4FA";
-const SUBTITLE = "#54566E";
-const MINT = "#DDF3EE";
-const GREEN = "#134A40";
-const PRIMARY = "#4338CA";
-const BORDER = "#E6E4EF";
-const ORANGE = "#C2551F";
-const SUN = "#FFE8DB";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const BACKGROUND = Colors.canvas;
+const SUBTITLE = Colors.slate;
+const MINT = Colors.mint;
+const GREEN = Colors.mintDeep;
+const PRIMARY = Colors.indigo;
+const BORDER = Colors.border;
+const ORANGE = Colors.orange;
+const SUN = Colors.sun;
 const REACH_OPTIONS: { label: string; value: CheckInMethod; icon: (color: string) => ReactNode }[] = [
   { label: "Text", value: "text", icon: (color: string) => <MessageIcon size={20} color={color} /> },
   { label: "Phone Call", value: "call", icon: (color: string) => <PhoneIcon size={20} color={color} /> },
@@ -190,7 +191,7 @@ export default function CheckInNow() {
             value={method}
             onChange={setMethod}
             height={64}
-            backgroundColor="#E9E7F2"
+            backgroundColor={Colors.lilacMist}
           />
         </View>
         <View style={styles.message}>
@@ -468,7 +469,7 @@ export default function CheckInNow() {
 
 const styles = StyleSheet.create({
   problemText: {
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
@@ -582,7 +583,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   waitOptionSelected: {
-    backgroundColor: "#F1EFFD",
+    backgroundColor: Colors.lilacPale,
     borderColor: PRIMARY,
   },
   customWaitField: {
@@ -599,7 +600,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   validationError: {
-    color: "#C43A2B",
+    color: Colors.alert,
     fontFamily: FigtreeFont.medium,
     fontSize: 14,
   },
@@ -633,7 +634,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   bubble: {
     paddingVertical: 10,
@@ -644,7 +645,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 18,
     borderBottomRightRadius: 18,
     borderBottomLeftRadius: 6,
-    backgroundColor: "#F1EFFD",
+    backgroundColor: Colors.lilacPale,
   },
   bubbleText: {
     flex: 1,
@@ -671,7 +672,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   row: {
     flexDirection: "row",
@@ -680,7 +681,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
     alignSelf: "stretch",
-    borderBottomColor: "#EFEDF5",
+    borderBottomColor: Colors.divider,
     borderBottomWidth: 1,
   },
   IconTile: {
@@ -689,7 +690,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 13,
-    backgroundColor: "#E7E4FB",
+    backgroundColor: Colors.lilac,
   },
   texts: {
     flexDirection: "column",
@@ -720,7 +721,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

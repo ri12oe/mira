@@ -3,11 +3,12 @@ import { FigtreeFont } from "@/constants/fonts";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const SELECTED_BG = "#F1EFFD";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const SELECTED_BG = Colors.lilacPale;
 
 type Props = {
   /** Who the invite goes to, shown in the heading */
@@ -49,7 +50,7 @@ export function InviteMessage({
           <Svg width={16} height={16} viewBox="0 0 22 22" fill="none">
             <Path
               d="M3.66666 4.58337H18.3333V14.6667H8.25L3.66666 18.3334V4.58337Z"
-              stroke="#54566E"
+              stroke={Colors.slate}
               strokeWidth={2.01667}
               strokeLinejoin="round"
             />
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 20,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderColor: BORDERCOLOR,
   },
   messageTo: {
