@@ -1,32 +1,21 @@
 import { AppText } from "@/components/app-test";
-import CheckBadgeIcon from "@/components/icons/CheckBadgeIcon";
+import { Dot } from "@/components/dot";
+import BellIcon from "@/components/icons/BellIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
+import { SecondaryButton } from "@/components/secondary-button";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors, Shadows } from "@/constants/theme";
 import type { Backup, CheckInMethod } from "@/context/caregiver-setup";
 import type { SendRow } from "@/lib/check-ins";
-import { formatClock } from "@/utils/local-date";
 import { formatTimeRange } from "@/utils/format-time-short";
+import { formatClock } from "@/utils/local-date";
 import type { TodayState } from "@/utils/today-state";
+import { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const SUN = Colors.sun;
-const ORANGE = Colors.orange;
-const GREEN = Colors.mintInk;
-const RED = Colors.alertText;
-const ALERT = Colors.alert;
-const MUTED = Colors.muted;
-const WAITING_BG = Colors.lilacPale;
-const PAUSED_BG = Colors.divider;
-
-// Matches the canvas: "9:14 AM by text"
+// "Checked in at 9:12 AM by text."
 const VIA: Record<CheckInMethod, string> = {
   text: "by text",
   call: "by phone call",
@@ -55,6 +44,8 @@ type Props = {
   sends: SendRow[];
   /** "Tomorrow", "Friday"…: the next check-in after today */
   nextLabel: string | null;
+  /** The current time (ticks), for how far through the window we are */
+  now?: Date;
   onMarkCheckedIn: () => void;
   marking: boolean;
   /** A short message after tapping "checked in" (e.g. nothing was open) */
@@ -68,7 +59,58 @@ type Props = {
   onOpenSettings: () => void;
 };
 
-/** Home's "Today" card: how today is going for one person */
+type Tone = "okay" | "waiting" | "missed" | "invite" | "plain" | "paused";
+
+const TONES: Record<Tone, { bg: string; label: string; title: string; line: string }> = {
+  okay: { bg: Colors.mint, label: Colors.mintText, title: Colors.mintDeep, line: Colors.mintInk },
+  waiting: { bg: Colors.lilac, label: Colors.indigo, title: Colors.ink, line: Colors.slate },
+  missed: { bg: Colors.sun, label: Colors.rust, title: Colors.rust, line: Colors.rust },
+  invite: { bg: Colors.sun, label: Colors.rust, title: Colors.ink, line: Colors.slate },
+  plain: { bg: Colors.white, label: Colors.indigo, title: Colors.ink, line: Colors.slate },
+  paused: { bg: Colors.border, label: Colors.slate, title: Colors.ink, line: Colors.slate },
+};
+
+/** The big coloured card at the top of Home (Figma redesign: Hero card) */
+function Hero({
+  tone,
+  label,
+  title,
+  line,
+  art,
+  children,
+}: {
+  tone: Tone;
+  label: string;
+  title: string;
+  line?: string;
+  art?: ReactNode;
+  children?: ReactNode;
+}) {
+  const t = TONES[tone];
+  return (
+    <View
+      style={[styles.hero, { backgroundColor: t.bg }, tone === "plain" && Shadows.card]}
+      accessibilityLiveRegion="polite"
+    >
+      <View style={styles.heroTop}>
+        <View style={styles.heroTexts}>
+          <AppText style={[styles.heroLabel, { color: t.label }]}>{label.toUpperCase()}</AppText>
+          <AppText style={[styles.heroTitle, { color: t.title }]} accessibilityRole="header">
+            {title}
+          </AppText>
+          {line ? <AppText style={[styles.heroLine, { color: t.line }]}>{line}</AppText> : null}
+        </View>
+        {art}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Home's "Today" section (Figma redesign 04–06): a hero card for how today is
+ * going for one person, plus the extra card or buttons that state needs.
+ */
 export function TodayCard(props: Props) {
   const { state, name, windowStart, windowEnd } = props;
   const range = formatTimeRange(windowStart, windowEnd);
@@ -76,9 +118,9 @@ export function TodayCard(props: Props) {
   switch (state.kind) {
     case "loading":
       return (
-        <View style={[styles.card, styles.plainCard, styles.loading]} accessibilityLabel="Loading today's check-in">
-          <ActivityIndicator color={PRIMARY} />
-          <AppText style={styles.line}>Loading today…</AppText>
+        <View style={[styles.hero, styles.loading]} accessibilityLabel="Loading today's check-in">
+          <ActivityIndicator color={Colors.indigo} />
+          <AppText style={styles.cardLine}>Loading today…</AppText>
         </View>
       );
 
@@ -87,44 +129,70 @@ export function TodayCard(props: Props) {
       const late = row.status === "late";
       const at = row.responded_at ? formatClock(row.responded_at, props.timeZone) : "";
       return (
-        <View style={[styles.card, { backgroundColor: MINT }]}>
-          <View style={styles.top}>
-            <CheckBadgeIcon size={64} />
-            <View style={styles.texts}>
-              <AppText style={[styles.label, { color: GREEN }]}>{late ? "Checked in late" : "Checked in"}</AppText>
-              <AppText style={styles.headline}>{name} is okay today</AppText>
-              <AppText style={[styles.line, { color: GREEN }]}>
-                {row.confirmed_by_caregiver
-                  ? `You confirmed it at ${at}`
-                  : `${at} ${VIA[row.responded_via ?? "text"]}`}
-              </AppText>
-            </View>
+        <Hero
+          tone="okay"
+          label={late ? "Today · Checked in late" : "Today"}
+          title={`${name} is okay`}
+          line={
+            row.confirmed_by_caregiver
+              ? `You confirmed it at ${at}.`
+              : `Checked in at ${at} ${VIA[row.responded_via ?? "text"]}.`
+          }
+          art={<Dot size={84} pose="cheer" ringColor={Colors.teal} fillColor={Colors.white} />}
+        >
+          <View style={styles.nextRow}>
+            <AppText style={styles.nextLabel}>Next check-in</AppText>
+            <AppText style={styles.nextValue}>
+              {props.nextLabel ? `${props.nextLabel}, ${range}` : "Not scheduled"}
+            </AppText>
           </View>
-          <NextRow label="Next check-in" value={props.nextLabel ? `${props.nextLabel}, ${range}` : "Not scheduled"} />
-        </View>
+        </Hero>
       );
     }
 
     case "waiting": {
       const { row, afterWindow } = state;
+      const start = new Date(row.window_starts_at).getTime();
+      const end = new Date(row.window_ends_at).getTime();
+      const now = (props.now ?? new Date()).getTime();
+      const done = end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) : 1;
+      const minutesLeft = Math.max(0, Math.ceil((end - now) / 60000));
       return (
-        <View style={[styles.card, { backgroundColor: WAITING_BG }]}>
-          <View style={styles.top}>
-            <View style={styles.iconCircle}>
-              <ClockIcon size={30} color={PRIMARY} />
-            </View>
-            <View style={styles.texts}>
-              <AppText style={[styles.label, { color: PRIMARY }]}>{afterWindow ? "Reminder sent" : "Check-in open"}</AppText>
-              <AppText style={styles.headline}>Waiting for {name}</AppText>
-              <AppText style={styles.line}>
-                {afterWindow
-                  ? `If ${name} doesn't check in, we'll alert you at ${formatClock(row.alert_at, props.timeZone)}.`
-                  : `Window open until ${formatClock(row.window_ends_at, props.timeZone)}`}
+        <>
+          <Hero
+            tone="waiting"
+            label={afterWindow ? "Today · Reminder sent" : "Today"}
+            title={`Waiting for ${name}`}
+            line={
+              afterWindow
+                ? `If ${name} doesn't check in, we'll alert you at ${formatClock(row.alert_at, props.timeZone)}.`
+                : `The window is open until ${formatClock(row.window_ends_at, props.timeZone)}.`
+            }
+          />
+          {!afterWindow && (
+            <View style={styles.card}>
+              <View style={styles.cardHeader}>
+                <AppText style={styles.cardTitle}>Check-in window</AppText>
+                <AppText style={styles.cardMeta}>{range}</AppText>
+              </View>
+              <View
+                style={styles.track}
+                accessibilityRole="progressbar"
+                accessibilityLabel="How much of the window has passed"
+                accessibilityValue={{ min: 0, max: 100, now: Math.round(done * 100) }}
+              >
+                <View style={[styles.trackFill, { width: `${done * 100}%` }]} />
+              </View>
+              <AppText style={styles.cardLine}>
+                {minutesLeft >= 60
+                  ? `About ${Math.round(minutesLeft / 60)} ${Math.round(minutesLeft / 60) === 1 ? "hour" : "hours"} left.`
+                  : `About ${minutesLeft} ${minutesLeft === 1 ? "minute" : "minutes"} left.`}{" "}
+                Mira reminds {name} at {formatClock(row.window_ends_at, props.timeZone)}.
               </AppText>
             </View>
-          </View>
-          <MarkButton {...props} label={`${name} checked in`} tone="primary" />
-        </View>
+          )}
+          <MarkButton {...props} label={`I reached ${name}. All okay`} />
+        </>
       );
     }
 
@@ -133,47 +201,37 @@ export function TodayCard(props: Props) {
 
     case "upcoming":
       return (
-        <View style={[styles.card, styles.plainCard]}>
-          <View style={styles.top}>
-            <View style={[styles.iconCircle, { backgroundColor: WAITING_BG }]}>
-              <ClockIcon size={30} color={PRIMARY} />
+        <Hero
+          tone="plain"
+          label="Next check-in"
+          title={state.dayLabel === "Not scheduled" ? "No days selected" : `${state.dayLabel}, ${range}`}
+          line={`${ASKED_BY[props.method]} ${name} when the window opens.`}
+          art={
+            <View style={styles.artCircle}>
+              <ClockIcon size={30} color={Colors.indigo} />
             </View>
-            <View style={styles.texts}>
-              <AppText style={[styles.label, { color: PRIMARY }]}>Next check-in</AppText>
-              <AppText style={styles.headline}>
-                {state.dayLabel === "Not scheduled" ? "No days selected" : `${state.dayLabel}, ${range}`}
-              </AppText>
-              <AppText style={styles.line}>
-                {ASKED_BY[props.method]} {name} when the window opens.
-              </AppText>
-            </View>
-          </View>
-        </View>
+          }
+        />
       );
 
     case "notJoined":
       return (
-        <View style={[styles.card, { backgroundColor: SUN }]}>
-          <View style={styles.texts}>
-            <AppText style={[styles.label, { color: ORANGE }]}>Invite sent</AppText>
-            <AppText style={styles.headline}>Waiting for {name} to reply YES</AppText>
-            <AppText style={styles.line}>Daily check-ins start once {name} says yes to your invite.</AppText>
-          </View>
+        <Hero
+          tone="invite"
+          label="Invite sent"
+          title={`Waiting for ${name} to reply YES`}
+          line={`Daily check-ins start once ${name} says yes to your invite.`}
+        >
           {props.confirmMessage && (
             <AppText style={styles.message} accessibilityRole="alert">
               {props.confirmMessage}
             </AppText>
           )}
-          <Pressable
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+          <BusyButton
+            label={`${name} replied YES`}
+            busy={props.confirming}
             onPress={props.onConfirmJoined}
-            disabled={props.confirming}
-            accessibilityRole="button"
-            accessibilityState={{ busy: props.confirming }}
-          >
-            {props.confirming && <ActivityIndicator color={INK} />}
-            <AppText style={styles.secondaryButtonText}>{name} replied YES</AppText>
-          </Pressable>
+          />
           <Pressable
             style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
             onPress={props.onResendInvite}
@@ -182,64 +240,68 @@ export function TodayCard(props: Props) {
           >
             <AppText style={styles.linkButtonText}>Send the invite again</AppText>
           </Pressable>
-        </View>
+        </Hero>
       );
 
     case "paused":
     case "skipped":
       return (
-        <View style={[styles.card, { backgroundColor: PAUSED_BG }]}>
-          <View style={styles.texts}>
-            <AppText style={[styles.label, { color: SUBTITLE }]}>Paused</AppText>
-            <AppText style={styles.headline}>
-              {state.kind === "skipped" ? `No check-in for ${name} today` : `Check-ins for ${name} are paused`}
-            </AppText>
-            <AppText style={styles.line}>Nobody gets alerted while check-ins are paused.</AppText>
-          </View>
-          <Pressable
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            onPress={props.onOpenSettings}
-            accessibilityRole="button"
-          >
-            <AppText style={styles.secondaryButtonText}>Resume in Settings</AppText>
-          </Pressable>
-        </View>
+        <Hero
+          tone="paused"
+          label="Paused"
+          title={state.kind === "skipped" ? `No check-in for ${name} today` : `Check-ins for ${name} are paused`}
+          line="Nobody gets alerted while check-ins are paused."
+        >
+          <SecondaryButton label="Resume in Settings" onPress={props.onOpenSettings} />
+        </Hero>
       );
   }
 }
 
-function NextRow({ label, value }: { label: string; value: string }) {
+/** A white pill button that shows a spinner while it works */
+function BusyButton({
+  label,
+  busy,
+  onPress,
+  hint,
+  style,
+}: {
+  label: string;
+  busy: boolean;
+  onPress: () => void;
+  hint?: string;
+  style?: object;
+}) {
   return (
-    <View style={styles.nextRow}>
-      <AppText style={styles.nextLabel}>{label}</AppText>
-      <AppText style={styles.nextValue}>{value}</AppText>
-    </View>
+    <Pressable
+      style={({ pressed }) => [styles.whiteButton, pressed && styles.pressed, style]}
+      onPress={onPress}
+      disabled={busy}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ busy }}
+    >
+      {busy && <ActivityIndicator color={Colors.ink} />}
+      <AppText style={styles.whiteButtonText}>{label}</AppText>
+    </Pressable>
   );
 }
 
-function MarkButton(props: Props & { label: string; tone: "primary" | "alert" }) {
+function MarkButton(props: Props & { label: string; style?: object }) {
   return (
-    <View style={styles.markArea}>
+    <View style={[styles.markArea, props.style]}>
       {props.markMessage && (
         <AppText style={styles.message} accessibilityRole="alert">
           {props.markMessage}
         </AppText>
       )}
-      <Pressable
-        style={({ pressed }) => [
-          styles.secondaryButton,
-          props.tone === "alert" && styles.alertSecondary,
-          pressed && styles.pressed,
-        ]}
+      <BusyButton
+        label={props.label}
+        busy={props.marking}
         onPress={props.onMarkCheckedIn}
-        disabled={props.marking}
-        accessibilityRole="button"
-        accessibilityHint="Stops any alerts still to come"
-        accessibilityState={{ busy: props.marking }}
-      >
-        {props.marking && <ActivityIndicator color={INK} />}
-        <AppText style={styles.secondaryButtonText}>{props.label}</AppText>
-      </Pressable>
+        hint="Stops any alerts still to come"
+      />
     </View>
   );
 }
@@ -309,28 +371,23 @@ function MissedCard(props: Props & { row: { window_ends_at: string; alert_at: st
   const { name, row } = props;
   const items = buildTimeline(props, row.alert_at);
   return (
-    <View style={styles.alertCard} accessibilityLiveRegion="polite">
-      <View style={styles.top}>
-        <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-          <Circle cx={28} cy={28} r={28} fill={ALERT} />
-          <Path d="M28 18V32M28 38V39" stroke="white" strokeWidth={3.6} strokeLinecap="round" />
-        </Svg>
-        <View style={styles.texts}>
-          <AppText style={styles.alertHeadline}>{name} hasn&apos;t checked in</AppText>
-          <AppText style={styles.alertLine}>
-            Window ended at {formatClock(row.window_ends_at, props.timeZone)}
-          </AppText>
-        </View>
-      </View>
+    <>
+      <Hero
+        tone="missed"
+        label="Needs you"
+        title={`${name} hasn't checked in`}
+        line={`The window ended at ${formatClock(row.window_ends_at, props.timeZone)}.`}
+      />
       {items.length > 0 && (
-        <View style={styles.timeline}>
+        <View style={styles.card}>
+          <AppText style={styles.cardTitle}>What Mira did</AppText>
           {items.map((item) => (
             <View key={item.key} style={styles.timelineRow}>
               <TimelineIcon kind={item.kind} />
               <AppText
                 style={[
                   styles.timelineText,
-                  item.kind === "now" && styles.timelineNow,
+                  item.kind === "later" && styles.timelineLater,
                   item.kind === "failed" && styles.timelineFailed,
                 ]}
               >
@@ -339,6 +396,11 @@ function MissedCard(props: Props & { row: { window_ends_at: string; alert_at: st
             </View>
           ))}
         </View>
+      )}
+      {props.markMessage && (
+        <AppText style={styles.message} accessibilityRole="alert">
+          {props.markMessage}
+        </AppText>
       )}
       <View style={styles.actions}>
         <Pressable
@@ -350,102 +412,147 @@ function MissedCard(props: Props & { row: { window_ends_at: string; alert_at: st
           <PhoneIcon size={20} color={Colors.white} />
           <AppText style={styles.alertButtonText}>Call {name} now</AppText>
         </Pressable>
-        <MarkButton {...props} label={`I reached ${name}, ${name} is okay`} tone="alert" />
+        <BusyButton
+          label={`${name} is okay`}
+          busy={props.marking}
+          onPress={props.onMarkCheckedIn}
+          hint="Stops any alerts still to come"
+          style={styles.actionHalf}
+        />
       </View>
-    </View>
+    </>
   );
 }
 
 function TimelineIcon({ kind }: { kind: TimelineItem["kind"] }) {
   if (kind === "done") {
     return (
-      <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-        <Path d="M4.17 10.42L7.92 14.17L15.83 6.25" stroke={Colors.teal} strokeWidth={2.17} strokeLinecap="round" strokeLinejoin="round" />
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+        <Circle cx={12} cy={12} r={12} fill={Colors.teal} />
+        <Path d="M7.5 12.5l3 3 6-6" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     );
   }
   if (kind === "now") {
     return (
-      <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-        <Circle cx={10} cy={10} r={6} fill={ALERT} />
-      </Svg>
+      <View style={styles.nowIcon}>
+        <BellIcon size={14} color={Colors.white} />
+      </View>
     );
   }
   if (kind === "failed") {
     return (
-      <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-        <Circle cx={10} cy={10} r={8} stroke={ORANGE} strokeWidth={2} />
-        <Path d="M10 6v5M10 13.5v.5" stroke={ORANGE} strokeWidth={2} strokeLinecap="round" />
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+        <Circle cx={12} cy={12} r={10} stroke={Colors.orange} strokeWidth={2} />
+        <Path d="M12 7.5v5M12 15.5v.5" stroke={Colors.orange} strokeWidth={2} strokeLinecap="round" />
       </Svg>
     );
   }
   return (
-    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-      <Circle cx={10} cy={10} r={5} stroke={MUTED} strokeWidth={2} />
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={10} stroke={Colors.muted} strokeWidth={1.8} strokeDasharray="3 3" />
     </Svg>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  hero: {
     padding: 22,
-    gap: 18,
+    gap: 16,
     alignSelf: "stretch",
     borderRadius: 28,
   },
-  plainCard: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-  },
-  loading: {
+  heroTop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
-  top: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
+  heroTexts: {
+    flex: 1,
+    gap: 6,
   },
-  iconCircle: {
+  heroLabel: {
+    fontSize: 14,
+    lineHeight: 18,
+    letterSpacing: 0.8,
+    fontFamily: FigtreeFont.extraBold,
+  },
+  heroTitle: {
+    fontSize: 30,
+    lineHeight: 34,
+    letterSpacing: -0.6,
+    fontFamily: FontFamily.bold,
+  },
+  heroLine: {
+    fontSize: 16,
+    lineHeight: 23,
+    fontFamily: FigtreeFont.medium,
+  },
+  artCircle: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.lilac,
     justifyContent: "center",
     alignItems: "center",
   },
-  texts: {
-    flex: 1,
-    gap: 3,
+  loading: {
+    backgroundColor: Colors.white,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    ...Shadows.card,
   },
-  label: {
-    fontSize: 14,
-    lineHeight: 18.2,
+  card: {
+    padding: 18,
+    gap: 12,
+    alignSelf: "stretch",
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+  },
+  cardTitle: {
+    color: Colors.ink,
+    fontSize: 18,
+    lineHeight: 23,
     fontFamily: FigtreeFont.extraBold,
   },
-  headline: {
-    color: INK,
-    fontSize: 25,
-    lineHeight: 28.65,
-    letterSpacing: -0.4,
-    fontFamily: FontFamily.bold,
-  },
-  line: {
-    color: SUBTITLE,
-    fontSize: 16,
-    lineHeight: 23.2,
+  cardMeta: {
+    color: Colors.slate,
+    fontSize: 15,
     fontFamily: FigtreeFont.semiBold,
   },
+  cardLine: {
+    color: Colors.slate,
+    fontSize: 15,
+    lineHeight: 21,
+    fontFamily: FigtreeFont.medium,
+  },
+  track: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Colors.border,
+    overflow: "hidden",
+  },
+  trackFill: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Colors.indigo,
+  },
   message: {
-    color: INK,
+    color: Colors.ink,
     fontSize: 15,
     lineHeight: 21,
     fontFamily: FigtreeFont.semiBold,
   },
   nextRow: {
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 16,
     backgroundColor: Colors.white,
@@ -455,16 +562,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   nextLabel: {
-    color: SUBTITLE,
+    color: Colors.mintInk,
     fontSize: 15,
     lineHeight: 21,
     fontFamily: FigtreeFont.semiBold,
   },
   nextValue: {
     flexShrink: 1,
-    color: INK,
+    color: Colors.ink,
     fontSize: 16,
-    lineHeight: 20.8,
+    lineHeight: 21,
     fontFamily: FigtreeFont.bold,
     textAlign: "right",
   },
@@ -472,18 +579,27 @@ const styles = StyleSheet.create({
     gap: 10,
     alignSelf: "stretch",
   },
-  secondaryButton: {
+  whiteButton: {
     minHeight: 58,
-    paddingHorizontal: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
     backgroundColor: Colors.white,
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "stretch",
+  },
+  whiteButtonText: {
+    flexShrink: 1,
+    color: Colors.ink,
+    fontSize: 18,
+    lineHeight: 23,
+    fontFamily: FigtreeFont.bold,
+    textAlign: "center",
   },
   linkButton: {
     minHeight: 48,
@@ -492,88 +608,70 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   linkButtonText: {
-    color: ORANGE,
+    color: Colors.rust,
     fontSize: 17,
     fontFamily: FigtreeFont.bold,
-  },
-  alertSecondary: {
-    borderColor: Colors.alertLine,
-  },
-  secondaryButtonText: {
-    color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
-    textAlign: "center",
-  },
-  alertCard: {
-    padding: 22,
-    gap: 18,
-    alignSelf: "stretch",
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: RED,
-    backgroundColor: Colors.alertBg,
-  },
-  alertHeadline: {
-    color: INK,
-    fontSize: 24,
-    lineHeight: 27.6,
-    letterSpacing: -0.4,
-    fontFamily: FontFamily.bold,
-  },
-  alertLine: {
-    color: RED,
-    fontSize: 16,
-    lineHeight: 23.2,
-    fontFamily: FigtreeFont.semiBold,
-  },
-  timeline: {
-    padding: 16,
-    gap: 12,
-    alignSelf: "stretch",
-    borderRadius: 18,
-    backgroundColor: Colors.white,
+    textDecorationLine: "underline",
   },
   timelineRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
+  nowIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.orange,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   timelineText: {
     flex: 1,
-    color: SUBTITLE,
+    color: Colors.ink,
     fontSize: 16,
-    lineHeight: 23.2,
+    lineHeight: 22,
     fontFamily: FigtreeFont.semiBold,
   },
-  timelineNow: {
-    color: RED,
-    fontFamily: FigtreeFont.extraBold,
+  timelineLater: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
   },
   timelineFailed: {
-    color: ORANGE,
+    color: Colors.rust,
     fontFamily: FigtreeFont.bold,
   },
+  // Side by side when there's room; stacked with big text or long names
   actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
     alignSelf: "stretch",
   },
   alertButton: {
-    height: 58,
-    borderRadius: 18,
-    backgroundColor: RED,
+    flexGrow: 1,
+    flexBasis: 150,
+    minHeight: 58,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: Colors.alert,
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
     alignItems: "center",
-    alignSelf: "stretch",
   },
   alertButtonText: {
+    flexShrink: 1,
     color: Colors.white,
     fontSize: 18,
-    lineHeight: 21.6,
+    lineHeight: 23,
     fontFamily: FigtreeFont.bold,
+    textAlign: "center",
+  },
+  actionHalf: {
+    flexGrow: 1,
+    flexBasis: 150,
+    alignSelf: "auto",
   },
   pressed: {
     transform: [{ scale: 0.97 }],

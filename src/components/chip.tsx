@@ -6,14 +6,13 @@ import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const PRIMARY = Colors.indigo;
 const SURFACE = Colors.borderStrong;
-const BORDERCOLOR = Colors.border;
 const SUN = Colors.sun;
 const RISE = Colors.rust;
 
 /**
  * - `block`: equal-width option in a row (use inside a `flexDirection: "row"` parent)
  * - `pill`: content-width option, wraps well in a `flexWrap` row
- * - `person`: home-screen chip; the selected one turns dark and shows an avatar initial
+ * - `person`: home-screen chip for each person; the selected one is solid indigo
  */
 type Variant = "block" | "pill" | "person";
 
@@ -96,10 +95,10 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     gap: 8,
     minHeight: 48,
+    minWidth: 64,
     paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 24,
-    borderColor: BORDERCOLOR,
+    paddingHorizontal: 20,
+    borderRadius: 999,
   },
   text: {
     color: INK,
@@ -135,11 +134,8 @@ const selectedStyles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   person: {
-    // Less vertical padding because the 30px avatar makes the chip taller
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderColor: INK,
-    backgroundColor: INK,
+    borderColor: PRIMARY,
+    backgroundColor: PRIMARY,
   },
 });
 

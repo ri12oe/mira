@@ -11,7 +11,6 @@ import {
   formatMinutes,
   RECOMMENDED_EXTRA_MINUTES,
 } from "@/components/extra-time-picker";
-import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import BellIcon from "@/components/icons/BellIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
 import DashedCircleIcon from "@/components/icons/DashedCircleIcon";
@@ -19,13 +18,14 @@ import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
-import PointerIcon from "@/components/icons/PointerIcon";
 import SoftCircleIcon from "@/components/icons/SoftCircleIcon";
 import {
   INVITE_SUFFIX,
   InviteEditorSheet,
 } from "@/components/invite-editor-sheet";
 import { InviteMessage } from "@/components/invite-message";
+import { PrimaryButton } from "@/components/primary-button";
+import { TextField } from "@/components/text-field";
 import { SegmentedSlider } from "@/components/segmented-slider";
 import { StepProgress } from "@/components/step-progress";
 import { SyncBanner } from "@/components/sync-banner";
@@ -59,12 +59,12 @@ import { randomUUID } from "expo-crypto";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 // Gesture Handler's ScrollView coordinates with the drag/swipe gestures inside it
 import { RefreshControl, ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
 const PRIMARY = Colors.indigo;
@@ -76,7 +76,6 @@ const LILAC = Colors.lilac;
 const RISE = Colors.rust;
 const GREEN = Colors.mintInk;
 const ORANGE = Colors.orange;
-const PLACEHOLDER = Colors.muted;
 const ALERT = Colors.alert;
 
 const METHOD_OPTIONS = [
@@ -400,18 +399,20 @@ export default function CaregiverHome() {
                 key={person.id}
                 variant="person"
                 label={person.name}
-                avatar={person.name.charAt(0).toUpperCase()}
                 selected={selected}
                 onPress={() => setSelectedId(person.id)}
               />
             );
           })}
-          <Chip
-            variant="person"
-            label="+ Add"
-            accessibilityLabel="Add a person"
+          <Pressable
+            style={({ pressed }) => [styles.addPerson, pressed && styles.pressed]}
             onPress={() => setSheet("person")}
-          />
+            accessibilityRole="button"
+            accessibilityLabel="Add a person"
+            hitSlop={4}
+          >
+            <PlusIcon size={22} color={PRIMARY} />
+          </Pressable>
         </View>
         {hasPeople ? (
           <>
@@ -425,6 +426,7 @@ export default function CaregiverHome() {
               backups={backups}
               sends={activity?.todaySends ?? []}
               nextLabel={nextAfterToday}
+              now={now}
               onMarkCheckedIn={markIn}
               marking={marking}
               markMessage={
@@ -439,38 +441,9 @@ export default function CaregiverHome() {
               }
               onOpenSettings={() => router.push("/caregiverSetting")}
             />
-            {today.kind !== "notJoined" && (
-              <ThisWeek
-                week={weekKeys(todayKey)}
-                todayKey={todayKey}
-                checkIns={activity?.checkIns ?? []}
-                days={days}
-              />
-            )}
             <View style={styles.quickActions}>
               <Pressable
-                style={({ pressed }) => [
-                  styles.quickActionItem,
-                  pressed && styles.pressed,
-                ]}
-                onPress={callPerson}
-                accessibilityRole="button"
-                accessibilityLabel={`Call ${displayName}`}
-                accessibilityHint="Opens the phone app to make a call"
-                hitSlop={6}
-              >
-                <View style={[styles.iconTile, { backgroundColor: LILAC }]}>
-                  <PhoneIcon size={20} color={PRIMARY} />
-                </View>
-                <AppText style={styles.iconTileLabel}>
-                  Call {displayName}
-                </AppText>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.quickActionItem,
-                  pressed && styles.pressed,
-                ]}
+                style={({ pressed }) => [styles.quickActionItem, pressed && styles.pressed]}
                 onPress={() =>
                   router.push({
                     pathname: "/checkInNow",
@@ -480,14 +453,33 @@ export default function CaregiverHome() {
                 accessibilityRole="button"
                 accessibilityLabel="Check in now"
                 accessibilityHint="Opens the check-in screen"
-                hitSlop={6}
               >
-                <View style={[styles.iconTile, { backgroundColor: SUN }]}>
-                  <PointerIcon size={20} />
+                <View style={styles.iconTile}>
+                  <MessageIcon size={22} color={PRIMARY} />
                 </View>
                 <AppText style={styles.iconTileLabel}>Check in now</AppText>
               </Pressable>
+              <Pressable
+                style={({ pressed }) => [styles.quickActionItem, pressed && styles.pressed]}
+                onPress={callPerson}
+                accessibilityRole="button"
+                accessibilityLabel={`Call ${displayName}`}
+                accessibilityHint="Opens the phone app to make a call"
+              >
+                <View style={styles.iconTile}>
+                  <PhoneIcon size={22} color={PRIMARY} />
+                </View>
+                <AppText style={styles.iconTileLabel}>Call {displayName}</AppText>
+              </Pressable>
             </View>
+            {today.kind !== "notJoined" && (
+              <ThisWeek
+                week={weekKeys(todayKey)}
+                todayKey={todayKey}
+                checkIns={activity?.checkIns ?? []}
+                days={days}
+              />
+            )}
           </>
         ) : (
           <EmptyHome onAdd={() => setSheet("person")} />
@@ -531,34 +523,22 @@ export default function CaregiverHome() {
             people with the chips at the top.
           </AppText>
         </View>
-        <View style={styles.fieldName}>
-          <AppText style={styles.fieldLabel}>First Name</AppText>
-          <TextInput
-            style={styles.fieldInput}
-            value={newName}
-            onChangeText={setNewName}
-            placeholder="Their First Name"
-            placeholderTextColor={PLACEHOLDER}
-            accessibilityLabel="First Name"
-            autoCapitalize="words"
-            autoComplete="given-name"
-            textContentType="givenName"
-          />
-        </View>
-        <View style={styles.fieldName}>
-          <AppText style={styles.fieldLabel}>Phone Number</AppText>
-          <TextInput
-            style={styles.fieldInput}
-            value={newPhone}
-            onChangeText={setNewPhone}
-            placeholder="(555) 123-4567"
-            placeholderTextColor={PLACEHOLDER}
-            accessibilityLabel="Phone Number"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
-          />
-        </View>
+        <TextField
+          label="Their first name"
+          value={newName}
+          onChangeText={setNewName}
+          placeholder="e.g. Mo"
+          autoCapitalize="words"
+          autoComplete="off"
+        />
+        <TextField
+          label="Their phone number"
+          value={newPhone}
+          onChangeText={setNewPhone}
+          placeholder="(555) 123-4567"
+          keyboardType="phone-pad"
+          autoComplete="off"
+        />
         <View style={styles.methods}>
           <AppText style={styles.fieldLabel}>How will they check in?</AppText>
           <SegmentedSlider
@@ -568,16 +548,12 @@ export default function CaregiverHome() {
             height={64}
           />
         </View>
-        <Pressable
-          style={[styles.nextButton, !canSavePerson && styles.disabled]}
-          onPress={() => setSheet("time")}
+        <PrimaryButton
+          label="Next: check-in time"
           disabled={!canSavePerson}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSavePerson }}
-        >
-          <AppText style={styles.nextButtonText}>Next: check-in time</AppText>
-          <ArrowRightIcon size={20} color={Colors.white} strokeWidth={2} />
-        </Pressable>
+          accessibilityHint={canSavePerson ? undefined : "Add their first name and 10-digit phone number first"}
+          onPress={() => setSheet("time")}
+        />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "time"}
@@ -670,16 +646,12 @@ export default function CaregiverHome() {
           </View>
         </View>
 
-        <Pressable
-          style={[styles.nextButton, newDays.length === 0 && styles.disabled]}
-          onPress={() => setSheet("alert")}
+        <PrimaryButton
+          label="Next: who we alert"
           disabled={newDays.length === 0}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: newDays.length === 0 }}
-        >
-          <AppText style={styles.nextButtonText}>Next: who we alert</AppText>
-          <ArrowRightIcon size={20} color={Colors.white} strokeWidth={2} />
-        </Pressable>
+          accessibilityHint={newDays.length === 0 ? "Pick at least one day first" : undefined}
+          onPress={() => setSheet("alert")}
+        />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "window"}
@@ -692,15 +664,12 @@ export default function CaregiverHome() {
           onChangeStart={setNewStart}
           onChangeEnd={setNewEnd}
         />
-        <Pressable
-          style={[styles.nextButton, newEnd <= newStart && styles.disabled]}
-          onPress={() => setSheet("time")}
+        <PrimaryButton
+          label="Save"
+          arrow={false}
           disabled={newEnd <= newStart}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: newEnd <= newStart }}
-        >
-          <AppText style={styles.nextButtonText}>Save</AppText>
-        </Pressable>
+          onPress={() => setSheet("time")}
+        />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "extraTime"}
@@ -713,13 +682,7 @@ export default function CaregiverHome() {
           onChange={setNewExtraMinutes}
           windowEnd={newEnd}
         />
-        <Pressable
-          style={styles.nextButton}
-          onPress={() => setSheet("time")}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.nextButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" arrow={false} onPress={() => setSheet("time")} />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "alert"}
@@ -762,24 +725,21 @@ export default function CaregiverHome() {
           onEdit={() => setSheet("editInvite")}
         />
 
-        <Pressable
-          style={styles.nextButton}
+        <PrimaryButton
+          label={`Send invite to ${newName.trim() || "them"}`}
           onPress={savePerson}
-          accessibilityRole="button"
-        >
-          <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-            <Path
-              d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
-              stroke="white"
-              strokeWidth={1.83333}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-          <AppText style={styles.nextButtonText}>
-            Send invite to {newName.trim() || "them"}
-          </AppText>
-        </Pressable>
+          icon={
+            <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+              <Path
+                d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
+                stroke={PRIMARY}
+                strokeWidth={1.9}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          }
+        />
       </BottomSheet>
       <BackupSheet
         visible={sheet === "backup"}
@@ -824,14 +784,7 @@ function EmptyHome({ onAdd }: { onAdd: () => void }) {
         Mira checks in with them every day and lets you know if they don&apos;t
         answer.
       </AppText>
-      <Pressable
-        style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]}
-        onPress={onAdd}
-        accessibilityRole="button"
-      >
-        <PlusIcon size={18} color={Colors.white} />
-        <AppText style={styles.emptyButtonText}>Add someone</AppText>
-      </Pressable>
+      <PrimaryButton label="Add someone" onPress={onAdd} />
     </View>
   );
 }
@@ -843,8 +796,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 28,
     backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    ...Shadows.card,
   },
   emptyTitle: {
     color: INK,
@@ -900,7 +852,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignSelf: "stretch",
     gap: 12,
-    marginTop: 56,
+    marginTop: 8,
   },
   frame: {
     flex: 1,
@@ -919,59 +871,64 @@ const styles = StyleSheet.create({
     color: INK,
     fontSize: 28,
     fontFamily: FontFamily.bold,
-    lineHeight: 32.2,
+    lineHeight: 33,
     letterSpacing: -0.4,
     flexShrink: 1,
   },
   notifications: {
-    width: 48,
-    height: 48,
+    width: 52,
+    height: 52,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    borderRadius: 26,
     backgroundColor: Colors.white,
+    ...Shadows.card,
   },
   notificationsActive: {
-    borderColor: ORANGE,
     backgroundColor: SUN,
   },
   peopleChips: {
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 8,
     flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  addPerson: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: LILAC,
+    justifyContent: "center",
+    alignItems: "center",
   },
   quickActions: {
-    alignItems: "flex-start",
+    alignItems: "stretch",
     gap: 12,
     alignSelf: "stretch",
     flexDirection: "row",
   },
   quickActionItem: {
     padding: 16,
-    alignItems: "center",
-    gap: 12,
+    gap: 14,
     flex: 1,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    minHeight: 120,
+    borderRadius: 24,
     backgroundColor: Colors.white,
-    flexDirection: "row",
+    ...Shadows.card,
   },
   iconTile: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 13,
+    borderRadius: 16,
+    backgroundColor: LILAC,
   },
   iconTileLabel: {
     color: INK,
-    fontSize: 16,
-    lineHeight: 20.8,
+    fontSize: 17,
+    lineHeight: 22,
     fontFamily: FigtreeFont.bold,
-    flex: 1,
   },
   notes: {
     paddingVertical: 12,
@@ -1193,7 +1150,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 16,
+    borderRadius: 999,
     backgroundColor: LILAC,
   },
   demoButtonText: {

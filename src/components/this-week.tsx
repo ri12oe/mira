@@ -1,22 +1,11 @@
 import { AppText } from "@/components/app-test";
-import CircleIcon from "@/components/icons/CircleIcon";
 import { FigtreeFont } from "@/constants/fonts";
+import { Colors, Shadows } from "@/constants/theme";
 import type { CheckInRow } from "@/lib/check-ins";
 import { dayIndex, weekdayName } from "@/utils/local-date";
 import { StyleSheet, View } from "react-native";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BORDERCOLOR = Colors.border;
-const ON_TIME = Colors.teal;
-const LATE = Colors.amberBright;
-const MISSED = Colors.alert;
-const SKIPPED = Colors.skipped;
-const OFF_DAY = Colors.offDay;
-
-const LETTERS = ["M", "T", "W", "Th", "F", "S", "Su"];
+const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 type Props = {
   /** Monday..Sunday "YYYY-MM-DD" keys */
@@ -27,59 +16,85 @@ type Props = {
   days: number[];
 };
 
-/** Home's "This week": one dot per day, coloured by how the check-in went */
+type Look = { bg: string; fg: string; border?: string; words: string };
+
+/**
+ * Home's "This week" (Figma redesign 04): the date in a circle for each day,
+ * tinted by how the check-in went, with "3 of 3 on time" at the top.
+ */
 export function ThisWeek({ week, todayKey, checkIns, days }: Props) {
+  const done = checkIns.filter(
+    (c) => week.includes(c.local_date) && c.status !== "pending" && c.status !== "skipped",
+  );
+  const onTime = done.filter((c) => c.status === "on_time").length;
   return (
     <View style={styles.card}>
-      <AppText style={styles.title}>This week</AppText>
+      <View style={styles.header}>
+        <AppText style={styles.title}>This week</AppText>
+        {done.length > 0 && (
+          <AppText style={styles.summary}>
+            {onTime} of {done.length} on time
+          </AppText>
+        )}
+      </View>
       <View style={styles.days}>
         {week.map((key, i) => {
           const row = checkIns.find((c) => c.local_date === key);
-          const { color, outlined, words } = look(row, key, todayKey, days);
+          const l = look(row, key, todayKey, days);
+          const isToday = key === todayKey;
           return (
             <View
               key={key}
               style={styles.day}
               accessible
-              accessibilityLabel={`${weekdayName(key)}: ${words}`}
+              accessibilityLabel={`${weekdayName(key)}${isToday ? ", today" : ""}: ${l.words}`}
             >
-              <AppText style={[styles.dayLabel, key === todayKey && styles.today]}>{LETTERS[i]}</AppText>
-              <CircleIcon size={30} color={color} outlined={outlined} />
+              <View
+                style={[
+                  styles.circle,
+                  { backgroundColor: l.bg },
+                  l.border ? { borderWidth: 2, borderColor: l.border } : null,
+                  isToday && !l.border && styles.todayRing,
+                ]}
+              >
+                <AppText style={[styles.date, { color: l.fg }]}>{Number(key.slice(8))}</AppText>
+              </View>
+              <AppText style={[styles.dayLabel, isToday && styles.today]}>{LETTERS[i]}</AppText>
             </View>
           );
         })}
       </View>
       <View style={styles.legend}>
-        <Legend color={ON_TIME} label="On time" />
-        <Legend color={LATE} label="Late" />
-        <Legend color={MISSED} label="Missed" />
+        <Legend color={Colors.mint} label="On time" />
+        <Legend color={Colors.amberPale} label="Late" />
+        <Legend color={Colors.alertBg} label="Missed" />
       </View>
     </View>
   );
 }
 
-function look(row: CheckInRow | undefined, key: string, todayKey: string, days: number[]) {
+function look(row: CheckInRow | undefined, key: string, todayKey: string, days: number[]): Look {
   switch (row?.status) {
     case "on_time":
-      return { color: ON_TIME, outlined: false, words: "checked in on time" };
+      return { bg: Colors.mint, fg: Colors.mintInk, words: "checked in on time" };
     case "late":
-      return { color: LATE, outlined: false, words: "checked in late" };
+      return { bg: Colors.amberPale, fg: Colors.amberInk2, words: "checked in late" };
     case "missed":
-      return { color: MISSED, outlined: false, words: "missed" };
+      return { bg: Colors.alertBg, fg: Colors.alertText, words: "missed" };
     case "skipped":
-      return { color: SKIPPED, outlined: false, words: "paused" };
+      return { bg: Colors.border, fg: Colors.slate, words: "paused" };
     case "pending":
-      return { color: PRIMARY, outlined: true, words: "waiting for a check-in" };
+      return { bg: Colors.lilac, fg: Colors.indigo, border: Colors.indigo, words: "waiting for a check-in" };
   }
-  if (!days.includes(dayIndex(key))) return { color: OFF_DAY, outlined: true, words: "no check-in this day" };
-  if (key >= todayKey) return { color: SUBTITLE, outlined: true, words: "coming up" };
-  return { color: OFF_DAY, outlined: true, words: "no check-in" };
+  if (!days.includes(dayIndex(key))) return { bg: "transparent", fg: Colors.muted, words: "no check-in this day" };
+  if (key >= todayKey) return { bg: "transparent", fg: Colors.slate, words: "coming up" };
+  return { bg: "transparent", fg: Colors.muted, words: "no check-in" };
 }
 
 function Legend({ color, label }: { color: string; label: string }) {
   return (
     <View style={styles.legendItem}>
-      <CircleIcon size={10} color={color} />
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
       <AppText style={styles.legendLabel}>{label}</AppText>
     </View>
   );
@@ -88,19 +103,29 @@ function Legend({ color, label }: { color: string; label: string }) {
 const styles = StyleSheet.create({
   card: {
     paddingVertical: 18,
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     gap: 14,
     alignSelf: "stretch",
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
     backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
   },
   title: {
-    fontSize: 16,
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    lineHeight: 20.8,
+    fontSize: 18,
+    color: Colors.ink,
+    fontFamily: FigtreeFont.extraBold,
+    lineHeight: 23,
+  },
+  summary: {
+    fontSize: 15,
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
   },
   days: {
     flexDirection: "row",
@@ -108,17 +133,35 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   day: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    gap: 6,
+  },
+  circle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  todayRing: {
+    borderWidth: 2,
+    borderColor: Colors.indigo,
+  },
+  date: {
+    fontSize: 16,
+    fontFamily: FigtreeFont.extraBold,
+    fontVariant: ["tabular-nums"],
   },
   dayLabel: {
     fontSize: 14,
-    color: SUBTITLE,
-    lineHeight: 16.9,
-    fontFamily: FigtreeFont.extraBold,
+    color: Colors.slate,
+    lineHeight: 18,
+    fontFamily: FigtreeFont.bold,
   },
   today: {
-    color: PRIMARY,
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
   },
   legend: {
     flexDirection: "row",
@@ -129,8 +172,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
+  legendDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
   legendLabel: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontSize: 14,
     lineHeight: 19.6,
     fontFamily: FigtreeFont.semiBold,

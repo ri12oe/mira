@@ -1,83 +1,59 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
+import { Dot } from "@/components/dot";
+import { DotSays } from "@/components/dot-says";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { Rise } from "@/components/rise";
+import { SecondaryButton } from "@/components/secondary-button";
+import { SpeechBubble } from "@/components/speech-bubble";
+import { TextField } from "@/components/text-field";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors } from "@/constants/theme";
 import { AuthProblem, sendCode } from "@/lib/auth";
 import { toE164 } from "@/utils/phone";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
-
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDER = Colors.border;
-const SURFACE = Colors.borderStrong;
-const SUN = Colors.sun;
-const ORANGE = Colors.orange;
-const SUN_TEXT = Colors.sunInk;
-const MUTED = Colors.muted;
 
 type Problem = AuthProblem | "badNumber";
 
-const MESSAGES: Record<Problem, { title: string; body: string }> = {
-  noAccount: {
-    title: "We don't have an account for this number",
-    body: "Check the number, or set up Mira as someone new.",
-  },
-  badNumber: {
-    title: "That number looks too short",
-    body: "Enter all 10 digits, like (317) 555-0123.",
-  },
-  offline: {
-    title: "We couldn't reach Mira",
-    body: "Check that you're online, then try again.",
-  },
-  tooSoon: {
-    title: "Just a moment",
-    body: "We just sent a code. Wait a minute, then try again.",
-  },
-  notSent: {
-    title: "We couldn't send a text right now",
-    body: "Please try again in a few minutes.",
-  },
-  wrongCode: { title: "Something went wrong", body: "Please try again." },
-  expired: { title: "Something went wrong", body: "Please try again." },
-  unknown: { title: "Something went wrong", body: "Please try again." },
+/** One plain line under the phone field */
+const LINES: Record<Problem, string> = {
+  noAccount: "We don't have an account for this number.",
+  badNumber: "That number looks too short. Enter all 10 digits.",
+  offline: "We couldn't reach Mira. Check that you're online, then try again.",
+  tooSoon: "We just sent a code. Wait a minute, then try again.",
+  notSent: "We couldn't send a text right now. Please try again in a few minutes.",
+  wrongCode: "Something went wrong. Please try again.",
+  expired: "Something went wrong. Please try again.",
+  unknown: "Something went wrong. Please try again.",
 };
 
-/** The words that differ between "Welcome back" and "Someone invited me" */
+/** The words that differ between "Sign in" and "Someone invited me" */
 const WORDS = {
   signIn: {
-    title: "Welcome back",
-    body: "Enter the phone number you used to set up Mira. We'll text you a 6-digit code.",
-    note: "This is also the number we'll alert if someone misses a check-in.",
+    title: "Sign in",
+    body: "Enter the phone number you use with Mira. We'll text you a 6-digit code.",
+    hint: "Only used to sign you in and send alerts.",
   },
   invited: {
-    title: "Someone invited you?",
-    body: "Enter the phone number your family or friend set up Mira with. We'll text you a 6-digit code.",
-    note: "Signing in with this number tells the people who invited you that you've joined.",
+    title: "Join with your number",
+    body: "Use the number your invite came to. Signing in is your yes.",
+    hint: "We'll text you a code.",
   },
 };
 
 /**
- * Enter your phone number, then get a code.
+ * Enter your phone number, then get a code (Figma redesign 13 and 15).
  * - signIn: "I already have an account" (never creates an account)
  * - invited: "Someone invited me" (creates Lin's account the first time;
- *   signing in with the invited number is her YES)
+ *   signing in with the invited number is her YES). Mint, with Dot cheering.
  */
 export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
   const words = WORDS[mode];
+  const invited = mode === "invited";
   const [phone, setPhone] = useState("");
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -88,6 +64,7 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
   };
 
   const textMeACode = async () => {
+    if (sending) return;
     const e164 = toE164(phone);
     if (!e164) {
       setProblem("badNumber");
@@ -95,7 +72,7 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
     }
     setProblem(null);
     setSending(true);
-    const result = await sendCode(e164, { createAccount: mode === "invited" });
+    const result = await sendCode(e164, { createAccount: invited });
     setSending(false);
     if (result) {
       setProblem(result);
@@ -107,11 +84,11 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
     });
   };
 
-  const message = problem ? MESSAGES[problem] : null;
-  const highlightField = problem === "noAccount" || problem === "badNumber";
-
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, invited && styles.containerInvited]}>
+      <View style={styles.topBar}>
+        <BackButton onPress={goBack} />
+      </View>
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
@@ -119,162 +96,83 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.header}>
-          <BackButton onPress={goBack} />
-        </View>
+        {invited ? (
+          <Rise style={styles.invitedHero}>
+            <SpeechBubble text="Someone is looking out for you!" />
+            <Dot size={128} pose="cheer" ringColor={Colors.teal} fillColor={Colors.mint} label={null} />
+          </Rise>
+        ) : (
+          <Rise>
+            <DotSays text="Welcome back!" />
+          </Rise>
+        )}
 
-        <View style={styles.callout}>
+        <Rise delay={80} style={styles.heading}>
           <AppText style={styles.title} accessibilityRole="header">
             {words.title}
           </AppText>
           <AppText style={styles.body}>{words.body}</AppText>
-        </View>
+        </Rise>
 
-        <View style={styles.field}>
-          <AppText style={styles.label}>Your phone number</AppText>
-          <View
-            style={[styles.inputRow, highlightField && styles.inputRowProblem]}
-          >
-            <View style={styles.countryCode}>
-              <AppText style={styles.countryCodeText}>US +1</AppText>
-            </View>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={(text) => {
-                setPhone(text);
-                setProblem(null);
-              }}
-              onSubmitEditing={textMeACode}
-              placeholder="(555) 123-4567"
-              placeholderTextColor={MUTED}
-              accessibilityLabel="Your phone number"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-              returnKeyType="send"
-              autoFocus
-            />
-          </View>
-        </View>
+        <Rise delay={140} style={styles.field}>
+          <TextField
+            label="Your phone number"
+            value={phone}
+            onChangeText={(text) => {
+              setPhone(text);
+              setProblem(null);
+            }}
+            error={problem ? LINES[problem] : null}
+            onSubmitEditing={textMeACode}
+            placeholder="(555) 123-4567"
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            returnKeyType="send"
+            autoFocus
+          />
+          {!problem && <AppText style={styles.hint}>{words.hint}</AppText>}
+        </Rise>
 
-        {message && (
-          <View
-            style={[
-              styles.problem,
-              problem === "noAccount" ? styles.problemSun : styles.problemPlain,
-            ]}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <View style={styles.problemRow}>
-              <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                <Circle
-                  cx={12}
-                  cy={12}
-                  r={10}
-                  stroke={problem === "noAccount" ? ORANGE : SUBTITLE}
-                  strokeWidth={2.2}
-                />
-                <Path
-                  d="M12 7.5v5.5M12 16.5v.5"
-                  stroke={problem === "noAccount" ? ORANGE : SUBTITLE}
-                  strokeWidth={2.2}
-                  strokeLinecap="round"
-                />
-              </Svg>
-              <View style={styles.problemText}>
-                <AppText style={styles.problemTitle}>{message.title}</AppText>
-                <AppText
-                  style={[
-                    styles.problemBody,
-                    problem === "noAccount" && { color: SUN_TEXT },
-                  ]}
-                >
-                  {message.body}
-                </AppText>
-              </View>
+        {/* A sign-in for a number with no account: offer the two ways in */}
+        {problem === "noAccount" && (
+          <View style={styles.noAccount} accessibilityLiveRegion="polite">
+            <View style={styles.noAccountRow}>
+              <AlertCircleIcon size={20} color={Colors.amberInk2} />
+              <AppText style={styles.noAccountText}>
+                Check the number, or start Mira as someone new. If a family member set it up for
+                you, choose “Someone invited me”.
+              </AppText>
             </View>
-            {problem === "noAccount" && (
-              <>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.problemButton,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Get started instead"
-                  onPress={() => router.replace("/whoUsesMira")}
-                >
-                  <AppText style={styles.problemButtonText}>
-                    Get started instead
-                  </AppText>
-                </Pressable>
-                {/* Lin's first time: she has no account yet, just an invite */}
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.problemButton,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Someone invited me"
-                  onPress={() => router.replace("/invited")}
-                >
-                  <AppText style={styles.problemButtonText}>
-                    Someone invited me
-                  </AppText>
-                </Pressable>
-              </>
-            )}
           </View>
         )}
 
+        <View style={styles.spacer} />
         <View style={styles.footer}>
-          <View style={styles.note}>
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-              <Rect
-                x={5}
-                y={10.5}
-                width={14}
-                height={10}
-                rx={2.5}
-                stroke={SUBTITLE}
-                strokeWidth={2}
-              />
-              <Path
-                d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"
-                stroke={SUBTITLE}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <AppText style={styles.noteText}>{words.note}</AppText>
-          </View>
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              sending && styles.buttonBusy,
-              pressed && styles.pressed,
-            ]}
-            onPress={textMeACode}
-            disabled={sending}
-            accessibilityRole="button"
-            accessibilityLabel={sending ? "Sending your code" : "Text me a code"}
-            accessibilityState={{ busy: sending, disabled: sending }}
-          >
-            {sending && <ActivityIndicator color={Colors.white} />}
-            <AppText style={styles.buttonText}>
-              {sending ? "Sending your code…" : "Text me a code"}
-            </AppText>
-          </Pressable>
-          <Pressable
-            style={styles.linkButton}
-            accessibilityRole="link"
-            accessibilityLabel="New to Mira? Get started"
-            onPress={() => router.replace("/whoUsesMira")}
-          >
-            <AppText style={styles.linkText}>New to Mira? Get started</AppText>
-          </Pressable>
+          {problem === "noAccount" ? (
+            <>
+              <PrimaryButton label="Get started instead" onPress={() => router.replace("/whoUsesMira")} />
+              <SecondaryButton label="Someone invited me" onPress={() => router.replace("/invited")} />
+            </>
+          ) : (
+            <PrimaryButton
+              label={sending ? "Sending your code…" : "Text me a code"}
+              busy={sending}
+              onPress={textMeACode}
+            />
+          )}
+          {!invited && problem !== "noAccount" && (
+            <Pressable
+              style={styles.link}
+              accessibilityRole="link"
+              accessibilityLabel="New to Mira? Get started"
+              onPress={() => router.replace("/whoUsesMira")}
+            >
+              <AppText style={styles.linkText}>
+                New to Mira? <AppText style={styles.linkStrong}>Get started</AppText>
+              </AppText>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -284,171 +182,92 @@ export function PhoneSignIn({ mode }: { mode: "signIn" | "invited" }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  containerInvited: {
+    backgroundColor: Colors.mint,
+  },
+  topBar: {
+    flexDirection: "row",
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    gap: 26,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
+    gap: 24,
   },
-  header: {
-    marginTop: 36,
-    flexDirection: "row",
+  invitedHero: {
+    alignItems: "center",
+    gap: 4,
   },
-  callout: {
-    gap: 12,
+  heading: {
+    gap: 8,
   },
   title: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
   },
   body: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 18,
-    lineHeight: 27,
+    fontSize: 17,
+    lineHeight: 24,
   },
   field: {
     gap: 8,
   },
-  label: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  inputRow: {
-    height: 56,
-    flexDirection: "row",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-    overflow: "hidden",
-  },
-  // Thicker orange border; 1px less inside so the field doesn't jump
-  inputRowProblem: {
-    borderWidth: 2,
-    borderColor: ORANGE,
-  },
-  countryCode: {
-    paddingHorizontal: 14,
-    justifyContent: "center",
-    backgroundColor: Colors.canvasRaised,
-    borderRightWidth: 1,
-    borderRightColor: BORDER,
-  },
-  countryCodeText: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 18,
-  },
-  input: {
-    flex: 1,
-    paddingHorizontal: 16,
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 20,
-  },
-  problem: {
-    padding: 16,
-    paddingHorizontal: 18,
-    borderRadius: 20,
-    gap: 12,
-  },
-  problemSun: {
-    backgroundColor: SUN,
-  },
-  problemPlain: {
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: BORDER,
-  },
-  problemRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  problemText: {
-    flex: 1,
-    gap: 4,
-  },
-  problemTitle: {
-    color: INK,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 17,
-    lineHeight: 22,
-  },
-  problemBody: {
-    color: SUBTITLE,
+  hint: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 20,
   },
-  problemButton: {
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: Colors.white,
-    justifyContent: "center",
-    alignItems: "center",
+  noAccount: {
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: Colors.amberPale,
   },
-  problemButtonText: {
-    color: ORANGE,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 17,
-  },
-  footer: {
-    marginTop: "auto",
-    gap: 16,
-  },
-  note: {
+  noAccountRow: {
     flexDirection: "row",
     gap: 10,
   },
-  noteText: {
+  noAccountText: {
     flex: 1,
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.medium,
+    color: Colors.amberInk2,
+    fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
-    lineHeight: 21.75,
+    lineHeight: 21,
   },
-  button: {
-    height: 60,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-    flexDirection: "row",
+  spacer: {
+    flexGrow: 1,
+    minHeight: 4,
+  },
+  footer: {
     gap: 12,
-    justifyContent: "center",
-    alignItems: "center",
   },
-  buttonBusy: {
-    opacity: 0.75,
-  },
-  buttonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  linkButton: {
+  link: {
     alignSelf: "center",
     minHeight: 44,
-    padding: 10,
+    paddingHorizontal: 12,
     justifyContent: "center",
   },
   linkText: {
-    color: INK,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 17,
-    textDecorationLine: "underline",
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 16,
   },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+  linkStrong: {
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
   },
 });

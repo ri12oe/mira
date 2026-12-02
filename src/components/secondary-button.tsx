@@ -8,6 +8,8 @@ import { useReduceMotion } from "@/hooks/use-entrance";
 type Props = {
   label: string;
   onPress: () => void;
+  /** Greyed out and not tappable (e.g. while the main action is busy) */
+  disabled?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -16,15 +18,17 @@ type Props = {
  * The second choice on a screen (Figma redesign: Button "Secondary"): a white
  * pill with a firm border, the same size as the main button but quieter.
  */
-export function SecondaryButton({ label, onPress, accessibilityHint, style }: Props) {
+export function SecondaryButton({ label, onPress, disabled = false, accessibilityHint, style }: Props) {
   const reduceMotion = useReduceMotion();
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      style={({ pressed }) => [styles.button, pressed && (reduceMotion ? styles.pressedStill : styles.pressed), style]}
+      style={({ pressed }) => [styles.button, pressed && (reduceMotion ? styles.pressedStill : styles.pressed), disabled && styles.disabled, style]}
     >
       <AppText style={styles.label}>{label}</AppText>
     </Pressable>
@@ -57,5 +61,8 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 23,
     textAlign: "center",
+  },
+  disabled: {
+    opacity: 0.5,
   },
 });

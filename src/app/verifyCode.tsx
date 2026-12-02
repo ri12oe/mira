@@ -1,6 +1,12 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import ClockIcon from "@/components/icons/ClockIcon";
+import LockIcon from "@/components/icons/LockIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { SecondaryButton } from "@/components/secondary-button";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { useReduceMotion } from "@/hooks/use-entrance";
@@ -13,7 +19,7 @@ import {
 } from "@/lib/auth";
 import { formatPhone } from "@/utils/phone";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -25,22 +31,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
-
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const SURFACE = Colors.borderStrong;
-const SUN = Colors.sun;
-const ORANGE = Colors.orange;
-const SUN_TEXT = Colors.sunInk;
-const RED = Colors.danger;
-const RED_TEXT = Colors.alertDeep;
-const RED_BG = Colors.alertBg2;
-const DISABLED_BG = Colors.lilacLine2;
-const FADED = Colors.mutedAlt;
 
 const CODE_LENGTH = 6;
 
@@ -61,7 +51,7 @@ type Params = {
 };
 
 /**
- * Enter the 6-digit code.
+ * Enter the 6-digit code (Figma redesign 14, and 16 for a number nobody invited).
  * - signIn: after "Welcome back" (the code is already sent)
  * - setup: at the end of Setup step 3 (this screen sends the code)
  * - self: at the end of the "I'm checking in" setup (this screen sends the code)
@@ -173,6 +163,11 @@ export default function VerifyCode() {
     reset();
     router.replace("/invited");
   };
+  const backToStart = async () => {
+    await signOutOfMira();
+    reset();
+    router.replace("/");
+  };
   const openExisting = () => {
     setOpenedExisting(true);
     retry(); // loads the account as it is, without the setup
@@ -238,8 +233,14 @@ export default function VerifyCode() {
     else goBack();
   };
 
+  const timeLeft = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
+  const invitedStuck = invitedProblem || invitedLoadFailed;
+
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <BackButton onPress={goBack} />
+      </View>
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
@@ -247,198 +248,121 @@ export default function VerifyCode() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.header}>
-          <BackButton onPress={goBack} />
-        </View>
-
-        <View style={styles.callout}>
+        <View style={styles.heading}>
           <AppText style={styles.title} accessibilityRole="header">
             {selfSetup
               ? "Confirm your number to start Mira"
               : inSetup
                 ? "Confirm your number to send the invite"
-                : "Enter the code we texted you"}
+                : "Enter the code"}
           </AppText>
           <AppText style={styles.body}>
-            {inSetup
-              ? "So we know this phone is yours, we texted a code to "
-              : "We sent it to "}
-            <AppText style={styles.bodyStrong}>{formatPhone(phone)}</AppText>.{" "}
-            <AppText
-              style={styles.bodyLink}
-              onPress={changeNumber}
-              accessibilityRole="link"
-            >
-              Wrong number?
-            </AppText>
+            {inSetup ? "So we know this phone is yours, we texted a code to " : "We texted it to "}
+            <AppText style={styles.bodyStrong}>{formatPhone(phone)}</AppText>. It fills in by itself
+            when it arrives.
           </AppText>
         </View>
 
-        <View style={styles.field}>
-          <AppText style={styles.label}>6-digit code</AppText>
-          <Pressable
-            onPress={() => inputRef.current?.focus()}
-            accessible={false}
-          >
-            <Animated.View
-              style={[styles.boxes, { transform: [{ translateX: shake }] }]}
-            >
-              {Array.from({ length: CODE_LENGTH }, (_, i) => {
-                const digit = code[i] ?? "";
-                const active = i === code.length && !busy && !wrong;
-                return (
-                  <View
-                    key={i}
+        <Pressable onPress={() => inputRef.current?.focus()} accessible={false}>
+          <Animated.View style={[styles.boxes, { transform: [{ translateX: shake }] }]}>
+            {Array.from({ length: CODE_LENGTH }, (_, i) => {
+              const digit = code[i] ?? "";
+              const active = i === code.length && !busy && !wrong;
+              return (
+                <View
+                  key={i}
+                  style={[
+                    styles.box,
+                    active && styles.boxActive,
+                    wrong && styles.boxWrong,
+                    expired && styles.boxExpired,
+                  ]}
+                >
+                  <AppText
                     style={[
-                      styles.box,
-                      active && styles.boxActive,
-                      wrong && styles.boxWrong,
-                      expired && styles.boxExpired,
+                      styles.digit,
+                      wrong && { color: Colors.alertDeep },
+                      expired && { color: Colors.mutedAlt },
                     ]}
                   >
-                    <AppText
-                      style={[
-                        styles.digit,
-                        wrong && { color: RED_TEXT },
-                        expired && { color: FADED },
-                      ]}
-                    >
-                      {digit}
-                    </AppText>
-                  </View>
-                );
-              })}
-            </Animated.View>
-            {/* One real (invisible) field on top of the boxes: lets the phone
-                fill in the code from the text, and lets screen readers read it */}
-            <TextInput
-              ref={inputRef}
-              style={styles.hiddenInput}
-              value={code}
-              onChangeText={onChangeCode}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              autoComplete="sms-otp"
-              maxLength={CODE_LENGTH}
-              accessibilityLabel="6-digit code"
-              caretHidden
-              autoFocus
-              editable={!busy}
-            />
-          </Pressable>
-        </View>
+                    {digit}
+                  </AppText>
+                  {active && <View style={styles.caret} />}
+                </View>
+              );
+            })}
+          </Animated.View>
+          {/* One real (invisible) field on top of the boxes: lets the phone
+              fill in the code from the text, and lets screen readers read it */}
+          <TextInput
+            ref={inputRef}
+            style={styles.hiddenInput}
+            value={code}
+            onChangeText={onChangeCode}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete="sms-otp"
+            maxLength={CODE_LENGTH}
+            accessibilityLabel="6-digit code"
+            caretHidden
+            autoFocus
+            editable={!busy}
+          />
+        </Pressable>
 
-        {sending && (
-          <View style={styles.statusRow} accessibilityRole="text">
-            <ActivityIndicator color={PRIMARY} />
-            <AppText style={styles.statusText}>Sending your code…</AppText>
-          </View>
-        )}
+        {sending && <Status text="Sending your code…" />}
         {busy && (
-          <View style={styles.statusRow} accessibilityRole="text">
-            <ActivityIndicator color={PRIMARY} />
-            <AppText style={styles.statusText}>
-              {!verified
+          <Status
+            text={
+              !verified
                 ? "Checking your code…"
                 : savedSetup
                   ? "Saving your setup…"
                   : invitedFlow
                     ? "Finding your invite…"
-                    : "Loading your account…"}
-            </AppText>
-          </View>
+                    : "Loading your account…"
+            }
+          />
         )}
 
-        {(invitedProblem || invitedLoadFailed) && (
-          <View
-            style={styles.problemRow}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-              <Circle cx={12} cy={12} r={10} stroke={RED} strokeWidth={2.2} />
-              <Path
-                d="M12 7.5v5.5M12 16.5v.5"
-                stroke={RED}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <AppText style={styles.problemText}>
-              {invitedProblem === "notInvited"
-                ? "We don't have an invite for this number. Check the number with the person who set up Mira for you, then try again."
-                : invitedProblem === "otherAccount"
-                  ? "This number already has a Mira account, so it can't be an invited one too. You can open that account."
-                  : "Your number is confirmed, but we couldn't reach Mira to find your invite. Check that you're online, then try again."}
-            </AppText>
-          </View>
+        {invitedProblem === "notInvited" && (
+          <>
+            <Problem text="We don't have an invite for this number." />
+            <View style={styles.amberBox}>
+              <AlertCircleIcon size={20} color={Colors.amberInk2} />
+              <AppText style={styles.amberText}>
+                Ask the person who set up Mira for you to check your number, or try the number their
+                text came to.
+              </AppText>
+            </View>
+          </>
         )}
-
+        {invitedProblem === "otherAccount" && (
+          <Problem text="This number already has a Mira account, so it can't be an invited one too. You can open that account." />
+        )}
+        {invitedLoadFailed && (
+          <Problem text="Your number is confirmed, but we couldn't reach Mira to find your invite. Check that you're online, then try again." />
+        )}
         {setupSaveFailed && (
-          <View
-            style={styles.problemRow}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-              <Circle cx={12} cy={12} r={10} stroke={RED} strokeWidth={2.2} />
-              <Path
-                d="M12 7.5v5.5M12 16.5v.5"
-                stroke={RED}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <AppText style={styles.problemText}>
-              {setupRefused
+          <Problem
+            text={
+              setupRefused
                 ? selfSetup
                   ? "This number already has a Mira account for looking after someone, so we didn't change it. Open it, or go back and use a different number."
                   : "This number already has a Mira account for checking in yourself, so we didn't change it. Open it, or go back and use a different number."
-                : "Your number is confirmed, but we couldn't save your setup. Check that you're online, then try again."}
-            </AppText>
-          </View>
+                : "Your number is confirmed, but we couldn't save your setup. Check that you're online, then try again."
+            }
+          />
         )}
-
         {expired && (
-          <View
-            style={styles.expiredCard}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-              <Circle cx={12} cy={13} r={8} stroke={ORANGE} strokeWidth={2.2} />
-              <Path
-                d="M12 9v4l2.5 2M9.5 2.5h5"
-                stroke={ORANGE}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-            <AppText style={styles.expiredText}>
+          <View style={styles.amberBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <ClockIcon size={20} color={Colors.amberInk2} />
+            <AppText style={styles.amberText}>
               This code has expired. Send yourself a new one below.
             </AppText>
           </View>
         )}
-
-        {line && (
-          <View
-            style={styles.problemRow}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-              <Circle cx={12} cy={12} r={10} stroke={RED} strokeWidth={2.2} />
-              <Path
-                d="M12 7.5v5.5M12 16.5v.5"
-                stroke={RED}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <AppText style={styles.problemText}>{line}</AppText>
-          </View>
-        )}
+        {line && <Problem text={line} />}
 
         {canResend ? (
           <Pressable
@@ -447,116 +371,72 @@ export default function VerifyCode() {
             accessibilityRole="button"
             accessibilityLabel="Send a new code"
           >
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-              <Path
-                d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"
-                stroke={PRIMARY}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
             <AppText style={styles.resendText}>Send a new code</AppText>
           </Pressable>
         ) : (
           sentAt !== null &&
-          !busy && (
-            <AppText style={styles.waitText}>
-              Didn&apos;t get it? You can ask for a new code in{" "}
-              <AppText style={styles.waitTime}>
-                {`${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`}
+          !busy &&
+          !invitedStuck && (
+            <View style={styles.waitRow}>
+              <ClockIcon size={18} color={Colors.slate} />
+              <AppText style={styles.waitText}>
+                You can ask for a new code in <AppText style={styles.waitTime}>{timeLeft}</AppText>
               </AppText>
-              .
-            </AppText>
+            </View>
           )
         )}
 
+        <View style={styles.spacer} />
         <View style={styles.footer}>
-          {inSetup && (
+          {inSetup && !setupSaveFailed && (
             <View style={styles.note}>
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                <Rect
-                  x={5}
-                  y={10.5}
-                  width={14}
-                  height={10}
-                  rx={2.5}
-                  stroke={SUBTITLE}
-                  strokeWidth={2}
-                />
-                <Path
-                  d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"
-                  stroke={SUBTITLE}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                />
-              </Svg>
+              <LockIcon size={18} color={Colors.slate} />
               <AppText style={styles.noteText}>
-                This keeps check-ins private to you. Next time, sign in with
-                this same number.
+                This keeps check-ins private to you. Next time, sign in with this same number.
               </AppText>
             </View>
           )}
-          {invitedProblem || invitedLoadFailed ? (
-            <Pressable
-              style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-              onPress={
-                invitedProblem === "notInvited"
-                  ? tryAnotherNumber
-                  : invitedProblem === "otherAccount"
-                    ? () => router.replace(isSelf ? "/selfHome" : "/caregiverHome")
-                    : retry
-              }
-              accessibilityRole="button"
-            >
-              <AppText style={styles.buttonText}>
-                {invitedProblem === "notInvited"
-                  ? "Use a different number"
-                  : invitedProblem === "otherAccount"
-                    ? "Open my account"
-                    : "Try again"}
-              </AppText>
-            </Pressable>
+          {invitedProblem === "notInvited" ? (
+            <>
+              <PrimaryButton label="Try another number" arrow={false} onPress={tryAnotherNumber} />
+              <SecondaryButton label="Back to start" onPress={backToStart} />
+            </>
+          ) : invitedProblem === "otherAccount" ? (
+            <PrimaryButton
+              label="Open my account"
+              onPress={() => router.replace(isSelf ? "/selfHome" : "/caregiverHome")}
+            />
+          ) : invitedLoadFailed ? (
+            <PrimaryButton label="Try again" arrow={false} onPress={retry} />
           ) : setupSaveFailed ? (
-            <Pressable
-              style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+            <PrimaryButton
+              label={setupRefused ? "Open my account" : "Try again"}
+              arrow={!!setupRefused}
               onPress={setupRefused ? openExisting : retry}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.buttonText}>
-                {setupRefused ? "Open my account" : "Try again"}
-              </AppText>
-            </Pressable>
+            />
           ) : (
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              !canSubmit && !busy && styles.buttonDisabled,
-              pressed && canSubmit && styles.pressed,
-            ]}
-            onPress={() => submit(code)}
-            disabled={!canSubmit}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canSubmit, busy }}
-          >
-            {busy && <ActivityIndicator color={Colors.white} />}
-            <AppText
-              style={[
-                styles.buttonText,
-                !canSubmit && !busy && styles.buttonTextDisabled,
-              ]}
-            >
-              {busy
-                ? inSetup
-                  ? "Confirming…"
-                  : "Signing in…"
-                : selfSetup
-                  ? "Confirm and start"
-                  : inSetup
-                    ? "Confirm and send invite"
-                    : "Sign in"}
-            </AppText>
-          </Pressable>
+            <>
+              {/* The code signs in by itself at 6 digits; this is for when it didn't (offline, etc.) */}
+              {(inSetup || canSubmit) && (
+                <PrimaryButton
+                  label={
+                    busy
+                      ? inSetup
+                        ? "Confirming…"
+                        : "Signing in…"
+                      : selfSetup
+                        ? "Confirm and start"
+                        : inSetup
+                          ? "Confirm and send invite"
+                          : "Sign in"
+                  }
+                  busy={busy}
+                  disabled={!canSubmit && !busy}
+                  onPress={() => submit(code)}
+                />
+              )}
+              <SecondaryButton label="Use a different number" disabled={busy} onPress={changeNumber} />
+            </>
           )}
         </View>
       </ScrollView>
@@ -564,56 +444,64 @@ export default function VerifyCode() {
   );
 }
 
+function Status({ text }: { text: string }) {
+  return (
+    <View style={styles.statusRow} accessibilityRole="text">
+      <ActivityIndicator color={Colors.indigo} />
+      <AppText style={styles.statusText}>{text}</AppText>
+    </View>
+  );
+}
+
+function Problem({ text, icon }: { text: string; icon?: ReactNode }) {
+  return (
+    <View style={styles.problemRow} accessibilityRole="alert" accessibilityLiveRegion="polite">
+      {icon ?? <AlertCircleIcon size={20} color={Colors.alertText} />}
+      <AppText style={styles.problemText}>{text}</AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  topBar: {
+    flexDirection: "row",
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    gap: 26,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
+    gap: 20,
   },
-  header: {
-    marginTop: 36,
-    flexDirection: "row",
-  },
-  callout: {
-    gap: 12,
+  heading: {
+    gap: 8,
   },
   title: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
   },
   body: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 18,
-    lineHeight: 27,
+    fontSize: 17,
+    lineHeight: 24,
   },
   bodyStrong: {
-    color: INK,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  bodyLink: {
-    color: PRIMARY,
+    color: Colors.ink,
     fontFamily: FigtreeFont.bold,
-    textDecorationLine: "underline",
-  },
-  field: {
-    gap: 10,
-  },
-  label: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
   },
   boxes: {
     flexDirection: "row",
@@ -622,27 +510,35 @@ const styles = StyleSheet.create({
   box: {
     flex: 1,
     height: 64,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: SURFACE,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
     backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },
   boxActive: {
     borderWidth: 2,
-    borderColor: PRIMARY,
+    borderColor: Colors.indigo,
+    backgroundColor: Colors.lilacPale,
   },
   boxWrong: {
     borderWidth: 2,
-    borderColor: RED,
-    backgroundColor: RED_BG,
+    borderColor: Colors.alert,
+    backgroundColor: Colors.alertBg2,
   },
   boxExpired: {
     backgroundColor: Colors.canvasRaised2,
   },
+  caret: {
+    position: "absolute",
+    width: 2,
+    height: 26,
+    borderRadius: 1,
+    backgroundColor: Colors.indigo,
+  },
   digit: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 28,
     fontVariant: ["tabular-nums"],
@@ -657,107 +553,91 @@ const styles = StyleSheet.create({
     color: "transparent",
   },
   statusRow: {
-    marginTop: -8,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
   statusText: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
   },
-  expiredCard: {
-    marginTop: -8,
-    padding: 14,
-    paddingHorizontal: 16,
+  amberBox: {
+    padding: 16,
     borderRadius: 18,
-    backgroundColor: SUN,
+    backgroundColor: Colors.amberPale,
     flexDirection: "row",
     gap: 10,
   },
-  expiredText: {
+  amberText: {
     flex: 1,
-    color: SUN_TEXT,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 21,
   },
   problemRow: {
-    marginTop: -8,
     flexDirection: "row",
-    gap: 10,
+    alignItems: "flex-start",
+    gap: 8,
   },
   problemText: {
     flex: 1,
-    color: RED_TEXT,
+    color: Colors.alertText,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 21,
   },
   resend: {
     alignSelf: "flex-start",
-    minHeight: 48,
+    minHeight: 46,
     paddingHorizontal: 18,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: SURFACE,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
     backgroundColor: Colors.white,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+    justifyContent: "center",
   },
   resendText: {
-    color: INK,
+    color: Colors.indigo,
     fontFamily: FigtreeFont.bold,
     fontSize: 17,
   },
+  waitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   waitText: {
-    color: SUBTITLE,
+    flex: 1,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 20,
   },
   waitTime: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
     fontVariant: ["tabular-nums"],
   },
+  spacer: {
+    flexGrow: 1,
+    minHeight: 4,
+  },
   footer: {
-    marginTop: "auto",
-    gap: 14,
+    gap: 12,
   },
   note: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 10,
   },
   noteText: {
     flex: 1,
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 15,
-    lineHeight: 21.75,
-  },
-  button: {
-    height: 60,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-    flexDirection: "row",
-    gap: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  buttonDisabled: {
-    backgroundColor: DISABLED_BG,
-  },
-  buttonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  buttonTextDisabled: {
-    color: SUBTITLE,
+    lineHeight: 21,
   },
   pressed: {
     transform: [{ scale: 0.97 }],
