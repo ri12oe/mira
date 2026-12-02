@@ -1,10 +1,11 @@
 import { ReactNode, useState } from "react";
 import { Animated, Easing, LayoutChangeEvent, StyleSheet, View } from "react-native";
-import Svg, { Circle, Ellipse, G, Path } from "react-native-svg";
+import Svg, { Circle, G } from "react-native-svg";
 
-import { DOT_COLORS as c } from "@/components/dot";
+import { DOT_COLORS as c, DotShape } from "@/components/dot";
 import { EASE_POP, useEntrance, useLoop } from "@/hooks/use-entrance";
 
+import { Colors } from "@/constants/theme";
 /**
  * The picture in the middle of the Welcome screen:
  * a peach "sunrise" circle, two faint rings, Dot waving inside the logo ring,
@@ -15,11 +16,10 @@ import { EASE_POP, useEntrance, useLoop } from "@/hooks/use-entrance";
  *
  * Canvas animation, once on open:
  *   0ms     the sunrise rises 40 units and fades in
- *   200ms   Dot's ring pops in
- *   450ms   Dot pops up with a little overshoot
+ *   200ms   Dot (in its ring, drawn by dot.tsx) pops in with a little overshoot
  *   900ms   the three confetti dots pop in
  * and then, on repeat:
- *   Dot waves (every 2.6s), blinks (every 5s), a ring pulses out (every 3.2s),
+ *   Dot bobs gently (every 3.6s), a ring pulses out (every 3.2s),
  *   and the confetti gently floats up and down.
  * With Reduce motion on, everything appears in place and nothing loops.
  *
@@ -32,10 +32,6 @@ import { EASE_POP, useEntrance, useLoop } from "@/hooks/use-entrance";
 const VB_W = 300;
 const VB_H = 290;
 
-// Dot's own 200-unit drawing is moved by translate(26 26) and scaled 1.24×.
-// These convert a point in Dot's drawing to the 300 × 290 picture.
-const dotX = (x: number) => 26 + x * 1.24;
-const dotY = (y: number) => 26 + y * 1.24;
 
 /** One stacked, animatable layer of the picture. */
 function Layer({ style, children }: { style?: object; children: ReactNode }) {
@@ -74,15 +70,13 @@ export function WelcomeHero() {
   // ---- one-time entrances ----
   const sunrise = useEntrance({ duration: 900 });
   const ring = useEntrance({ delay: 200, duration: 600, easing: EASE_POP });
-  const body = useEntrance({ delay: 450, duration: 600, easing: EASE_POP });
   const conf1 = useEntrance({ delay: 900, duration: 500, easing: EASE_POP });
   const conf2 = useEntrance({ delay: 1000, duration: 500, easing: EASE_POP });
   const conf3 = useEntrance({ delay: 1100, duration: 500, easing: EASE_POP });
 
   // ---- loops ----
   const pulse = useLoop({ delay: 1200, duration: 3200, easing: Easing.out(Easing.ease) });
-  const wave = useLoop({ delay: 1300, duration: 2600, easing: Easing.linear });
-  const blink = useLoop({ delay: 2000, duration: 5000, easing: Easing.linear });
+  const bob = useLoop({ delay: 1300, duration: 3600 });
   const float1 = useLoop({ delay: 1000, duration: 4000 });
   const float2 = useLoop({ delay: 1400, duration: 5000 });
   const float3 = useLoop({ delay: 1200, duration: 4500 });
@@ -104,22 +98,9 @@ export function WelcomeHero() {
     opacity: pulse.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 0] }),
     transform: around(150, 150, [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.06] }) }]),
   };
-  // The waving arm swings from its shoulder: 0°, -18°, 4°, -14°, back to 0°, then rests
-  const waveStyle = {
-    transform: around(dotX(134), dotY(114), [
-      {
-        rotate: wave.interpolate({
-          inputRange: [0, 0.12, 0.25, 0.38, 0.55, 1],
-          outputRange: ["0deg", "-18deg", "4deg", "-14deg", "0deg", "0deg"],
-        }),
-      },
-    ]),
-  };
-  // A quick blink near the end of every 5 seconds
-  const blinkStyle = {
-    transform: around(150, dotY(118), [
-      { scaleY: blink.interpolate({ inputRange: [0, 0.94, 0.97, 1], outputRange: [1, 1, 0.1, 1] }) },
-    ]),
+  // Dot rises a few units and settles, like a small hello
+  const bobStyle = {
+    transform: [{ translateY: bob.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -5 * scale, 0] }) }],
   };
 
   return (
@@ -133,7 +114,7 @@ export function WelcomeHero() {
       {/* sunrise */}
       <Layer style={sunriseStyle}>
         <Drawing>
-          <Circle cx={182} cy={112} r={100} fill="#FFE8DB" />
+          <Circle cx={182} cy={112} r={100} fill={Colors.sun} />
         </Drawing>
       </Layer>
 
@@ -152,68 +133,12 @@ export function WelcomeHero() {
         </Drawing>
       </Layer>
 
-      {/* Dot's ring (the logo ring) */}
-      <Layer style={popAt(ring, 150, 150)}>
-        <Drawing>
-          <G transform="translate(26 26) scale(1.24)">
-            <Circle cx={100} cy={100} r={60} fill={c.lilac} />
-            <Circle cx={100} cy={100} r={68} fill="none" stroke={c.indigo} strokeWidth={16} />
-          </G>
-        </Drawing>
-      </Layer>
-
-      {/* Dot, popping up from its feet. The arm and eyes are layers inside it, so they pop with it. */}
-      <Layer style={popAt(body, 150, dotY(163))}>
-        {/* waving arm + hand (behind the body) */}
-        <Layer style={waveStyle}>
+      {/* Dot in the logo ring, drawn by dot.tsx, pops in and then gently bobs */}
+      <Layer style={bobStyle}>
+        <Layer style={popAt(ring, 150, 150)}>
           <Drawing>
             <G transform="translate(26 26) scale(1.24)">
-              <Path d="M134 114Q158 100 168 68" fill="none" stroke={c.orange} strokeWidth={7} strokeLinecap="round" />
-              <Circle cx={170} cy={62} r={7.5} fill={c.orange} stroke={c.orangeDark} strokeWidth={2} />
-            </G>
-          </Drawing>
-        </Layer>
-
-        {/* the rest of Dot */}
-        <Drawing>
-          <G transform="translate(26 26) scale(1.24)">
-            {/* arm holding the ring */}
-            <Path d="M66 116Q54 110 45 104" fill="none" stroke={c.orange} strokeWidth={7} strokeLinecap="round" />
-            {/* sprout */}
-            <Path d="M100 86Q99 78 101 72" fill="none" stroke={c.teal} strokeWidth={3.5} strokeLinecap="round" />
-            <Path d="M100 77C94 71 86 71 84 75C88 81 96 81 100 77Z" fill={c.teal} />
-            <Path d="M101 74C106 65 114 63 118 66C115 73 107 76 101 74Z" fill={c.leaf} />
-            {/* feet, body, highlight */}
-            <Ellipse cx={88} cy={158} rx={9} ry={5} fill={c.foot} />
-            <Ellipse cx={112} cy={158} rx={9} ry={5} fill={c.foot} />
-            <Circle cx={100} cy={122} r={38} fill={c.orange} />
-            <Ellipse cx={82} cy={99} rx={7} ry={4.5} transform="rotate(-35 82 99)" fill={c.white} opacity={0.4} />
-            {/* hand on the ring */}
-            <Circle cx={43} cy={103} r={7.5} fill={c.orange} stroke={c.orangeDark} strokeWidth={2} />
-            {/* cheeks + mouth */}
-            <Ellipse cx={78} cy={128} rx={6} ry={4} fill={c.cheek} opacity={0.35} />
-            <Ellipse cx={122} cy={128} rx={6} ry={4} fill={c.cheek} opacity={0.35} />
-            <Path d="M92 126Q100 136 108 126Z" fill={c.ink} />
-            {/* motion lines next to the waving hand */}
-            <Path
-              d="M178 52Q183 55 184 61M181 66Q186 69 186 75"
-              fill="none"
-              stroke={c.teal}
-              strokeWidth={3}
-              strokeLinecap="round"
-              opacity={0.6}
-            />
-          </G>
-        </Drawing>
-
-        {/* eyes, which blink */}
-        <Layer style={blinkStyle}>
-          <Drawing>
-            <G transform="translate(26 26) scale(1.24)">
-              <Ellipse cx={88} cy={118} rx={4.5} ry={6} fill={c.ink} />
-              <Ellipse cx={112} cy={118} rx={4.5} ry={6} fill={c.ink} />
-              <Circle cx={89.5} cy={115.5} r={1.5} fill={c.white} />
-              <Circle cx={113.5} cy={115.5} r={1.5} fill={c.white} />
+              <DotShape pose="wave" />
             </G>
           </Drawing>
         </Layer>

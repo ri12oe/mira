@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDER = "#E6E4EF";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDER = Colors.border;
 
 /**
  * Shown instead of the app when a screen crashes (the root layout's
@@ -53,7 +54,7 @@ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
           accessibilityHint="Opens the screen again"
           accessibilityState={{ busy: retrying, disabled: retrying }}
         >
-          {retrying && <ActivityIndicator color="#fff" />}
+          {retrying && <ActivityIndicator color={Colors.white} />}
           <AppText style={styles.buttonText}>Try again</AppText>
         </Pressable>
 
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 18,
   },
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   detailsLabel: {
     color: SUBTITLE,

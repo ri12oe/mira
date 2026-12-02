@@ -8,6 +8,7 @@ import { Rise } from "@/components/rise";
 import { FontFamily } from "@/constants/fonts";
 import { useLoop } from "@/hooks/use-entrance";
 
+import { Colors } from "@/constants/theme";
 /**
  * The hero on the "Let's set up your daily check-in" screen (Self setup intro):
  * Dot waving inside the logo ring, with a speech bubble saying "Hi, I'm Dot!".
@@ -35,8 +36,8 @@ const VB_SIZE = 170;
 const VIEW_BOX = `${VB_X} ${VB_Y} ${VB_SIZE} ${VB_SIZE}`;
 const CENTER = VB_X + VB_SIZE / 2; // 105: the middle of the crop, in drawing units
 
-const INK = "#15163A";
-const BORDER = "#E6E4EF";
+const INK = Colors.ink;
+const BORDER = Colors.border;
 
 type Props = {
   /** What Dot says in the bubble. */
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     borderBottomLeftRadius: 6,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: BORDER,
     // soft shadow (iOS + web), elevation for Android

@@ -2,14 +2,15 @@ import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const PURPLE = "#2D2A8C";
-const SURFACE = "#DCD9E8";
-const BORDERCOLOR = "#E6E4EF";
-const SELECTED_BG = "#F1EFFD";
-const SUN = "#FFE8DB";
-const RISE = "#8A3A12";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const PURPLE = Colors.indigoDeep;
+const SURFACE = Colors.borderStrong;
+const BORDERCOLOR = Colors.border;
+const SELECTED_BG = Colors.lilacPale;
+const SUN = Colors.sun;
+const RISE = Colors.rust;
 
 /**
  * - `block`: equal-width option in a row (use inside a `flexDirection: "row"` parent)
@@ -39,7 +40,6 @@ export function Chip({
   style,
 }: Props) {
   const isPerson = variant === "person";
-  const shrinkText = variant === "block";
 
   return (
     <Pressable
@@ -59,10 +59,8 @@ export function Chip({
           <AppText style={styles.avatarText}>{avatar}</AppText>
         </View>
       ) : null}
+      {/* No auto-shrink: long labels and Bigger text wrap onto a second line instead */}
       <AppText
-        numberOfLines={shrinkText ? 1 : undefined}
-        adjustsFontSizeToFit={shrinkText}
-        minimumFontScale={shrinkText ? 0.75 : undefined}
         style={[
           styles.text,
           selected && selectedTextStyles[variant],
@@ -80,26 +78,29 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   block: {
-    height: 48,
+    minHeight: 52,
     flex: 1,
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
     borderRadius: 16,
   },
   pill: {
-    height: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 24,
   },
   person: {
     flexDirection: "row",
     alignSelf: "flex-start",
     gap: 8,
+    minHeight: 48,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 24,
     borderColor: BORDERCOLOR,
   },
   text: {
@@ -107,6 +108,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20.8,
     fontFamily: FigtreeFont.bold,
+    textAlign: "center",
   },
   avatar: {
     width: 30,
@@ -147,5 +149,5 @@ const selectedStyles = StyleSheet.create({
 const selectedTextStyles = StyleSheet.create({
   block: { color: PURPLE },
   pill: { fontFamily: FigtreeFont.extraBold },
-  person: { color: "#fff" },
+  person: { color: Colors.white },
 });

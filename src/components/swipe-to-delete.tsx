@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
+import { Colors } from "@/constants/theme";
 const ACTION_WIDTH = 80;
 /** Settles without bouncing past the edge */
 const SPRING = { damping: 26, stiffness: 260, overshootClamping: true };
@@ -46,7 +47,7 @@ export function SwipeToDelete({ children, onDelete, label }: Props) {
         <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
           <Path
             d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m5 5v6m4-6v6"
-            stroke="#fff"
+            stroke={Colors.white}
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -80,9 +81,9 @@ const styles = StyleSheet.create({
     width: ACTION_WIDTH,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#C43A2B",
+    backgroundColor: Colors.alert,
   },
   row: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
 });

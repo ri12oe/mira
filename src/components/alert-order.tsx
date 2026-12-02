@@ -2,7 +2,9 @@ import { AppText } from "@/components/app-test";
 import { DragHandle } from "@/components/drag-handle";
 import { SwipeToDelete } from "@/components/swipe-to-delete";
 import { FigtreeFont } from "@/constants/fonts";
-import { Backup, CheckInMethod } from "@/context/caregiver-setup";
+import { SmallButton } from "@/components/small-button";
+import { formatMinutes } from "@/components/extra-time-picker";
+import { Backup } from "@/context/caregiver-setup";
 import { useState } from "react";
 import {
   Animated,
@@ -14,20 +16,18 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const LILAC = "#E7E4FB";
-const SELECTED_BG = "#F1EFFD";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const LILAC = Colors.lilac;
+const SELECTED_BG = Colors.lilacPale;
 
-const CHECK_IN_METHOD_LABELS: Record<CheckInMethod, string> = {
-  text: "Text and Call",
-  call: "Phone call",
-  app: "Mira app",
-};
+// How the caregiver hears about a miss (push, plus a text and a call)
+const YOU_ALERTED_BY = "Alerted in the app, by text and by call";
 
 // The caregiver is a row too, so anyone can be dragged to first.
 type Row = { id: string; kind: "you" } | (Backup & { kind: "backup" });
@@ -40,8 +40,10 @@ function moveItem<T>(arr: T[], from: number, to: number): T[] {
 }
 
 type Props = {
+  /** The person being checked in (Lin): used for "Lin's sister" */
   recipientName: string;
-  method: CheckInMethod;
+  /** The caregiver's first name: the pinned first row reads "You, Jordan" */
+  youName?: string;
   backups: Backup[];
   onChangeBackups: (backups: Backup[]) => void;
   onEditBackup: (backup: Backup) => void;
@@ -61,7 +63,7 @@ function PlusIcon() {
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
       <Path
         d="M9.99996 4.16663V15.8333M4.16663 9.99996H15.8333"
-        stroke="#2D2A8C"
+        stroke={Colors.indigoDeep}
         strokeWidth={1.83333}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -71,12 +73,12 @@ function PlusIcon() {
 }
 
 /**
- * Ordered list of who gets alerted: the person first, then backups.
+ * Ordered list of who gets alerted: you (the caregiver) first, then backups.
  * Backups can be reordered by dragging, swiped to delete, edited, or added.
  */
 export function AlertOrder({
   recipientName,
-  method,
+  youName,
   backups,
   onChangeBackups,
   onEditBackup,
@@ -163,7 +165,8 @@ export function AlertOrder({
             )
               shift = h;
           }
-          const label = row.kind === "you" ? recipientName : row.name;
+          const you = youName?.trim();
+          const label = row.kind === "you" ? (you ? `You, ${you}` : "You") : row.name;
           const handle = (
             <DragHandle
               label={label}
@@ -181,16 +184,12 @@ export function AlertOrder({
                 </View>
                 <View style={styles.listAvatar}>
                   <AppText style={styles.listAvatarText}>
-                    {recipientName.charAt(0).toUpperCase()}
+                    {(you || "You").charAt(0).toUpperCase()}
                   </AppText>
                 </View>
                 <View style={styles.listContent}>
-                  <AppText style={styles.listContentHeader}>
-                    {recipientName}
-                  </AppText>
-                  <AppText style={styles.listContentSubtext}>
-                    {CHECK_IN_METHOD_LABELS[method]}
-                  </AppText>
+                  <AppText style={styles.listContentHeader}>{label}</AppText>
+                  <AppText style={styles.listContentSubtext}>{YOU_ALERTED_BY}</AppText>
                 </View>
                 <View style={styles.pill}>
                   <AppText style={styles.pillText}>First</AppText>
@@ -222,19 +221,18 @@ export function AlertOrder({
                       {row.name}
                     </AppText>
                     <AppText style={styles.listContentSubtext}>
-                      {recipientName}&apos;s {row.relationship} · Backup
+                      {recipientName}&apos;s {row.relationship} ·{" "}
+                      {formatMinutes(row.alertAfter)} later
                     </AppText>
                   </View>
-                  <Pressable
+                  <SmallButton
+                    label="Edit"
+                    accessibilityLabel={`Edit ${row.name}`}
                     onPress={() => {
                       const { kind: _kind, ...backup } = row;
                       onEditBackup(backup);
                     }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${row.name}`}
-                  >
-                    <AppText style={styles.editButtonText}>Edit</AppText>
-                  </Pressable>
+                  />
                   {handle}
                 </View>
               </SwipeToDelete>
@@ -266,12 +264,7 @@ export function AlertOrder({
           accessibilityLabel="Add another backup"
         >
           <PlusIcon />
-          <AppText
-            style={styles.addButtonText}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-          >
+          <AppText style={styles.addButtonText}>
             {suggestion ? "Add backup" : "Add another backup"}
           </AppText>
         </Pressable>
@@ -291,12 +284,7 @@ export function AlertOrder({
             ) : (
               <PlusIcon />
             )}
-            <AppText
-              style={styles.addButtonText}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
+            <AppText style={styles.addButtonText}>
               {suggestion.label}
             </AppText>
           </Pressable>
@@ -323,16 +311,16 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   rowWrap: {
     alignSelf: "stretch",
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   rowDragging: {
     zIndex: 2,
-    shadowColor: "#14173B",
+    shadowColor: Colors.inkShadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -361,7 +349,7 @@ const styles = StyleSheet.create({
     height: 56,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 23,
+    borderRadius: 28,
     backgroundColor: LILAC,
   },
   listAvatarBackup: {
@@ -408,12 +396,7 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     alignSelf: "stretch",
-    backgroundColor: "#EFEDF5",
-  },
-  editButtonText: {
-    color: PRIMARY,
-    fontSize: 16,
-    fontFamily: FigtreeFont.extraBold,
+    backgroundColor: Colors.divider,
   },
   addRow: {
     flexDirection: "row",
@@ -423,15 +406,16 @@ const styles = StyleSheet.create({
   addButton: {
     flex: 1,
     minWidth: 0,
-    paddingHorizontal: 8,
-    height: 52,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 56,
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: "#CFCBE3",
-    borderStyle: "dashed",
+    borderColor: Colors.lilacLine,
+    backgroundColor: Colors.lilacPale,
     flexDirection: "row",
   },
   suggestionButton: {
@@ -461,6 +445,7 @@ const styles = StyleSheet.create({
   },
   addButtonText: {
     flexShrink: 1,
+    textAlign: "center",
     color: PRIMARY,
     fontSize: 17,
     fontFamily: FigtreeFont.extraBold,

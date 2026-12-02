@@ -1,8 +1,9 @@
+import { Colors } from "@/constants/theme";
 // Avatar colors for backup contacts, cycled by position so each person keeps the same color on every screen
 const AVATAR_COLORS = [
-  { background: "#DDF3EE", text: "#075E4F" }, // mint
-  { background: "#FFF3D1", text: "#9A6408" }, // amber
-  { background: "#E7E4FB", text: "#4338CA" }, // lilac
+  { background: Colors.mint, text: Colors.mintInk }, // mint
+  { background: Colors.amberPale, text: Colors.amberInk }, // amber
+  { background: Colors.lilac, text: Colors.indigo }, // lilac
 ];
 
 export function avatarColors(index: number) {

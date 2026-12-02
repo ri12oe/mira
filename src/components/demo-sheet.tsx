@@ -6,12 +6,13 @@ import { demoAdvance, demoReply, type DemoProblem, type DemoStep } from "@/lib/d
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDER = "#E6E4EF";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDER = Colors.border;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
 
 type Props = {
   visible: boolean;
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   rowDone: {
     backgroundColor: MINT,
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
   },
   problem: {
     marginTop: 12,
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,

@@ -9,17 +9,18 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ArrowLeftIcon from "../components/icons/ArrowLeftIcon";
 
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const SUN = "#FFE8DB";
-const AMBER = "#8A3A12";
-const BUTTER = "#FFF3D1";
-const BROWN = "#7A4F06";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const PRIMARY = "#4338CA";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const SUN = Colors.sun;
+const AMBER = Colors.rust;
+const BUTTER = Colors.amberPale;
+const BROWN = Colors.amberInk2;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const PRIMARY = Colors.indigo;
 
 export default function SelfSetupIndex() {
   const { space } = useScreenScale();
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderColor: BORDERCOLOR,
     borderWidth: 1,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,

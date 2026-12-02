@@ -8,11 +8,12 @@ import { toE164 } from "@/utils/phone";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const SURFACE = "#DCD9E8";
-const MUTED = "#8B8DA3";
-const ORANGE_TEXT = "#9A4416";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const SURFACE = Colors.borderStrong;
+const MUTED = Colors.slate; // placeholders: 6.6:1, the old grey was 3:1
+const ORANGE_TEXT = Colors.orangeDeep;
 
 const RELATIONSHIPS = ["Family", "Friend", "Neighbor"];
 
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   hint: {
     marginTop: -6,
@@ -300,12 +301,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   removeButtonText: {
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 17,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 19,
     lineHeight: 22.8,

@@ -4,8 +4,13 @@ import { useSyncExternalStore } from 'react';
 import { FontFamily } from '@/constants/fonts';
 import { getTextScale, subscribeTextScale } from '@/lib/text-size';
 
+/** The "Bigger text" multiplier (1 or 1.15), for text that isn't an AppText, like a TextInput. */
+export function useTextScale() {
+  return useSyncExternalStore(subscribeTextScale, getTextScale, getTextScale);
+}
+
 export function AppText({ style, ...props }: TextProps) {
-  const scale = useSyncExternalStore(subscribeTextScale, getTextScale, getTextScale);
+  const scale = useTextScale();
 
   let scaled = style;
   if (scale !== 1) {

@@ -8,10 +8,11 @@ import {
 import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const MINT = "#DDF3EE";
-const CALM = "#134A40";
-const TEAL = "#157A66";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const MINT = Colors.mint;
+const CALM = Colors.mintDeep;
+const TEAL = Colors.tealMid;
 
 type Props = {
   entries: Map<string, HistoryEntry>;
@@ -46,7 +47,7 @@ export function MonthSummaryCard({ entries, year, month, isCurrentMonth }: Props
           <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
             <Path
               d="M5 11.5L9.5 16L17 7"
-              stroke="#fff"
+              stroke={Colors.white}
               strokeWidth={2.6}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },

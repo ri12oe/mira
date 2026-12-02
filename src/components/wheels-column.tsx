@@ -11,6 +11,7 @@ import {
     View,
 } from "react-native";
 
+import { Colors } from "@/constants/theme";
 export const ITEM_H = 44; // height of one row
 export const VISIBLE = 5; // rows showing at once (odd, so there's a middle)
 
@@ -160,8 +161,8 @@ const styles = StyleSheet.create({
   selected: {
     fontFamily: FigtreeFont.extraBold,
     fontSize: 30,
-    color: "#15163A",
+    color: Colors.ink,
   },
-  near: { fontSize: 21, color: "#8B8DA3" },
-  far: { fontSize: 18, color: "#C9C7D6" },
+  near: { fontSize: 21, color: Colors.muted },
+  far: { fontSize: 18, color: Colors.grayDisabled },
 });

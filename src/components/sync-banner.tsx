@@ -4,10 +4,11 @@ import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUN = "#FFE8DB";
-const ORANGE = "#C2551F";
-const SUN_TEXT = "#6B3A1D";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUN = Colors.sun;
+const ORANGE = Colors.orange;
+const SUN_TEXT = Colors.sunInk;
 
 /**
  * Shows when loading or saving to Supabase failed, with a "Try again" button.
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
   button: {
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },

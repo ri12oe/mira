@@ -14,13 +14,14 @@ import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, Sty
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
-const INK = "#15163A";
-const BACKGROUND = "#F5F4FA";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDER = "#E6E4EF";
-const RED = "#B3261E";
-const ALERT = "#C43A2B";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const BACKGROUND = Colors.canvas;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDER = Colors.border;
+const RED = Colors.danger;
+const ALERT = Colors.alert;
 
 const CHANNEL_TO_METHOD: Record<string, CheckInMethod> = { sms: "text", call: "call", push: "app" };
 
@@ -281,7 +282,7 @@ function DashedCircle() {
       <Path
         d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
         fill="white"
-        stroke="#CFCBE3"
+        stroke={Colors.lilacLine}
         strokeWidth={2}
         strokeDasharray="3 3"
       />
@@ -317,11 +318,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     borderRadius: 999,
-    backgroundColor: "#FFF3D1",
+    backgroundColor: Colors.amberPale,
     flexDirection: "row",
   },
   pillText: {
-    color: "#7A4E05",
+    color: Colors.amberInk3,
     fontSize: 14,
     fontFamily: FigtreeFont.extraBold,
   },
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   timeLeft: {
     justifyContent: "space-between",
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     alignSelf: "stretch",
     borderRadius: 4,
-    backgroundColor: "#E9E7F2",
+    backgroundColor: Colors.lilacMist,
   },
   progressBar: {
     height: 8,
@@ -411,8 +412,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#DCD9E8",
-    backgroundColor: "#fff",
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     flexDirection: "row",
   },
   actionButtonText: {
@@ -440,7 +441,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   problemText: {
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontSize: 16,
     lineHeight: 23,
     fontFamily: FigtreeFont.semiBold,
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   homeButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 19,
     fontFamily: FigtreeFont.bold,
   },

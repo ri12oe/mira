@@ -5,11 +5,12 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BORDER = "#E6E4EF";
-const DANGER = "#B3261E";
-const DANGER_BG = "#FDECEC";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BORDER = Colors.border;
+const DANGER = Colors.danger;
+const DANGER_BG = Colors.alertBg2;
 
 type Props = {
   visible: boolean;
@@ -77,7 +78,7 @@ export function ConfirmSheet(props: Props) {
           accessibilityRole="button"
           accessibilityState={{ busy, disabled: busy }}
         >
-          {busy && <ActivityIndicator color="#fff" />}
+          {busy && <ActivityIndicator color={Colors.white} />}
           <AppText style={styles.dangerText}>{asking ? secondStep.confirmLabel : confirmLabel}</AppText>
         </Pressable>
         <Pressable
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   },
   problem: {
     marginTop: 12,
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   dangerText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 18,
   },
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDER,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
   },

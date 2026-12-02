@@ -16,14 +16,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StepProgress } from "@/components/step-progress";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const MINT = "#DDF3EE";
-const SURFACE = "#DCD9E8";
-const SELECTED_BG = "#F1EFFD";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const MINT = Colors.mint;
+const SURFACE = Colors.borderStrong;
+const SELECTED_BG = Colors.lilacPale;
+const MUTED = Colors.muted;
 
 /**
  * Someone using Mira for themselves checks in with the app: it's the one way
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     color: INK,
     fontSize: 18,
     fontFamily: FigtreeFont.bold,
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: SURFACE,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   // Option card: selected. The border grows from 1 to 2, so padding shrinks by 1
   // to keep the card exactly the same size (no jump when you tap).
@@ -286,13 +287,13 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   nextButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,
   },
   nextButtonDisabled: {
-    backgroundColor: "#D9D6EA",
+    backgroundColor: Colors.lilacLine2,
   },
   nextButtonTextDisabled: {
     color: SUBTITLE,

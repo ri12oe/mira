@@ -6,13 +6,14 @@ import type { AlertsStatus } from "@/hooks/use-alerts";
 import type { AlertsProblem } from "@/lib/push";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BORDER = "#E6E4EF";
-const LILAC = "#E7E4FB";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BORDER = Colors.border;
+const LILAC = Colors.lilac;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
 
 const PROBLEMS: Record<AlertsProblem, string> = {
   unsupported: "This device can't receive alerts.",
@@ -144,7 +145,7 @@ function AlertsActions({ status, busy, problem, onTurnOn, self }: Props) {
           accessibilityRole="button"
           accessibilityState={{ busy, disabled: busy }}
         >
-          {busy && <ActivityIndicator color="#fff" />}
+          {busy && <ActivityIndicator color={Colors.white} />}
           <AppText style={styles.buttonText}>Turn on {thing}</AppText>
         </Pressable>
       )}
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     gap: 14,
     alignSelf: "stretch",
     borderRadius: 24,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: BORDER,
   },
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   problem: {
-    color: "#8C1D18",
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 18,
   },

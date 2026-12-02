@@ -27,17 +27,18 @@ import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const SUN = "#FFE8DB";
-const RISE = "#8A3A12";
-const LILAC = "#E7E4FB";
-const PROBLEM = "#B3261E";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const SUN = Colors.sun;
+const RISE = Colors.rust;
+const LILAC = Colors.lilac;
+const PROBLEM = Colors.danger;
 
 export default function SelfPeople() {
   const { yourFirstName, backups, update, takerId, applyBackupConfirmations } =
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
   // The shadow and the rounded clip are separate layers: clipping would cut the shadow off
   cardShadow: {
     borderRadius: 24,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   cardClip: {
     borderRadius: 24,
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
     gap: 14,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   cardConnected: {
     shadowColor: INK,
@@ -485,7 +486,7 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: "#CFCBE3",
+    borderColor: Colors.lilacLine,
     borderStyle: "dashed",
   },
   addButtonText: {
@@ -503,7 +504,7 @@ const styles = StyleSheet.create({
   },
   privacyText: {
     flex: 1,
-    color: "#134A40",
+    color: Colors.mintDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
     lineHeight: 21,

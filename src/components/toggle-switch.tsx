@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Animated, PanResponder, StyleSheet } from "react-native";
 
+import { Colors } from "@/constants/theme";
 const TRACK_WIDTH = 52;
 const TRACK_HEIGHT = 32;
 const PADDING = 3;
 const KNOB = TRACK_HEIGHT - PADDING * 2;
 const TRAVEL = TRACK_WIDTH - PADDING * 2 - KNOB;
 
-const OFF_COLOR = "#DCD9E8";
-const ON_COLOR = "#4338CA";
+const OFF_COLOR = Colors.borderStrong;
+const ON_COLOR = Colors.indigo;
 
 const clamp = (n: number) => Math.min(TRAVEL, Math.max(0, n));
 
@@ -94,8 +95,8 @@ const styles = StyleSheet.create({
     width: KNOB,
     height: KNOB,
     borderRadius: KNOB / 2,
-    backgroundColor: "#fff",
-    shadowColor: "#15163A",
+    backgroundColor: Colors.white,
+    shadowColor: Colors.ink,
     shadowOpacity: 0.15,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },

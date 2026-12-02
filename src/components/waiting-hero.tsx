@@ -8,12 +8,13 @@ import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { CheckInMethod } from "@/context/caregiver-setup";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const SUN = "#FFE8DB";
-const SUN_TEXT = "#8A3A12";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const SUN = Colors.sun;
+const SUN_TEXT = Colors.rust;
 
 const SIZE = 168; // whole picture, rings included
 const PLATE = 120; // white circle behind the avatar
@@ -34,9 +35,9 @@ type Props = {
 
 const BADGE_COLORS: Record<WaitingOutcome, string> = {
   waiting: PRIMARY,
-  checkedIn: "#0B7A66",
-  alerted: "#C43A2B",
-  cancelled: "#8B8DA3",
+  checkedIn: Colors.teal,
+  alerted: Colors.alert,
+  cancelled: Colors.muted,
 };
 
 /** One ring that grows and fades out, forever. `delay` offsets the second ring. */
@@ -96,7 +97,7 @@ export function WaitingHero({ name, sentAt, method, outcome = "waiting", endedAt
         </View>
 
         <View style={[styles.badge, { backgroundColor: BADGE_COLORS[outcome] }]}>
-          <MethodIcon size={20} color="#FFFFFF" />
+          <MethodIcon size={20} color={Colors.white} />
         </View>
       </View>
 
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
     width: PLATE,
     height: PLATE,
     borderRadius: PLATE / 2,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.white,
     // soft shadow (iOS + web)
     shadowColor: INK,
     shadowOpacity: 0.08,

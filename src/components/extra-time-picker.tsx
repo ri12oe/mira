@@ -6,14 +6,15 @@ import { formatTime } from "@/utils/format-time";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const SELECTED_BG = "#F1EFFD";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const ALERT = "#C43A2B";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const SELECTED_BG = Colors.lilacPale;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const ALERT = Colors.alert;
 
 export const RECOMMENDED_EXTRA_MINUTES = 30;
 const EXTRA_OPTIONS = [15, 30, 60, 120];
@@ -107,7 +108,7 @@ export function ExtraTimePicker({ extraMinutes, onChange, windowEnd }: Props) {
         <Svg width={48} height={12} viewBox="0 0 48 12" fill="none">
           <Path
             d="M2 6H42M36 11L42 6L36 1"
-            stroke="#8B8DA3"
+            stroke={Colors.muted}
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -137,14 +138,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   optionRowSelected: {
     backgroundColor: SELECTED_BG,
   },
   optionRowDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: "#EFEDF5",
+    borderBottomColor: Colors.divider,
   },
   optionLabel: {
     // Takes the space beside the radio circle; "Recommended" wraps below if it's tight

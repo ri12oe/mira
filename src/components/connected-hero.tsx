@@ -6,6 +6,7 @@ import { DOT_COLORS, DotShape } from "@/components/dot";
 import { FontFamily } from "@/constants/fonts";
 import { EASE_POP, useEntrance } from "@/hooks/use-entrance";
 
+import { Colors } from "@/constants/theme";
 /**
  * The picture at the top of the "Connected" screen:
  * two faint rings, a dotted line joining the caregiver (left) and the
@@ -28,7 +29,7 @@ import { EASE_POP, useEntrance } from "@/hooks/use-entrance";
 const VB_W = 300;
 const VB_H = 180;
 
-const PRIMARY = "#4338CA";
+const PRIMARY = Colors.indigo;
 
 type Props = {
   /** Caregiver's initial, shown on the left. */
@@ -116,16 +117,16 @@ export function ConnectedHero({
 
       {/* left avatar: the caregiver, sliding in from the left */}
       <Layer w={w} h={h} style={slideFrom(-46)}>
-        <Circle cx={72} cy={90} r={40} fill="#E7E4FB" stroke="#FFFFFF" strokeWidth={4} />
-        <SvgText x={72} y={100} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill="#2D2A8C">
+        <Circle cx={72} cy={90} r={40} fill={Colors.lilac} stroke={Colors.white} strokeWidth={4} />
+        <SvgText x={72} y={100} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill={Colors.indigoDeep}>
           {leftInitial}
         </SvgText>
       </Layer>
 
       {/* right avatar: the person being looked after, sliding in from the right */}
       <Layer w={w} h={h} style={slideFrom(46)}>
-        <Circle cx={228} cy={90} r={40} fill="#FFE8DB" stroke="#FFFFFF" strokeWidth={4} />
-        <SvgText x={228} y={100} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill="#8A3A12">
+        <Circle cx={228} cy={90} r={40} fill={Colors.sun} stroke={Colors.white} strokeWidth={4} />
+        <SvgText x={228} y={100} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill={Colors.rust}>
           {rightInitial}
         </SvgText>
       </Layer>
@@ -134,7 +135,7 @@ export function ConnectedHero({
       <Layer w={w} h={h} style={pop(dot)}>
         <G transform="translate(110 50) scale(0.4)">
           {/* background-coloured disc so the dotted line stops at Dot's edge */}
-          <Circle cx={100} cy={100} r={78} fill="#F5F4FA" />
+          <Circle cx={100} cy={100} r={78} fill={Colors.canvas} />
           <DotShape pose="cheer" />
         </G>
       </Layer>

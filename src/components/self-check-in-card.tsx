@@ -7,15 +7,16 @@ import { formatTime } from "@/utils/format-time";
 import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const SUN = "#FFE8DB";
-const LILAC = "#E7E4FB";
-const AMBER_BG = "#FFF3D1";
-const AMBER_TEXT = "#8A5A06";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const SUN = Colors.sun;
+const LILAC = Colors.lilac;
+const AMBER_BG = Colors.amberPale;
+const AMBER_TEXT = Colors.amberInk4;
 
 type Props = {
   /** Minutes after midnight */
@@ -44,7 +45,7 @@ function CheckMark({ size = 30 }: { size?: number }) {
     <Svg width={size} height={size} viewBox="0 0 30 30" fill="none">
       <Path
         d="M7 15.5L12.5 21L23 9.5"
-        stroke="#fff"
+        stroke={Colors.white}
         strokeWidth={3.4}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -82,7 +83,7 @@ export function SelfCheckInCard({
       : loading
         ? { label: "Checking…", bg: LILAC, color: SUBTITLE }
         : late
-      ? { label: "Running late", bg: SUN, color: "#8A3A12" }
+      ? { label: "Running late", bg: SUN, color: Colors.rust }
       : { label: "Not yet", bg: AMBER_BG, color: AMBER_TEXT };
 
   return (
@@ -181,9 +182,9 @@ const styles = StyleSheet.create({
   card: {
     padding: 20,
     borderRadius: 30,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: "#E6E4EF",
+    borderColor: Colors.border,
     shadowColor: INK,
     shadowOpacity: 0.08,
     shadowRadius: 16,
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   buttonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FontFamily.bold,
     fontSize: 26,
     lineHeight: 30,
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 16,
-    backgroundColor: "#F5F4FA",
+    backgroundColor: Colors.canvas,
     gap: 2,
   },
   nextLabel: {

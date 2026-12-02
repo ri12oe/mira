@@ -16,19 +16,20 @@ import { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
 const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const MAX_MONTHS_BACK = 11;
 
 const STATUS_COLORS: Record<CheckInStatus, string> = {
-  onTime: "#0B7A66",
-  late: "#F5B53D",
-  missed: "#C43A2B",
-  skipped: "#B9B6C8", // paused that day
+  onTime: Colors.teal,
+  late: Colors.amberBright,
+  missed: Colors.alert,
+  skipped: Colors.skipped, // paused that day
 };
 
 type Props = {
@@ -139,9 +140,9 @@ export function HistoryCalendar({
                   textStyle = { color: INK };
                 } else if (isFuture && scheduled) {
                   dayStyle = styles.upcoming;
-                  textStyle = { color: "#8B8DA3" };
+                  textStyle = { color: Colors.muted };
                 } else {
-                  textStyle = { color: "#8B8DA3" };
+                  textStyle = { color: Colors.muted };
                 }
 
                 return (
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   monthHeader: {
     justifyContent: "space-between",
@@ -281,16 +282,16 @@ const styles = StyleSheet.create({
   today: {
     borderWidth: 2,
     borderColor: PRIMARY,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   upcoming: {
-    borderColor: "#DCD9E8",
-    backgroundColor: "#fff",
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     borderWidth: 2,
     borderStyle: "dashed",
   },
   dayText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 14,
     lineHeight: 18.2,
     fontFamily: FigtreeFont.bold,
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden",
   },
   row: {

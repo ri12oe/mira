@@ -5,10 +5,11 @@ import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
+import { Colors } from "@/constants/theme";
 const PADDING = 4;
 const HEIGHT = 45;
-const SELECTED_COLOR = "#4338CA";
-const IDLE_COLOR = "#54566E";
+const SELECTED_COLOR = Colors.indigo;
+const IDLE_COLOR = Colors.slate;
 /** A gentle settle with almost no bounce (Reduce motion is respected by Reanimated) */
 const SPRING = { damping: 20, stiffness: 220 };
 
@@ -131,15 +132,15 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     flexDirection: "row",
     borderRadius: 18,
-    backgroundColor: "#F5F4FA",
+    backgroundColor: Colors.canvas,
   },
   thumb: {
     position: "absolute",
     top: PADDING,
     left: PADDING,
     borderRadius: 14,
-    backgroundColor: "#FFF",
-    shadowColor: "#14173B",
+    backgroundColor: Colors.white,
+    shadowColor: Colors.inkShadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -152,13 +153,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   label: {
-    color: "#54566E",
+    color: Colors.slate,
     fontSize: 16,
     lineHeight: 20.8,
     fontFamily: FigtreeFont.bold,
   },
   labelSelected: {
-    color: "#4338CA",
+    color: Colors.indigo,
     fontFamily: FigtreeFont.extraBold,
   },
 });

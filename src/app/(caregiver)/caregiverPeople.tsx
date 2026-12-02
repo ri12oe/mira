@@ -25,19 +25,20 @@ import { ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const BACKGROUND = "#F5F4FA";
-const BORDERCOLOR = "#E6E4EF";
-const SUN = "#FFE8DB";
-const RED = "#8A3A12";
-const MINT = "#DDF3EE";
-const GREEN = "#075E4F";
-const LILAC = "#E7E4FB";
-const MISSED = "#A52F22";
-const MISSED_BG = "#FDE7E3";
-const PAUSED_BG = "#EFEDF5";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const BACKGROUND = Colors.canvas;
+const BORDERCOLOR = Colors.border;
+const SUN = Colors.sun;
+const RED = Colors.rust;
+const MINT = Colors.mint;
+const GREEN = Colors.mintInk;
+const LILAC = Colors.lilac;
+const MISSED = Colors.alertText;
+const MISSED_BG = Colors.alertBg;
+const PAUSED_BG = Colors.divider;
 
 const METHOD_LABELS: Record<CheckInMethod, string> = {
   text: "Text reply",
@@ -250,7 +251,7 @@ export default function CaregiverPeople() {
             <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
               <Path
                 d="M10.0001 4.16663V15.8333M4.16675 9.99996H15.8334"
-                stroke="#4338CA"
+                stroke={Colors.indigo}
                 strokeWidth={2.16667}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -273,7 +274,7 @@ export default function CaregiverPeople() {
           </View>
           <AlertOrder
             recipientName={selected.name}
-            method={selected.method}
+            youName={yourFirstName}
             backups={selected.backups}
             onChangeBackups={setBackups}
             onEditBackup={openBackupSheet}
@@ -359,14 +360,14 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#F0C2BA",
-    backgroundColor: "#fff",
+    borderColor: Colors.alertLine,
+    backgroundColor: Colors.white,
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "stretch",
   },
   removeButtonText: {
-    color: "#B3261E",
+    color: Colors.danger,
     fontFamily: FigtreeFont.bold,
     fontSize: 17,
   },
@@ -412,7 +413,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     shadowColor: "rgba(20, 23, 59, 0.06)",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 1,
@@ -478,8 +479,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: "#B9B4E6",
-    backgroundColor: "#fff",
+    borderColor: Colors.lilacDisabled,
+    backgroundColor: Colors.white,
     flexDirection: "row",
   },
   addButtonText: {

@@ -16,11 +16,12 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View }
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Path, Svg } from "react-native-svg";
 import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const PRIMARY = "#4338CA";
-const LILAC = "#E7E4FB";
-const SUBTITLE = "#54566E";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const PRIMARY = Colors.indigo;
+const LILAC = Colors.lilac;
+const SUBTITLE = Colors.slate;
 
 const AVATAR_SIZE = 104;
 const CAMERA_SIZE = 38;
@@ -223,7 +224,7 @@ export default function CaregiverProfile() {
             )}
             {photoBusy && (
               <View style={styles.avatarBusy} accessibilityLabel={photoBusy === "saving" ? "Saving your photo" : "Removing your photo"}>
-                <ActivityIndicator color="#fff" size="large" />
+                <ActivityIndicator color={Colors.white} size="large" />
               </View>
             )}
             <Pressable
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   removePhotoText: {
-    color: "#B3261E",
+    color: Colors.danger,
     fontFamily: FigtreeFont.bold,
     fontSize: 16,
   },
@@ -534,10 +535,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     alignItems: "flex-start",
     borderRadius: 999,
-    backgroundColor: "#FFE8DB",
+    backgroundColor: Colors.sun,
   },
   pillText: {
-    color: "#8A3A12",
+    color: Colors.rust,
     fontSize: 14,
     lineHeight: 18.2,
     fontFamily: FigtreeFont.extraBold,
@@ -548,8 +549,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E6E4EF",
-    backgroundColor: "#fff",
+    borderColor: Colors.border,
+    backgroundColor: Colors.white,
   },
   field: {
     paddingVertical: 12,
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
     gap: 2,
     alignSelf: "stretch",
     borderBottomWidth: 1,
-    borderColor: "#E6E4EF",
+    borderColor: Colors.border,
   },
   fieldFrame: {
     flex: 1,
@@ -574,7 +575,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 56,
     borderWidth: 1,
-    borderColor: "#E6E4EF",
+    borderColor: Colors.border,
     borderRadius: 14,
     padding: 16,
     color: INK,
@@ -593,7 +594,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   error: {
-    color: "#A52F22",
+    color: Colors.alertText,
     fontFamily: FigtreeFont.medium,
     fontSize: 15,
   },
@@ -616,8 +617,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E6E4EF",
-    backgroundColor: "#fff",
+    borderColor: Colors.border,
+    backgroundColor: Colors.white,
     flexDirection: "row",
   },
   howFrame: {
@@ -664,7 +665,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontSize: 19,
     lineHeight: 22.8,
     fontFamily: FigtreeFont.bold,
@@ -674,7 +675,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   deleteButtonText: {
-    color: "#A52F22",
+    color: Colors.alertText,
     fontSize: 16,
     lineHeight: 20.8,
     fontFamily: FigtreeFont.bold,

@@ -1,7 +1,8 @@
 import Svg, { Circle } from "react-native-svg";
 
-const PRIMARY = "#4338CA";
-const MUTED = "#8B8DA3";
+import { Colors } from "@/constants/theme";
+const PRIMARY = Colors.indigo;
+const MUTED = Colors.muted;
 
 /** Radio circle: grey outline when off, indigo outline + filled dot when on. */
 export function RadioCircle({ selected }: { selected: boolean }) {

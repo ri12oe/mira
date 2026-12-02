@@ -5,6 +5,7 @@ import Svg, { Circle, Line, Path, Rect, Text as SvgText } from "react-native-svg
 import { FontFamily } from "@/constants/fonts";
 import { useEntrance, useLoop } from "@/hooks/use-entrance";
 
+import { Colors } from "@/constants/theme";
 /**
  * The picture at the top of "Invite sent, waiting for YES" (Mira Redesign canvas):
  * the same two avatars as Connected, an envelope travelling along the dotted
@@ -18,9 +19,9 @@ import { useEntrance, useLoop } from "@/hooks/use-entrance";
 
 const VB_W = 300;
 const VB_H = 150;
-const PRIMARY = "#4338CA";
-const AMBER = "#D98E0B";
-const ORANGE = "#C2551F";
+const PRIMARY = Colors.indigo;
+const AMBER = Colors.amberStrong;
+const ORANGE = Colors.orange;
 
 type Props = {
   leftInitial?: string;
@@ -91,14 +92,14 @@ export function InviteHero({ leftInitial = "J", rightInitial = "L", moving, fail
         >
           <Svg width={34 * unit} height={26 * unit} viewBox="78 62 34 26">
             <Rect x={78} y={62} width={34} height={26} rx={7} fill={PRIMARY} />
-            <Path d="M84 69l11 8 11-8" fill="none" stroke="#FFFFFF" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+            <Path d="M84 69l11 8 11-8" fill="none" stroke={Colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         </Animated.View>
       )}
 
       <Layer w={w} h={h} style={slideFrom(-46)}>
-        <Circle cx={72} cy={75} r={40} fill="#E7E4FB" stroke="#FFFFFF" strokeWidth={4} />
-        <SvgText x={72} y={85} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill="#2D2A8C">
+        <Circle cx={72} cy={75} r={40} fill={Colors.lilac} stroke={Colors.white} strokeWidth={4} />
+        <SvgText x={72} y={85} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill={Colors.indigoDeep}>
           {leftInitial}
         </SvgText>
       </Layer>
@@ -122,15 +123,15 @@ export function InviteHero({ leftInitial = "J", rightInitial = "L", moving, fail
       )}
 
       <Layer w={w} h={h} style={slideFrom(46)}>
-        <Circle cx={228} cy={75} r={40} fill="#FFE8DB" stroke="#FFFFFF" strokeWidth={4} />
-        <SvgText x={228} y={85} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill="#8A3A12">
+        <Circle cx={228} cy={75} r={40} fill={Colors.sun} stroke={Colors.white} strokeWidth={4} />
+        <SvgText x={228} y={85} textAnchor="middle" fontFamily={FontFamily.extraBold} fontSize={28} fill={Colors.rust}>
           {rightInitial}
         </SvgText>
-        <Circle cx={256} cy={105} r={15} fill={failed ? ORANGE : AMBER} stroke="#F5F4FA" strokeWidth={4} />
+        <Circle cx={256} cy={105} r={15} fill={failed ? ORANGE : AMBER} stroke={Colors.canvas} strokeWidth={4} />
         {failed ? (
-          <Path d="M256 98v8M256 111v.5" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" />
+          <Path d="M256 98v8M256 111v.5" stroke={Colors.white} strokeWidth={2.6} strokeLinecap="round" />
         ) : (
-          <Path d="M256 99v6.5l4 2.5" fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M256 99v6.5l4 2.5" fill="none" stroke={Colors.white} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
         )}
       </Layer>
     </View>

@@ -16,17 +16,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Svg, Path } from "react-native-svg";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import MessageIcon from "@/components/icons/MessageIcon";
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const SEARCH_TEXT_COLOR = "#8B8DA3";
-const PRIMARY = "#4338CA";
-const ORANGE = "#C2551F";
-const BORDERCOLOR = "#E6E4EF";
-const SUBTITLE = "#54566E";
-const SUN = "#FFE8DB";
-const SELECTED_BG = "#F1EFFD";
-const DIVIDER = "#EFEDF5";
-const ANSWER_TEXT = "#3A3C55";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const SEARCH_TEXT_COLOR = Colors.muted;
+const PRIMARY = Colors.indigo;
+const ORANGE = Colors.orange;
+const BORDERCOLOR = Colors.border;
+const SUBTITLE = Colors.slate;
+const SUN = Colors.sun;
+const SELECTED_BG = Colors.lilacPale;
+const DIVIDER = Colors.divider;
+const ANSWER_TEXT = Colors.inkSoft;
 
 const FAQS = [
   {
@@ -82,7 +83,7 @@ function FaqRow({
           <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
             <Path
               d="M6 9l6 6 6-6"
-              stroke={open ? "#FFFFFF" : SUBTITLE}
+              stroke={open ? Colors.white : SUBTITLE}
               strokeWidth={2.6}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -136,14 +137,14 @@ export default function HelpAndSupport() {
           <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
             <Path
               d="M9.16683 15C12.3885 15 15.0002 12.3884 15.0002 9.16671C15.0002 5.94505 12.3885 3.33337 9.16683 3.33337C5.94517 3.33337 3.3335 5.94505 3.3335 9.16671C3.3335 12.3884 5.94517 15 9.16683 15Z"
-              stroke="#54566E"
+              stroke={Colors.slate}
               strokeWidth={1.83333}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <Path
               d="M16.6668 16.6667L13.3335 13.3334"
-              stroke="#54566E"
+              stroke={Colors.slate}
               strokeWidth={1.83333}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -171,7 +172,7 @@ export default function HelpAndSupport() {
               pressed && styles.contactButtonPressed,
             ]}
           >
-            <View style={[styles.IconTile, { backgroundColor: "#E7E4FB" }]}>
+            <View style={[styles.IconTile, { backgroundColor: Colors.lilac }]}>
               <PhoneIcon size={22} color={PRIMARY} />
             </View>
             <View style={styles.contactFrame}>
@@ -280,8 +281,8 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#DCD9E8",
-    backgroundColor: "#fff",
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     flexDirection: "row",
   },
   searchText: {
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   contactButtonPressed: {
     opacity: 0.7,
@@ -368,11 +369,11 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     overflow: "hidden", // keeps the open row's lilac inside the rounded corners
   },
   faqRow: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   faqRowOpen: {
     backgroundColor: SELECTED_BG,

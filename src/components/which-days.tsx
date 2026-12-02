@@ -2,10 +2,11 @@ import { AppText } from "@/components/app-test";
 import { FigtreeFont } from "@/constants/fonts";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const PRIMARY = "#4338CA";
-const SURFACE = "#DCD9E8";
+import { Colors } from "@/constants/theme";
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const PRIMARY = Colors.indigo;
+const SURFACE = Colors.borderStrong;
 
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_NAMES = [
@@ -64,19 +65,23 @@ export function WhichDays({ days, onChange, style }: Props) {
           const on = days.includes(i);
 
           return (
+            // The whole cell is the touch target (48 tall, no gaps between cells);
+            // the circle inside is what you see.
             <Pressable
               key={i}
               onPress={() => toggleDay(i)}
-              style={[styles.day, on ? styles.dayOn : styles.dayOff]}
+              style={styles.cell}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
               accessibilityLabel={DAY_NAMES[i]}
             >
-              <AppText
-                style={[styles.dayText, on ? styles.dayTextOn : styles.dayTextOff]}
-              >
-                {letter}
-              </AppText>
+              <View style={[styles.day, on ? styles.dayOn : styles.dayOff]}>
+                <AppText
+                  style={[styles.dayText, on ? styles.dayTextOn : styles.dayTextOff]}
+                >
+                  {letter}
+                </AppText>
+              </View>
             </Pressable>
           );
         })}
@@ -114,19 +119,25 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  day: {
+  cell: {
     flex: 1,
-    maxWidth: 44,
+    minHeight: 48,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  day: {
+    width: "94%",
+    maxWidth: 46,
     aspectRatio: 1,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 22,
+    borderRadius: 23,
   },
   dayOn: {
     backgroundColor: PRIMARY,
   },
   dayOff: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: SURFACE,
   },
@@ -135,7 +146,7 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.bold,
   },
   dayTextOn: {
-    color: "#fff",
+    color: Colors.white,
   },
   dayTextOff: {
     color: INK,

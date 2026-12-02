@@ -151,3 +151,5 @@ Do these in order, one at a time, and confirm with me before moving on:
 ## Design reference
 
 The approved designs are on the **Mira Redesign** canvas (https://claude.ai/artifact/7PRMA3m14eWJGUSdvNhUKj) and in Figma (file key `5MBkExqpjvKxLTUF6rk4Gg`). Match them for any new loading, error or "waiting for reply" states.
+
+**Proposed redesign (Nov 2026, design only, not built):** the same Figma file has two more pages, **Redesign · Design system** (variables for colour, spacing and corners; text and shadow styles; components) and **Redesign · Screens** (all 39 screens covering every route plus states and sheets, a clickable prototype with six flows, small and large phone versions; finished Dec 2026). This file is the redesign I chose; ignore the separate "Mira V3" Figma file. Direction: "Evolve Mira" (same palette, fonts and Dot; bolder cards, floating tab bar, Dot with speech bubbles). The reasoning is in `REDESIGN.md`. The "Mira screens" page is still what the app implements; don't build from the redesign unless I ask.

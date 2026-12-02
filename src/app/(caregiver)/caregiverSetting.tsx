@@ -26,11 +26,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { ToggleSwitch } from "@/components/toggle-switch";
 
-const BACKGROUND = "#F5F4FA";
-const INK = "#15163A";
-const SUBTITLE = "#54566E";
-const BORDERCOLOR = "#E6E4EF";
-const PRIMARY = "#4338CA";
+import { Colors } from "@/constants/theme";
+const BACKGROUND = Colors.canvas;
+const INK = Colors.ink;
+const SUBTITLE = Colors.slate;
+const BORDERCOLOR = Colors.border;
+const PRIMARY = Colors.indigo;
 
 export default function CaregiverSetting() {
   const {
@@ -196,27 +197,27 @@ export default function CaregiverSetting() {
               <View
                 style={[
                   styles.AvaterFrame,
-                  { borderRadius: 10, backgroundColor: "#DDF3EE" },
+                  { borderRadius: 10, backgroundColor: Colors.mint },
                 ]}
               >
                 <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
                   <Path
                     d="M9 15.75C12.7279 15.75 15.75 12.7279 15.75 9C15.75 5.27208 12.7279 2.25 9 2.25C5.27208 2.25 2.25 5.27208 2.25 9C2.25 12.7279 5.27208 15.75 9 15.75Z"
-                    stroke="#0B7A66"
+                    stroke={Colors.teal}
                     strokeWidth={1.65}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <Path
                     d="M7.125 7.12505C7.12618 6.78729 7.21857 6.45612 7.39242 6.16653C7.56627 5.87694 7.81512 5.63969 8.11267 5.47984C8.41021 5.32 8.74542 5.2435 9.08285 5.25842C9.42029 5.27335 9.74742 5.37915 10.0297 5.56464C10.312 5.75014 10.5389 6.00844 10.6865 6.31224C10.8341 6.61605 10.8969 6.95409 10.8682 7.29064C10.8396 7.62719 10.7205 7.94975 10.5237 8.22424C10.3269 8.49872 10.0596 8.71494 9.75 8.85005C9.3 9.07505 9 9.52505 9 10.0501"
-                    stroke="#0B7A66"
+                    stroke={Colors.teal}
                     strokeWidth={1.65}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <Path
                     d="M9 12.75V13.125"
-                    stroke="#0B7A66"
+                    stroke={Colors.teal}
                     strokeWidth={1.65}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -234,27 +235,27 @@ export default function CaregiverSetting() {
               <View
                 style={[
                   styles.AvaterFrame,
-                  { borderRadius: 10, backgroundColor: "#FDE7E3" },
+                  { borderRadius: 10, backgroundColor: Colors.alertBg },
                 ]}
               >
                 <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
                   <Path
                     d="M10.5 3.75H13.5C13.6989 3.75 13.8897 3.82902 14.0303 3.96967C14.171 4.11032 14.25 4.30109 14.25 4.5V13.5C14.25 13.6989 14.171 13.8897 14.0303 14.0303C13.8897 14.171 13.6989 14.25 13.5 14.25H10.5"
-                    stroke="#A52F22"
+                    stroke={Colors.alertText}
                     strokeWidth={1.65}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <Path
                     d="M7.5 6L4.5 9L7.5 12M4.5 9H11.25"
-                    stroke="#A52F22"
+                    stroke={Colors.alertText}
                     strokeWidth={1.65}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </Svg>
               </View>
-              <AppText style={[styles.rowText, { color: "#A52F22" }]}>
+              <AppText style={[styles.rowText, { color: Colors.alertText }]}>
                 Sign out
               </AppText>
             </Pressable>
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     borderColor: BORDERCOLOR,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.white,
   },
   row: {
     height: 56,
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 16,
-    backgroundColor: "#E7E4FB",
+    backgroundColor: Colors.lilac,
   },
   AvaterName: {
     color: PRIMARY,
@@ -456,7 +457,7 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   saveButtonText: {
-    color: "#fff",
+    color: Colors.white,
     fontFamily: FigtreeFont.bold,
     fontSize: 19,
     lineHeight: 22.8,
