@@ -1,106 +1,82 @@
 import { AppText } from "@/components/app-test";
-import { FigtreeFont, FontFamily } from "@/constants/fonts";
-import { useScreenScale } from "@/hooks/use-screen-scale";
 import { BackButton } from "@/components/back-button";
-import { Dot } from "@/components/dot";
-import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import HeartIcon from "../components/icons/HeartIcon";
-import ArrowRightIcon from "../components/icons/ArrowRightIcon";
-import CheckCircleIcon from "../components/icons/CheckCircleIcon";
-import LockIcon from "../components/icons/LockIcon";
+import HeartIcon from "@/components/icons/HeartIcon";
+import LockIcon from "@/components/icons/LockIcon";
+import MessageIcon from "@/components/icons/MessageIcon";
+import UserIcon from "@/components/icons/UserIcon";
+import { OptionCard } from "@/components/option-card";
+import { PrimaryButton } from "@/components/primary-button";
+import { Rise } from "@/components/rise";
+import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const SUN = Colors.sun;
-const CALM = Colors.mintText;
+import { useScreenScale } from "@/hooks/use-screen-scale";
+import { Href, router } from "expo-router";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+type Choice = "caregiver" | "self" | "invited";
+
+const NEXT: Record<Choice, Href> = {
+  caregiver: "/caregiverSetup1",
+  self: "/selfSetupindex",
+  invited: "/invited",
+};
+
+/**
+ * Who's using Mira (Figma redesign 02): pick one of three, then Continue.
+ * The privacy promise sits here because this is where people decide to trust Mira.
+ */
 export default function WhoUsesMira() {
   const { space } = useScreenScale();
+  const [choice, setChoice] = useState<Choice>("caregiver");
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.content}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { gap: space(20) }]}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <BackButton style={{ marginTop: space(36) }} />
-        <View style={[styles.calloutRow, { marginTop: space(32) }]}>
-          <View style={styles.callout}>
-            <AppText style={styles.calloutHeader} accessibilityRole="header">
-              Who is using Mira?
-            </AppText>
-            <AppText style={styles.calloutBody}>
-              Pick the one that fits. You can add more people later.
-            </AppText>
-          </View>
-          <Dot size={84} pose="wave" label={null} />
-        </View>
-        <View
-          style={[
-            styles.optionsContainer,
-            { marginTop: space(32), marginBottom: space(14) },
-          ]}
-        >
-          <Pressable 
-            style={({ pressed }) => [styles.optionButton, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="I'm a caregiver. Set up Mira for someone I look after"
-            onPress={() => router.push("/caregiverSetup1")}
-            >
-            <View style={styles.optionButtonContent}>
-              <View style={styles.optionButtonIcon}>
-                <HeartIcon />
-              </View>
-              <View style={styles.optionButtonLabel}>
-                <AppText style={styles.optionButtonLabelHeader}>
-                  I&apos;m a caregiver
-                </AppText>
-                <AppText style={styles.optionButtonLabelBody}>
-                  Set up Mira for someone I look after
-                </AppText>
-              </View>
-              <View style={styles.optionButtonArrow}>
-                <ArrowRightIcon color={SUBTITLE} />
-              </View>
-            </View>
-          </Pressable>
-          <Pressable 
-            style={({ pressed }) => [styles.optionButton, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="I'm checking in. Use Mira for myself"
-            onPress={() => router.push("/selfSetupindex")}
-            >
-            <View style={styles.optionButtonContent}>
-              <View style={styles.optionButtonIcon2}>
-                <CheckCircleIcon />
-              </View>
-              <View style={styles.optionButtonLabel}>
-                <AppText style={styles.optionButtonLabelHeader}>
-                  I&apos;m checking in
-                </AppText>
-                <AppText style={styles.optionButtonLabelBody}>
-                  Use Mira for myself
-                </AppText>
-              </View>
-              <View style={styles.optionButtonArrow}>
-                <ArrowRightIcon color={SUBTITLE} />
-              </View>
-            </View>
-          </Pressable>
-        </View>
-        <View style={styles.info}>
-          <LockIcon size={22} color={CALM} />
-          <AppText style={styles.infoText}>
-            Mira only shares whether a check-in happened. Never messages or
-            location.
+        <BackButton style={{ marginTop: space(8) }} />
+        <Rise style={styles.heading}>
+          <AppText style={styles.title} accessibilityRole="header">
+            Who&apos;s using Mira?
           </AppText>
-        </View>
+          <AppText style={styles.subtitle}>Pick the one that fits you best.</AppText>
+        </Rise>
+        <Rise delay={120} style={styles.options}>
+          <OptionCard
+            title="I'm looking after someone"
+            description="Set up daily check-ins for a parent or friend."
+            icon={<HeartIcon size={24} color={Colors.indigo} />}
+            selected={choice === "caregiver"}
+            onPress={() => setChoice("caregiver")}
+          />
+          <OptionCard
+            title="I'm checking in for myself"
+            description="Let my people know I'm okay each day."
+            icon={<UserIcon size={24} color={Colors.indigo} />}
+            selected={choice === "self"}
+            onPress={() => setChoice("self")}
+          />
+          <OptionCard
+            title="Someone invited me"
+            description="I got a text asking me to check in."
+            icon={<MessageIcon size={24} color={Colors.indigo} />}
+            selected={choice === "invited"}
+            onPress={() => setChoice("invited")}
+          />
+        </Rise>
+        <Rise delay={240} style={styles.privacy}>
+          <LockIcon size={20} color={Colors.mintInk} />
+          <AppText style={styles.privacyText}>
+            Mira only shares whether a check-in happened, and when. Never messages or location.
+          </AppText>
+        </Rise>
+        <View style={styles.spacer} />
+        <PrimaryButton label="Continue" onPress={() => router.push(NEXT[choice])} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -109,118 +85,53 @@ export default function WhoUsesMira() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
   },
-  calloutRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+  heading: {
+    gap: 8,
   },
-  callout: {
-    flex: 1,
-    gap: 10,
-  },
-  calloutHeader: {
-    color: INK,
+  title: {
+    color: Colors.ink,
+    fontFamily: FontFamily.bold,
     fontSize: 32,
     lineHeight: 35.2,
     letterSpacing: -0.7,
-    fontFamily: FontFamily.extraBold,
-    alignSelf: "stretch",
   },
-  calloutBody: {
-    color: SUBTITLE,
+  subtitle: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
     fontSize: 17,
     lineHeight: 24.65,
-    fontFamily: FigtreeFont.medium,
-    alignSelf: "stretch",
   },
-  optionsContainer: {
-    flexGrow: 1,
-    gap: 14,
+  options: {
+    gap: 12,
   },
-  optionButton: {
-    borderColor: BORDERCOLOR,
-    borderWidth: 1,
-    backgroundColor: Colors.white,
-    borderRadius: 24,
-    gap: 16,
-    alignSelf: "stretch",
-    padding: 20,
-  },
-  optionButtonContent: {
+  privacy: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    gap: 16,
-  },
-  optionButtonIcon: {
-    width: 56,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
+    gap: 12,
+    padding: 16,
     borderRadius: 18,
-    backgroundColor: Colors.lilac,
+    backgroundColor: Colors.mint,
   },
-  optionButtonIcon2: {
-    width: 56,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 18,
-    backgroundColor: SUN,
-  },
-  optionButtonLabel: {
+  privacyText: {
     flex: 1,
-    gap: 4,
-  },
-  optionButtonLabelHeader: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 24.7,
-    alignSelf: "stretch",
-  },
-  optionButtonLabelBody: {
-    color: SUBTITLE,
+    color: Colors.mintInk,
     fontFamily: FigtreeFont.medium,
-    fontSize: 17,
-    lineHeight: 24.65,
-    alignSelf: "stretch",
-  },
-  optionButtonArrow: {
-    width: 24,
-    height: 24,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  info: {
-    backgroundColor: MINT,
-    borderRadius: 18,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    flexDirection: "row",
-    alignSelf: "stretch",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 14,
-  },
-  infoText: {
-    fontFamily: FigtreeFont.bold,
     fontSize: 15,
     lineHeight: 21,
-    color: CALM,
-    flex: 1,
   },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+  // Pushes Continue to the bottom on tall phones; collapses when the content needs the room
+  spacer: {
+    flexGrow: 1,
+    minHeight: 8,
   },
 });

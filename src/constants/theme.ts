@@ -87,3 +87,34 @@ export const Colors = {
 } as const;
 
 export type ColorToken = keyof typeof Colors;
+
+/**
+ * The three shadows of the redesign (Figma: Shadow/Card, Shadow/Float,
+ * Shadow/Glow). Spread one into a style: `{ ...Shadows.card }`.
+ * - card: cards, option cards and the round back button sit softly on the canvas
+ * - float: things that hover over the screen (sheets, the floating tab bar)
+ * - glow: the screen's main indigo button, in its own colour
+ */
+export const Shadows = {
+  card: {
+    shadowColor: Colors.ink,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    elevation: 2,
+  },
+  float: {
+    shadowColor: Colors.ink,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 34,
+    elevation: 8,
+  },
+  glow: {
+    shadowColor: Colors.indigo,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.28,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+} as const;

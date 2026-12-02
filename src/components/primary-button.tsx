@@ -11,7 +11,7 @@ import {
 import { AppText } from "@/components/app-test";
 import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import { FigtreeFont } from "@/constants/fonts";
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 import { useReduceMotion } from "@/hooks/use-entrance";
 
 type Props = {
@@ -21,15 +21,18 @@ type Props = {
   disabled?: boolean;
   /** Shows a spinner in the chip and ignores taps while something is saving. */
   busy?: boolean;
-  /** Replaces the arrow in the white chip (e.g. a send icon). Draw it in Colors.ink. */
+  /** The white arrow chip on the right, for moving forward in a flow. Default on. */
+  arrow?: boolean;
+  /** Replaces the arrow in the white chip (e.g. a send icon). Draw it in Colors.indigo. */
   icon?: ReactNode;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
 /**
- * The main action on a screen: an ink pill with a white arrow chip on the
- * right (DESIGN.md → Buttons). One per screen; it is the only thing that lifts.
+ * The main action on a screen (Figma redesign: Button "Primary arrow" /
+ * "Primary"): an indigo pill that glows in its own colour, with a white
+ * arrow chip on the right. One per screen.
  * Grows with Bigger text and Dynamic Type: no fixed height, the label wraps.
  */
 export function PrimaryButton({
@@ -37,12 +40,14 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   busy = false,
+  arrow = true,
   icon,
   accessibilityHint,
   style,
 }: Props) {
   const reduceMotion = useReduceMotion();
   const inactive = disabled || busy;
+  const showChip = arrow || busy || !!icon;
 
   return (
     <Pressable
@@ -54,45 +59,43 @@ export function PrimaryButton({
       accessibilityState={{ disabled: inactive, busy }}
       style={({ pressed }) => [
         styles.button,
-        disabled ? styles.disabled : styles.lift,
+        showChip && styles.withChip,
+        disabled ? styles.disabled : Shadows.glow,
         pressed && (reduceMotion ? styles.pressedStill : styles.pressed),
         style,
       ]}
     >
       <AppText style={[styles.label, disabled && styles.labelDisabled]}>{label}</AppText>
-      <View style={styles.chip}>
-        {busy ? (
-          <ActivityIndicator color={Colors.ink} />
-        ) : (
-          (icon ?? <ArrowRightIcon size={24} color={disabled ? Colors.slate : Colors.ink} strokeWidth={2.6} />)
-        )}
-      </View>
+      {showChip && (
+        <View style={styles.chip}>
+          {busy ? (
+            <ActivityIndicator color={Colors.indigo} />
+          ) : (
+            (icon ?? <ArrowRightIcon size={20} color={disabled ? Colors.slate : Colors.indigo} strokeWidth={2.6} />)
+          )}
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 64,
+    minHeight: 58,
     alignSelf: "stretch",
     borderRadius: 999,
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.indigo,
     justifyContent: "center",
     alignItems: "center",
-    // room for the chip on the right, mirrored on the left so the label stays centred
-    paddingHorizontal: 68,
+    paddingHorizontal: 24,
     paddingVertical: 12,
   },
-  // Action lift: the one shadow on the screen
-  lift: {
-    shadowColor: Colors.ink,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 6,
+  // room for the chip on the right, mirrored on the left so the label stays centred
+  withChip: {
+    paddingHorizontal: 58,
   },
   disabled: {
-    backgroundColor: Colors.lilac,
+    backgroundColor: Colors.border,
   },
   pressed: {
     transform: [{ scale: 0.97 }],
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
   label: {
     color: Colors.white,
     fontFamily: FigtreeFont.bold,
-    fontSize: 18,
+    fontSize: 19,
     lineHeight: 23,
     textAlign: "center",
   },
@@ -113,10 +116,10 @@ const styles = StyleSheet.create({
   },
   chip: {
     position: "absolute",
-    right: 8,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    right: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: Colors.white,
     alignItems: "center",
     justifyContent: "center",

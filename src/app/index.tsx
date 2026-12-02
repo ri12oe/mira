@@ -1,153 +1,145 @@
 import { AppText } from "@/components/app-test";
+import { Dot } from "@/components/dot";
+import LockIcon from "@/components/icons/LockIcon";
+import { PrimaryButton } from "@/components/primary-button";
 import { Rise } from "@/components/rise";
-import { WelcomeHero } from "@/components/welcome-hero";
+import { SecondaryButton } from "@/components/secondary-button";
+import { SpeechBubble } from "@/components/speech-bubble";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors } from "@/constants/theme";
 import { useScreenScale } from "@/hooks/use-screen-scale";
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import MiraIcon from "../components/icons/MiraIcon";
-import { PrimaryButton } from "@/components/primary-button";
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
+import { StatusBar } from "expo-status-bar";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+/**
+ * Welcome (Figma redesign 01): Dot greets on an indigo block, and a white
+ * sheet below says what Mira is, with one main action and a way back in.
+ */
 export default function HomeScreen() {
   const { space, font } = useScreenScale();
+  const insets = useSafeAreaInsets();
+  // Dot and its glow shrink on short phones so the sheet always fits
+  const dotSize = Math.max(130, Math.round(space(200)));
+  const glowSize = Math.round(dotSize * 1.5);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        {/* Canvas animation: logo, then the hero plays, then headline, body and buttons rise in */}
+    <View style={styles.container}>
+      <StatusBar style="light" />
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.hero}>
+        <View style={[styles.glow, { width: glowSize, height: glowSize, borderRadius: glowSize / 2 }]} />
         <Rise>
-          <View style={[styles.logoheader, { marginTop: space(64) }]}>
-            <View>
-              <MiraIcon />
-            </View>
-            <AppText style={styles.headerTitle}>mira</AppText>
+          <SpeechBubble text="Hi, I'm Dot!" />
+        </Rise>
+        <Rise delay={150}>
+          <Dot size={dotSize} pose="wave" ringColor={Colors.white} fillColor={Colors.lilac} label="Dot, Mira's helper, waving hello" />
+        </Rise>
+      </SafeAreaView>
+
+      <View style={[styles.sheet, { paddingTop: space(32), paddingBottom: insets.bottom + space(24), gap: space(16) }]}>
+        <Rise delay={400} style={styles.headline}>
+          <AppText
+            style={[styles.title, { fontSize: font(46), lineHeight: font(48) }]}
+            accessibilityRole="header"
+          >
+            One tap a day.
+          </AppText>
+          <View style={styles.highlight}>
+            <AppText style={[styles.highlightText, { fontSize: font(38), lineHeight: font(41) }]}>
+              Peace of mind.
+            </AppText>
           </View>
         </Rise>
-        <View style={[styles.welcomeHero, { marginTop: space(48.2) }]}>
-          <WelcomeHero />
-        </View>
-        <View
-          style={[styles.callout, { marginTop: space(48.5), gap: space(14) }]}
-        >
-          <Rise delay={500}>
-            <AppText
-              style={[
-                styles.calloutHeader,
-                { fontSize: font(38), lineHeight: font(41.04) },
-              ]}
-            >
-              A daily check-in that keeps family close.
-            </AppText>
-          </Rise>
-          <Rise delay={620}>
-            <AppText style={styles.calloutBody}>
-              One tap a day lets the people who love you know you&apos;re okay.
-            </AppText>
-          </Rise>
-        </View>
-        <Rise delay={750}>
-          <View style={[styles.buttons, { marginTop: space(28) }]}>
-            <PrimaryButton label="Get Started" onPress={() => router.push("/whoUsesMira")} />
-            <Pressable
-              style={({ pressed }) => [styles.buttonSecondary, pressed && styles.linkPressed]}
-              accessibilityRole="button"
-              accessibilityLabel="I already have an account"
-              onPress={() => router.push("/signIn")}
-            >
-              <AppText style={styles.buttonTextSecondary}>
-                I already have an account
-              </AppText>
-            </Pressable>
+        <Rise delay={520}>
+          <AppText style={styles.body}>
+            Mira checks in with someone you love each day. If they don&apos;t answer, you&apos;ll know.
+          </AppText>
+        </Rise>
+        <Rise delay={640} style={styles.buttons}>
+          <PrimaryButton label="Get started" onPress={() => router.push("/whoUsesMira")} />
+          <SecondaryButton label="I already have an account" onPress={() => router.push("/signIn")} />
+          <View style={styles.privacy}>
+            <LockIcon size={16} color={Colors.slate} />
+            <AppText style={styles.privacyText}>Only whether they checked in, and when.</AppText>
           </View>
         </Rise>
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.indigo,
   },
-  content: {
+  // Takes the space above the sheet; Dot sits in the middle of it
+  hero: {
     flex: 1,
+    minHeight: 220,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
   },
-  // Fills the screen on any phone; only scrolls if a very short phone still cannot fit everything.
-  scrollContent: {
-    flexGrow: 1,
+  // A soft white circle behind Dot
+  glow: {
+    position: "absolute",
+    alignSelf: "center",
+    backgroundColor: Colors.white,
+    opacity: 0.12,
   },
-  logoheader: {
+  sheet: {
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingHorizontal: 24,
+  },
+  headline: {
+    gap: 8,
+  },
+  title: {
+    color: Colors.ink,
+    fontFamily: FontFamily.extraBold,
+    fontSize: 46,
+    lineHeight: 48,
+    letterSpacing: -1.4,
+  },
+  // "Peace of mind." on a peach highlight
+  highlight: {
+    alignSelf: "flex-start",
+    backgroundColor: Colors.sun,
+    borderRadius: 12,
+    paddingTop: 2,
+    paddingBottom: 4,
+    paddingHorizontal: 12,
+  },
+  highlightText: {
+    color: Colors.rust,
+    fontFamily: FontFamily.bold,
+    fontSize: 38,
+    lineHeight: 41,
+    letterSpacing: -1,
+  },
+  body: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 19,
+    lineHeight: 28.5,
+  },
+  buttons: {
+    gap: 16,
+  },
+  privacy: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    marginTop: 64,
+    gap: 8,
   },
-  headerTitle: {
-    fontFamily: FontFamily.extraBold,
-    fontSize: 28,
-    color: INK,
-  },
-  // Takes the space left over: 290 tall at most (the design size), shrinks on short phones.
-  welcomeHero: {
-    flexGrow: 1,
-    flexShrink: 0,
-    flexBasis: 150,
-    maxHeight: 290,
-    alignItems: "center",
-  },
-  callout: {
-    gap: 14,
-    marginTop: 48.5,
-  },
-  calloutHeader: {
-    color: INK,
-    fontSize: 38,
-    lineHeight: 41.04,
-    textAlign: "center",
-    letterSpacing: -1,
-    fontFamily: FontFamily.extraBold,
-  },
-  calloutBody: {
-    fontSize: 17,
+  privacyText: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    color: SUBTITLE,
-    lineHeight: 24.65,
-    textAlign: "center",
-  },
-  buttons: {
-    marginTop: 28,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 12,
-  },
-  // Text link: indigo, with a full 48px hit area
-  buttonTextSecondary: {
-    color: PRIMARY,
-    fontFamily: FigtreeFont.bold,
-    lineHeight: 22.1,
-    fontSize: 17,
-    textAlign: "center",
-  },
-  linkPressed: {
-    opacity: 0.6,
-  },
-  buttonSecondary: {
-    minHeight: 48,
-    paddingHorizontal: 16,
-    justifyContent: "center",
+    fontSize: 15,
+    lineHeight: 21,
   },
 });
