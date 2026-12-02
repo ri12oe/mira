@@ -13,9 +13,9 @@ type Props = Omit<ComponentProps<typeof TextInput>, "style" | "placeholderTextCo
 };
 
 /**
- * A labelled text input (DESIGN.md → Inputs): white, 18px corners, at least
- * 56px tall, indigo border while typing, and errors in words under the field.
- * The typed text grows with "Bigger text" like the rest of the app.
+ * A labelled text input (Figma redesign: Input): white, 18px corners, at
+ * least 58px tall, indigo border while typing, and errors in words under the
+ * field. The typed text grows with "Bigger text" like the rest of the app.
  */
 export function TextField({ label, error, onFocus, onBlur, ...input }: Props) {
   const scale = useTextScale();
@@ -39,7 +39,7 @@ export function TextField({ label, error, onFocus, onBlur, ...input }: Props) {
         }}
         style={[
           styles.input,
-          { fontSize: 18 * scale, minHeight: Math.max(56, 56 * scale) },
+          { fontSize: 17 * scale, minHeight: Math.max(58, 58 * scale) },
           focused && styles.inputFocused,
           !!error && styles.inputError,
         ]}
@@ -70,24 +70,24 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignSelf: "stretch",
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: Colors.borderStrong,
     backgroundColor: Colors.white,
     color: Colors.ink,
-    fontFamily: FigtreeFont.bold,
+    fontFamily: FigtreeFont.medium,
   },
   // Thicker border without the field changing size: the extra width comes out of the padding
   inputFocused: {
     borderWidth: 2,
     borderColor: Colors.indigo,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
+    paddingHorizontal: 15.5,
+    paddingVertical: 11.5,
   },
   inputError: {
     borderWidth: 2,
-    borderColor: Colors.alertText,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
+    borderColor: Colors.alert,
+    paddingHorizontal: 15.5,
+    paddingVertical: 11.5,
   },
   errorRow: {
     flexDirection: "row",

@@ -4,11 +4,9 @@ import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { SmallButton } from "@/components/small-button";
 import Svg, { Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
-const BORDERCOLOR = Colors.border;
-const SELECTED_BG = Colors.lilacPale;
 
 type Props = {
   /** Who the invite goes to, shown in the heading */
@@ -76,9 +74,9 @@ const styles = StyleSheet.create({
   labelText: {
     flex: 1,
     color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
+    fontSize: 19,
+    lineHeight: 24,
+    fontFamily: FigtreeFont.extraBold,
   },
   messagePreview: {
     padding: 16,
@@ -86,10 +84,9 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 10,
     alignSelf: "stretch",
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: 24,
     backgroundColor: Colors.white,
-    borderColor: BORDERCOLOR,
+    ...Shadows.card,
   },
   messageTo: {
     alignItems: "center",
@@ -111,10 +108,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 18,
     borderBottomRightRadius: 18,
     borderBottomLeftRadius: 6,
-    backgroundColor: SELECTED_BG,
+    backgroundColor: Colors.indigo,
   },
   messageText: {
-    color: INK,
+    color: Colors.white,
     fontSize: 16,
     lineHeight: 23.2,
     fontFamily: FigtreeFont.bold,

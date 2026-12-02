@@ -3,59 +3,57 @@ import { FigtreeFont } from "@/constants/fonts";
 import { StyleSheet, View } from "react-native";
 
 import { Colors } from "@/constants/theme";
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const SURFACE = Colors.borderStrong;
 
-/** "Step X of Y" label with a segmented progress bar. `step` is 1-based. */
+/**
+ * Where you are in a short flow (Figma redesign: Step progress): one rounded
+ * bar per step, filled in indigo up to this one, with "2 of 3" beside it.
+ * `step` is 1-based. Sits next to the back button.
+ */
 export function StepProgress({ step, total }: { step: number; total: number }) {
   return (
     <View
-      style={styles.barContainer}
+      style={styles.container}
       accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${step} of ${total}`}
       accessibilityValue={{ min: 1, max: total, now: step }}
     >
-      <AppText style={styles.barText}>
-        Step {step} of {total}
-      </AppText>
       <View style={styles.bar}>
         {Array.from({ length: total }, (_, i) => (
-          <View
-            key={i}
-            style={[styles.barSegment, i < step && styles.barActive]}
-          />
+          <View key={i} style={[styles.segment, i < step && styles.segmentDone]} />
         ))}
       </View>
+      <AppText style={styles.label}>
+        {step} of {total}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  barContainer: {
-    alignItems: "flex-start",
-    gap: 8,
-    flexDirection: "column",
+  container: {
     flex: 1,
-  },
-  barText: {
-    fontFamily: FigtreeFont.bold,
-    color: SUBTITLE,
-    fontSize: 14,
-    lineHeight: 18.2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
   },
   bar: {
-    alignSelf: "stretch",
-    alignItems: "flex-start",
-    gap: 6,
-    flexDirection: "row",
-  },
-  barSegment: {
-    height: 4,
-    backgroundColor: SURFACE,
-    borderRadius: 3,
     flex: 1,
+    flexDirection: "row",
+    gap: 8,
   },
-  barActive: {
-    backgroundColor: PRIMARY,
+  segment: {
+    flex: 1,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.border,
+  },
+  segmentDone: {
+    backgroundColor: Colors.indigo,
+  },
+  label: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 14,
+    lineHeight: 18,
   },
 });

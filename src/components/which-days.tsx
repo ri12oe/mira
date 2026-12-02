@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
   },
   headerText: {
     color: INK,
-    fontSize: 17,
-    fontFamily: FigtreeFont.bold,
-    lineHeight: 22.1,
+    fontSize: 19,
+    fontFamily: FigtreeFont.extraBold,
+    lineHeight: 24,
   },
   headerSubText: {
     color: SUBTITLE,
@@ -138,11 +138,11 @@ const styles = StyleSheet.create({
   },
   dayOff: {
     backgroundColor: Colors.white,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: SURFACE,
   },
   dayText: {
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: FigtreeFont.bold,
   },
   dayTextOn: {

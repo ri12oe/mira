@@ -3,6 +3,8 @@ import { InviteHero } from "@/components/invite-hero";
 import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
 import { PrimaryButton } from "@/components/primary-button";
 import { Rise } from "@/components/rise";
+import { SecondaryButton } from "@/components/secondary-button";
+import { StatusPill } from "@/components/status-pill";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import type { InviteStatus } from "@/hooks/use-invite";
 import { useState } from "react";
@@ -10,20 +12,16 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "reac
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
 const PRIMARY = Colors.indigo;
 const BACKGROUND = Colors.canvas;
-const BORDER = Colors.border;
 const SURFACE = Colors.borderStrong;
 const SUN = Colors.sun;
 const ORANGE = Colors.orange;
 const SUN_TEXT = Colors.sunInk;
 const GREEN = Colors.teal;
-const PILL_WAIT_BG = Colors.amberPale;
-const PILL_WAIT_TEXT = Colors.amberInk3;
-const AMBER = Colors.amberStrong;
 
 type Props = {
   status: Exclude<InviteStatus, "joined">;
@@ -47,7 +45,7 @@ type Props = {
   confirmFailed?: null | "offline" | "failed";
 };
 
-/** "Invite sent, waiting for YES" (Mira Redesign canvas) */
+/** "Invite sent, waiting for YES" (Figma redesign 19) */
 export function InviteWaiting({
   status,
   name,
@@ -99,20 +97,18 @@ export function InviteWaiting({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.pillRow}>
-          <View style={[styles.pill, failed && styles.pillFailed]} accessibilityRole="text">
-            <View style={[styles.pillDot, { backgroundColor: failed ? ORANGE : AMBER }]} />
-            <AppText style={[styles.pillText, failed && styles.pillTextFailed]}>
-              {failed
-                ? "Invite not sent"
-                : sending
-                  ? "Sending the invite"
-                  : manual
-                    ? "Send it from your phone"
-                    : "Waiting for a reply"}
-            </AppText>
-          </View>
-        </View>
+        <StatusPill
+          status={failed ? "missed" : "waiting"}
+          label={
+            failed
+              ? "Invite not sent"
+              : sending
+                ? "Sending the invite"
+                : manual
+                  ? "Send it from your phone"
+                  : `Waiting for ${name ? `${name}'s` : "their"} YES`
+          }
+        />
 
         <InviteHero
           leftInitial={leftInitial}
@@ -183,21 +179,7 @@ export function InviteWaiting({
                       ? `Text the invite to ${who}`
                       : `Invite texted to ${who}`}
               </AppText>
-              {manual ? (
-                <Pressable
-                  style={({ pressed }) => [styles.smallButton, pressed && styles.pressed]}
-                  onPress={openMessages}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open Messages to text ${who}`}
-                  hitSlop={6}
-                >
-                  <AppText style={styles.smallButtonText}>
-                    {opened ? "Open again" : "Open Messages"}
-                  </AppText>
-                </Pressable>
-              ) : (
-                <AppText style={styles.stepTime}>{waiting ? time : ""}</AppText>
-              )}
+              {!manual && <AppText style={styles.stepTime}>{waiting ? time : ""}</AppText>}
             </View>
             <View style={styles.step}>
               {waiting && (!manual || opened) ? (
@@ -243,6 +225,13 @@ export function InviteWaiting({
               </AppText>
             </View>
           )}
+          {manual && (
+            <PrimaryButton
+              label={opened ? "Open Messages again" : "Open Messages"}
+              accessibilityHint={`Opens your Messages app with the invite to ${who}`}
+              onPress={openMessages}
+            />
+          )}
           {/* Free mode: confirming the YES is a deliberate, outlined button, not the big one */}
           {manual && (
             <Pressable
@@ -261,15 +250,17 @@ export function InviteWaiting({
           {status === "failed" ? (
             <>
               <PrimaryButton label="Try again" onPress={onRetry} />
-              <Pressable
-                style={({ pressed }) => [styles.button, styles.buttonSecondary, pressed && styles.pressedSecondary]}
-                onPress={onDashboard}
-                accessibilityRole="button"
-                accessibilityLabel="Go to my dashboard"
-              >
-                <AppText style={[styles.buttonText, styles.buttonTextSecondary]}>Go to my dashboard</AppText>
-              </Pressable>
+              <SecondaryButton label="Go to my dashboard" onPress={onDashboard} />
             </>
+          ) : manual ? (
+            <Pressable
+              style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
+              onPress={onDashboard}
+              accessibilityRole="button"
+              accessibilityLabel="Go to my dashboard"
+            >
+              <AppText style={styles.linkText}>Go to my dashboard</AppText>
+            </Pressable>
           ) : (
             <PrimaryButton label="Go to my dashboard" onPress={onDashboard} />
           )}
@@ -309,52 +300,21 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     paddingBottom: 24,
   },
-  pillRow: {
-    alignItems: "center",
-  },
-  pill: {
-    minHeight: 32,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    backgroundColor: PILL_WAIT_BG,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  pillFailed: {
-    backgroundColor: SUN,
-  },
-  pillDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  pillText: {
-    color: PILL_WAIT_TEXT,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 14,
-  },
-  pillTextFailed: {
-    color: Colors.rust,
-  },
   header: {
     gap: 10,
   },
   title: {
     color: INK,
-    fontFamily: FontFamily.extraBold,
+    fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
-    textAlign: "center",
   },
   intro: {
     color: SUBTITLE,
     fontFamily: FigtreeFont.medium,
     fontSize: 17,
     lineHeight: 25.5,
-    textAlign: "center",
   },
   problem: {
     padding: 16,
@@ -383,10 +343,9 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
     paddingHorizontal: 18,
-    borderRadius: 22,
+    borderRadius: 24,
     backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: BORDER,
+    ...Shadows.card,
     gap: 14,
   },
   step: {
@@ -432,10 +391,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 18,
     borderBottomLeftRadius: 6,
-    backgroundColor: Colors.divider,
+    backgroundColor: PRIMARY,
   },
   bubbleText: {
-    color: INK,
+    color: Colors.white,
     fontFamily: FigtreeFont.medium,
     fontSize: 15,
     lineHeight: 21.75,
@@ -446,7 +405,7 @@ const styles = StyleSheet.create({
   },
   // Outlined secondary button (white, full width, grows with Bigger text)
   button: {
-    minHeight: 60,
+    minHeight: 58,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 999,
@@ -455,17 +414,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  smallButton: {
+  link: {
     minHeight: 48,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: PRIMARY,
     justifyContent: "center",
+    alignItems: "center",
   },
-  smallButtonText: {
-    color: Colors.white,
+  linkPressed: {
+    opacity: 0.6,
+  },
+  linkText: {
+    color: PRIMARY,
     fontFamily: FigtreeFont.bold,
-    fontSize: 15,
+    fontSize: 17,
+    textDecorationLine: "underline",
   },
   confirmProblemRow: {
     flexDirection: "row",
@@ -481,7 +442,7 @@ const styles = StyleSheet.create({
   },
   buttonSecondary: {
     backgroundColor: Colors.white,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: SURFACE,
   },
   pressedSecondary: {
@@ -490,7 +451,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: Colors.white,
     fontFamily: FigtreeFont.bold,
-    fontSize: 18,
+    fontSize: 19,
     lineHeight: 23,
     textAlign: "center",
     flexShrink: 1,

@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/app-test";
-import { ConnectedHero } from "@/components/connected-hero";
+import { Dot } from "@/components/dot";
 import AlarmIcon from "@/components/icons/AlarmIcon";
 import CalendarIcon from "@/components/icons/CalendarIcon";
 import MessageIcon from "@/components/icons/MessageIcon";
@@ -14,7 +15,7 @@ import { InviteWaiting } from "@/components/invite-waiting";
 import { PrimaryButton } from "@/components/primary-button";
 import { Rise } from "@/components/rise";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 import { CheckInMethod, useCaregiverSetup } from "@/context/caregiver-setup";
 import { useInvite } from "@/hooks/use-invite";
 import { inviteText, manualInviteText, openMessages } from "@/lib/invites";
@@ -24,9 +25,9 @@ import { formatPhone, toE164 } from "@/utils/phone";
 
 // Matches the options on the "how do they check in" step.
 const METHOD_SUMMARY: Record<CheckInMethod, { label: string; bg: string; icon: ReactNode }> = {
-  text: { label: "Text reply", bg: Colors.lilac, icon: <MessageIcon size={20} color={Colors.indigo} /> },
-  call: { label: "Phone call", bg: Colors.sun, icon: <PhoneIcon size={20} color={Colors.sunDeep} /> },
-  app: { label: "Mira app", bg: Colors.mint, icon: <PhoneSquareIcon size={20} color={Colors.teal} /> },
+  text: { label: "Text reply", bg: Colors.mint, icon: <MessageIcon size={20} color={Colors.mintInk} /> },
+  call: { label: "Phone call", bg: Colors.mint, icon: <PhoneIcon size={20} color={Colors.mintInk} /> },
+  app: { label: "Mira app", bg: Colors.mint, icon: <PhoneSquareIcon size={20} color={Colors.mintInk} /> },
 };
 
 /** "Tomorrow", or the weekday of the next selected day after today (in their time zone). */
@@ -99,31 +100,31 @@ export function ConnectedView({ person }: { person: ConnectedPerson | undefined 
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.hero}>
-          <ConnectedHero leftInitial={initialOf(yourFirstName)} rightInitial={initialOf(firstName)} />
-        </View>
-        {/* The hero animates itself; these rise in after it, like the canvas */}
-        <Rise delay={800}>
+        <Rise style={styles.hero}>
+          <Dot size={168} pose="cheer" ringColor={Colors.teal} fillColor={Colors.white} />
+        </Rise>
+        <Rise delay={150}>
           <View style={styles.header}>
             <AppText style={styles.headerText} accessibilityRole="header">
-              {firstName ? `You and ${firstName} are connected` : "You're connected"}
+              {firstName ? `${firstName} is connected!` : "You're connected!"}
             </AppText>
             <AppText style={styles.subHeaderText}>
-              {name} replied YES. Mira checks in with {firstName || "them"} every day from now on.
+              {name} replied YES. Here&apos;s what happens next.
             </AppText>
           </View>
         </Rise>
         {person && (
-          <Rise delay={950}>
+          <Rise delay={250}>
             <View style={styles.summary}>
               <View style={styles.row}>
-                <View style={[styles.icon, { backgroundColor: Colors.amber }]}>
-                  <CalendarIcon size={20} color={Colors.amberText} />
+                <View style={[styles.icon, { backgroundColor: Colors.mint }]}>
+                  <CalendarIcon size={20} color={Colors.mintInk} />
                 </View>
                 <AppText style={styles.rowText}>First check-in</AppText>
                 <AppText style={[styles.rowValue, styles.rowValueStacked]}>
@@ -138,8 +139,8 @@ export function ConnectedView({ person }: { person: ConnectedPerson | undefined 
                 <AppText style={styles.rowValue}>{checkIn.label}</AppText>
               </View>
               <View style={[styles.row, styles.rowLast]}>
-                <View style={[styles.icon, { backgroundColor: Colors.lilacSoft }]}>
-                  <AlarmIcon size={20} color={Colors.indigo} />
+                <View style={[styles.icon, { backgroundColor: Colors.mint }]}>
+                  <AlarmIcon size={20} color={Colors.mintInk} />
                 </View>
                 <AppText style={styles.rowText}>If one is missed</AppText>
                 <AppText style={styles.rowValue}>
@@ -149,7 +150,7 @@ export function ConnectedView({ person }: { person: ConnectedPerson | undefined 
             </View>
           </Rise>
         )}
-        <Rise delay={1100}>
+        <Rise delay={350}>
           <View style={styles.buttons}>
             <PrimaryButton label="Go to my dashboard" onPress={toDashboard} />
           </View>
@@ -162,44 +163,46 @@ export function ConnectedView({ person }: { person: ConnectedPerson | undefined 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: Colors.canvas,
+    paddingHorizontal: 24,
+    backgroundColor: Colors.mint,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
+    paddingTop: 32,
+    paddingBottom: 24,
   },
   hero: {
-    marginTop: 72,
+    alignItems: "center",
+    marginBottom: 24,
   },
   header: {
     gap: 10,
     alignSelf: "stretch",
   },
   headerText: {
-    color: Colors.ink,
+    color: Colors.mintDeep,
     textAlign: "center",
-    fontFamily: FontFamily.extraBold,
-    fontSize: 32,
-    lineHeight: 35.2,
-    letterSpacing: -0.7,
+    fontFamily: FontFamily.bold,
+    fontSize: 38,
+    lineHeight: 42,
+    letterSpacing: -1,
   },
   subHeaderText: {
     textAlign: "center",
     fontFamily: FigtreeFont.medium,
     fontSize: 17,
     lineHeight: 24.65,
-    color: Colors.slate,
+    color: Colors.mintInk,
   },
   summary: {
     alignSelf: "stretch",
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: Colors.border,
     backgroundColor: Colors.white,
-    marginTop: 32,
+    ...Shadows.card,
+    marginTop: 28,
   },
   row: {
     flexDirection: "row",
@@ -239,7 +242,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   buttons: {
-    marginTop: 48,
-    marginBottom: 8,
+    marginTop: 32,
   },
 });

@@ -5,10 +5,8 @@ import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native"
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const PRIMARY = Colors.indigo;
-const PURPLE = Colors.indigoDeep;
 const SURFACE = Colors.borderStrong;
 const BORDERCOLOR = Colors.border;
-const SELECTED_BG = Colors.lilacPale;
 const SUN = Colors.sun;
 const RISE = Colors.rust;
 
@@ -76,22 +74,22 @@ const styles = StyleSheet.create({
   base: {
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: SURFACE,
     backgroundColor: Colors.white,
   },
   block: {
     minHeight: 52,
     flex: 1,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 999,
   },
   pill: {
     minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 24,
+    borderRadius: 999,
   },
   person: {
     flexDirection: "row",
@@ -127,15 +125,14 @@ const styles = StyleSheet.create({
 });
 
 const selectedStyles = StyleSheet.create({
+  // Figma redesign: Chip, selected = indigo fill with white text
   block: {
-    borderWidth: 2,
     borderColor: PRIMARY,
-    backgroundColor: SELECTED_BG,
+    backgroundColor: PRIMARY,
   },
   pill: {
-    borderWidth: 2,
     borderColor: PRIMARY,
-    backgroundColor: SELECTED_BG,
+    backgroundColor: PRIMARY,
   },
   person: {
     // Less vertical padding because the 30px avatar makes the chip taller
@@ -147,7 +144,7 @@ const selectedStyles = StyleSheet.create({
 });
 
 const selectedTextStyles = StyleSheet.create({
-  block: { color: PURPLE },
-  pill: { fontFamily: FigtreeFont.extraBold },
+  block: { color: Colors.white },
+  pill: { color: Colors.white },
   person: { color: Colors.white },
 });

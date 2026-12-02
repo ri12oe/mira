@@ -1,69 +1,53 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
 import { BottomSheet } from "@/components/bottom-sheet";
-import { Chip } from "@/components/chip";
-import { ExtraTimePicker, formatMinutes } from "@/components/extra-time-picker";
+import { DotSays } from "@/components/dot-says";
+import AfternoonIcon from "@/components/icons/AfternoonIcon";
+import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
+import ClockIcon from "@/components/icons/ClockIcon";
+import MorningIcon from "@/components/icons/MorningIcon";
+import SunRiseIcon from "@/components/icons/SunRiseIcon";
+import { OptionCard } from "@/components/option-card";
+import { PrimaryButton } from "@/components/primary-button";
+import { Rise } from "@/components/rise";
+import { StepProgress } from "@/components/step-progress";
 import { TimeWindowPicker } from "@/components/time-window-picker";
 import { WhichDays } from "@/components/which-days";
 import { WINDOWS } from "@/constants/check-in-windows";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors } from "@/constants/theme";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { router } from "expo-router";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StepProgress } from "@/components/step-progress";
-import SunRiseIcon from "@/components/icons/SunRiseIcon";
-import AlarmIcon from "@/components/icons/AlarmIcon";
-import ClockIcon from "@/components/icons/ClockIcon";
-import AlertCircleIcon from "@/components/icons/AlertCircleIcon";
-import { PrimaryButton } from "@/components/primary-button";
-import { SmallButton } from "@/components/small-button";
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const GREEN = Colors.mintInk;
-const SUN = Colors.sun;
-const SURFACE = Colors.borderStrong;
-const LILAC = Colors.lilac;
 
+// A friendly name and icon for each preset window (the times come from WINDOWS)
+const WINDOW_LOOK: Record<string, { title: string; icon: ReactNode }> = {
+  early: { title: "Early morning", icon: <SunRiseIcon size={24} color={Colors.indigo} /> },
+  mid: { title: "Mid-morning", icon: <MorningIcon size={24} color={Colors.indigo} /> },
+  late: { title: "Around midday", icon: <AfternoonIcon size={24} color={Colors.indigo} /> },
+};
+
+/**
+ * Setup step 2 (Figma redesign 18): the check-in window and which days.
+ * The wait before alerts moved to step 3, next to who gets alerted.
+ */
 export default function CaregiverSetup2() {
   const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/whoUsesMira");
-    }
+    if (router.canGoBack()) router.back();
+    else router.replace("/caregiverSetup1");
   };
-  const {
-    displayName,
-    firstName,
-    windowStart: start,
-    windowEnd: end,
-    days,
-    extraMinutes,
-    update,
-  } = useCaregiverSetup();
-  // Grammar for when no name was typed: "They check in", not "they checks in"
-  const name = firstName.trim();
-  const checksInBetween = name ? `${name} checks in between` : "They check in between";
-  const ifTheyDont = name ? `If ${name} doesn't check in` : "If they don't check in";
+  const { displayName, windowStart: start, windowEnd: end, days, update } = useCaregiverSetup();
   const setDays = (value: number[]) => update({ days: value });
-
   const setStart = (value: number) => update({ windowStart: value });
   const setEnd = (value: number) => update({ windowEnd: value });
 
-  // Which chip matches the current times? (undefined if the user picked custom times)
-  const matchingWindowId = WINDOWS.find(
-    (w) => w.start === start && w.end === end,
-  )?.id;
-  const rangeText = formatTimeRange(start, end);
+  // Which preset matches the current times? (undefined if they picked their own)
+  const matchingWindowId = WINDOWS.find((w) => w.start === start && w.end === end)?.id;
   const isValid = end > start;
-  // Say why Next is greyed out, right above it
+  // Say why Continue is greyed out, right above it
   const blocked =
     days.length === 0
       ? "Pick at least one day to continue"
@@ -71,106 +55,60 @@ export default function CaregiverSetup2() {
         ? "The window has to end after it starts"
         : null;
 
-  const [sheet, setSheet] = useState<null | "window" | "extraTime">(null);
-  const setExtraMinutes = (value: number) => update({ extraMinutes: value });
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <BackButton onPress={goBack} />
+        <StepProgress step={2} total={3} />
+      </View>
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        bounces={false}
       >
-        <View style={styles.header}>
-          <BackButton onPress={goBack} />
-          <StepProgress step={2} total={3} />
-        </View>
-        <View style={styles.callout}>
-          <AppText style={styles.calloutText} accessibilityRole="header">
-            When should {displayName} be checked in?
+        <Rise style={styles.intro}>
+          <DotSays text="I'll ask at the same time each day." />
+          <AppText style={styles.title} accessibilityRole="header">
+            When should {displayName} check in?
           </AppText>
-        </View>
-        <View style={styles.checkInWindow}>
-          <AppText style={styles.checkInWindowText}>Check-in window</AppText>
-          <View style={styles.chips} accessibilityRole="radiogroup">
-            {WINDOWS.map((w) => {
-              const selected = matchingWindowId === w.id;
-              return (
-                <Chip
-                  key={w.id}
-                  label={w.label}
-                  accessibilityLabel={w.range}
-                  selected={selected}
-                  onPress={() => {
-                    setStart(w.start);
-                    setEnd(w.end);
-                  }}
-                />
-              );
-            })}
-          </View>
-          <View style={styles.windowSummary}>
-            <View style={styles.windowSummaryContent}>
-              <View style={styles.windowSummaryIcon}>
-                <SunRiseIcon />
-              </View>
-              <View style={styles.windowSummaryLabel}>
-                <AppText style={styles.windowSummaryHeader}>
-                  {checksInBetween}
-                </AppText>
-                <AppText style={styles.windowSummaryBody}>{rangeText}</AppText>
-              </View>
-            </View>
-            <SmallButton
-              label="Change"
-              accessibilityLabel="Change check-in window"
-              onPress={() => setSheet("window")}
+        </Rise>
+
+        <Rise delay={80}>
+          <View style={styles.section} accessibilityRole="radiogroup">
+            <AppText style={styles.sectionLabel} accessibilityRole="header">
+              Check-in window
+            </AppText>
+            {WINDOWS.map((w) => (
+              <OptionCard
+                key={w.id}
+                title={WINDOW_LOOK[w.id]?.title ?? w.label}
+                description={w.range}
+                icon={WINDOW_LOOK[w.id]?.icon}
+                selected={matchingWindowId === w.id}
+                onPress={() => {
+                  setStart(w.start);
+                  setEnd(w.end);
+                }}
+              />
+            ))}
+            <OptionCard
+              title="Choose my own times"
+              description={matchingWindowId ? "Pick any start and end." : formatTimeRange(start, end)}
+              icon={<ClockIcon size={24} color={Colors.indigo} />}
+              selected={!matchingWindowId}
+              onPress={() => setSheetOpen(true)}
             />
           </View>
-        </View>
-        <WhichDays days={days} onChange={setDays} style={styles.whichDays} />
-        <View style={styles.ifdontCheckIn}>
-          <AppText style={styles.ifdontCheckInText}>
-            {ifTheyDont}
-          </AppText>
-          <View style={styles.methods}>
-            <View style={styles.reminder}>
-              <View style={styles.reminderIcon}>
-                <AlarmIcon />
-              </View>
-              <AppText style={styles.reminderText}>
-                We send {name || "them"} a gentle reminder
-              </AppText>
-            </View>
-            <View style={styles.divider}></View>
-            <View style={styles.alert}>
-              <View style={styles.alertIcon}>
-                <ClockIcon />
-              </View>
-              <View style={styles.alertLabel}>
-                <AppText style={styles.alertLabelHeader}>
-                  Then wait before alerting you
-                </AppText>
-                <View style={styles.alertLabelDescription}>
-                  <AppText style={styles.alertLabelDescriptionText}>
-                    {formatMinutes(extraMinutes)}
-                  </AppText>
-                  {extraMinutes === 30 && (
-                    <AppText style={styles.alertLabelRecommend}>
-                      Recommended
-                    </AppText>
-                  )}
-                </View>
-              </View>
-              <SmallButton
-                label="Change"
-                accessibilityLabel="Change the wait before alerts"
-                onPress={() => setSheet("extraTime")}
-              />
-            </View>
-          </View>
-        </View>
-        <View style={styles.buttons}>
+        </Rise>
+
+        <Rise delay={160}>
+          <WhichDays days={days} onChange={setDays} />
+        </Rise>
+
+        <View style={styles.spacer} />
+        <View style={styles.footer}>
           {blocked && (
             <View style={styles.blocked} accessibilityLiveRegion="polite">
               <AlertCircleIcon size={20} color={Colors.alertText} />
@@ -178,57 +116,22 @@ export default function CaregiverSetup2() {
             </View>
           )}
           <PrimaryButton
-            label="Next"
+            label="Continue"
             disabled={!!blocked}
             accessibilityHint={blocked ?? undefined}
             onPress={() => router.push("/caregiverSetup3")}
           />
         </View>
       </ScrollView>
-      <BottomSheet
-        visible={sheet === "window"}
-        title="Check-in window"
-        onClose={() => setSheet(null)}
-      >
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {WINDOWS.map((w) => {
-            const selected = matchingWindowId === w.id;
-            return (
-              <Chip
-                key={w.id}
-                label={w.label}
-                accessibilityLabel={w.range}
-                selected={selected}
-                onPress={() => {
-                  setStart(w.start);
-                  setEnd(w.end);
-                }}
-              />
-            );
-          })}
-        </View>
-        <TimeWindowPicker
-          start={start}
-          end={end}
-          onChangeStart={setStart}
-          onChangeEnd={setEnd}
-        />
 
-        <PrimaryButton label="Save" disabled={!isValid} onPress={() => setSheet(null)} />
-      </BottomSheet>
       <BottomSheet
-        visible={sheet === "extraTime"}
-        title="Extra time before alerts"
-        subtitle="After the window ends, how long should we wait before alerting you?"
-        onClose={() => setSheet(null)}
+        visible={sheetOpen}
+        title="Choose my own times"
+        subtitle={`${displayName === "they" ? "They" : displayName} can check in any time in this window.`}
+        onClose={() => setSheetOpen(false)}
       >
-        <ExtraTimePicker
-          extraMinutes={extraMinutes}
-          onChange={setExtraMinutes}
-          windowEnd={end}
-        />
-
-        <PrimaryButton label="Save" onPress={() => setSheet(null)} />
+        <TimeWindowPicker start={start} end={end} onChangeStart={setStart} onChangeEnd={setEnd} />
+        <PrimaryButton label="Save" arrow={false} disabled={!isValid} onPress={() => setSheetOpen(false)} />
       </BottomSheet>
     </SafeAreaView>
   );
@@ -237,194 +140,50 @@ export default function CaregiverSetup2() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 16,
     paddingBottom: 24,
+    gap: 28,
   },
-  header: {
-    flexDirection: "row",
-    gap: 16,
-    alignSelf: "stretch",
-    alignItems: "center",
-    marginTop: 36,
+  intro: {
+    gap: 20,
   },
-  callout: {
-    alignSelf: "stretch",
-    marginTop: 24,
-  },
-  calloutText: {
-    color: INK,
-    fontFamily: FontFamily.extraBold,
+  title: {
+    color: Colors.ink,
+    fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
   },
-  checkInWindow: {
-    marginTop: 24,
-    gap: 10,
+  section: {
+    gap: 12,
   },
-  checkInWindowText: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  chips: {
-    alignItems: "stretch",
-    gap: 8,
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  windowSummary: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 14,
-    alignSelf: "stretch",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-    justifyContent: "space-between",
-    flexDirection: "row",
-  },
-  windowSummaryContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    flex: 1,
-  },
-  windowSummaryIcon: {
-    width: 42,
-    height: 42,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 13,
-    backgroundColor: SUN,
-  },
-  windowSummaryLabel: {
-    flexDirection: "column",
-    gap: 2,
-    flex: 1,
-  },
-  windowSummaryHeader: {
-    fontFamily: FigtreeFont.regular,
-    fontSize: 15,
-    lineHeight: 21,
-    color: SUBTITLE,
-  },
-  windowSummaryBody: {
-    color: INK,
-    fontSize: 18,
+  sectionLabel: {
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
+    fontSize: 19,
+    lineHeight: 24,
   },
-  whichDays: {
-    marginTop: 24,
+  spacer: {
+    flexGrow: 1,
+    minHeight: 4,
   },
-  ifdontCheckIn: {
-    marginTop: 24,
-    gap: 10,
-    flexDirection: "column",
-  },
-  ifdontCheckInText: {
-    color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
-  },
-  methods: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
-  },
-  reminder: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 14,
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  reminderIcon: {
-    width: 42,
-    height: 42,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 13,
-    backgroundColor: Colors.amberPale,
-  },
-  reminderText: {
-    flex: 1,
-    color: INK,
-    fontSize: 16,
-    fontFamily: FigtreeFont.bold,
-  },
-  divider: {
-    alignSelf: "stretch",
-    height: 1,
-    backgroundColor: Colors.divider,
-  },
-  alert: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    gap: 14,
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  alertIcon: {
-    width: 42,
-    height: 42,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 13,
-    backgroundColor: LILAC,
-  },
-  alertLabel: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 2,
-    flex: 1,
-  },
-  alertLabelHeader: {
-    alignSelf: "stretch",
-    fontSize: 16,
-    fontFamily: FigtreeFont.bold,
-    color: INK,
-  },
-  alertLabelDescription: {
-    alignItems: "center",
-    columnGap: 8,
-    rowGap: 4,
-    flexDirection: "row",
-    flexWrap: "wrap",
-  },
-  alertLabelDescriptionText: {
-    color: SUBTITLE,
-    fontSize: 15,
-    fontFamily: FigtreeFont.bold,
-  },
-  alertLabelRecommend: {
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    alignItems: "flex-start",
-    borderRadius: 999,
-    backgroundColor: MINT,
-    color: GREEN,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 14,
-  },
-  buttons: {
-    marginTop: 40,
+  footer: {
     gap: 12,
   },
   blocked: {
@@ -438,10 +197,5 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
     lineHeight: 20,
-  },
-  sheetNote: {
-    fontFamily: FigtreeFont.medium,
-    fontSize: 16,
-    color: SUBTITLE,
   },
 });
