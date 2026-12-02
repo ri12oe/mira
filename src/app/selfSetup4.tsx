@@ -7,19 +7,16 @@ import { toE164 } from "@/utils/phone";
 import { router } from "expo-router";
 import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
 
+import { BackButton } from "@/components/back-button";
+import LockIcon from "@/components/icons/LockIcon";
 import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const SUN = Colors.sun;
-const LILAC = Colors.lilac;
-const AMBER_BG = Colors.amberPale;
-const AMBER_TEXT = Colors.amberInk2;
 
-// The design's sizes: a 310px peach circle, a 264px lilac ring, a 216px button
+// Dot's peach, in three rings (Figma redesign: 29 Self setup · Practice run)
+const PEACH_OUTER = Colors.sun;
+const PEACH_MIDDLE = "rgba(255, 159, 107, 0.35)";
+
+// The design's sizes: a 310px peach circle, a 264px ring, a 216px button
 const DESIGN_SIZE = 310;
 const PLATE_RATIO = 264 / 310;
 const BUTTON_RATIO = 216 / 310;
@@ -69,28 +66,30 @@ export default function SelfSetup4() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <BackButton />
+        <View style={styles.pill}>
+          <View style={styles.pillDot} />
+          <AppText style={styles.pillText}>Practice run</AppText>
+        </View>
+      </View>
       <View style={styles.content}>
         <Rise style={styles.callout}>
-          <View style={styles.pill}>
-            <AppText style={styles.pillText}>Practice run</AppText>
-          </View>
           <AppText style={styles.calloutText} accessibilityRole="header">
             Let&apos;s try it once
           </AppText>
-          <AppText style={styles.calloutSubtext}>
-            This is all you&apos;ll do each day. Nobody gets alerted during practice.
-          </AppText>
+          <AppText style={styles.calloutSubtext}>Tap the button the way you will each day.</AppText>
         </Rise>
 
         {/* the big button, with its circles behind it */}
         <View style={[styles.stage, { width: size, height: size }]}>
           <Animated.View
             pointerEvents="none"
-            style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: SUN }, breatheStyle]}
+            style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: PEACH_OUTER }, breatheStyle]}
           />
           <View
             pointerEvents="none"
-            style={[styles.circle, { width: plate, height: plate, borderRadius: plate / 2, backgroundColor: LILAC }]}
+            style={[styles.circle, { width: plate, height: plate, borderRadius: plate / 2, backgroundColor: PEACH_MIDDLE }]}
           />
           <Animated.View
             pointerEvents="none"
@@ -107,22 +106,24 @@ export default function SelfSetup4() {
               pressed && styles.okayPressed,
             ]}
           >
-            <Svg width={56} height={56} viewBox="0 0 24 24" fill="none">
-              <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={Colors.white} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
             <AppText style={styles.okayText}>I&apos;m okay</AppText>
           </Pressable>
         </View>
 
-        <Pressable
-          onPress={finish}
-          accessibilityRole="button"
-          accessibilityLabel="Skip practice for now"
-          hitSlop={8}
-          style={({ pressed }) => [styles.skip, pressed && styles.pressedText]}
-        >
-          <AppText style={styles.skipText}>Skip for now</AppText>
-        </Pressable>
+        <View style={styles.bottom}>
+          <View style={styles.note}>
+            <LockIcon size={20} color={Colors.mintInk} />
+            <AppText style={styles.noteText}>Just practice. Nobody will be alerted.</AppText>
+          </View>
+          <Pressable
+            onPress={finish}
+            accessibilityRole="button"
+            accessibilityLabel="Skip practice for now"
+            style={({ pressed }) => [styles.skip, pressed && styles.pressedText]}
+          >
+            <AppText style={styles.skipText}>Skip for now</AppText>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -131,47 +132,60 @@ export default function SelfSetup4() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
-  // heading at the top, button in the middle, "Skip" at the bottom
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingTop: 8,
+  },
+  // heading at the top, button in the middle, the note and "Skip" at the bottom
   content: {
     flex: 1,
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 48,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 16,
   },
   callout: {
     alignSelf: "stretch",
-    alignItems: "center",
-    gap: 12,
+    gap: 8,
   },
   pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingVertical: 6,
     paddingHorizontal: 14,
     borderRadius: 999,
-    backgroundColor: AMBER_BG,
+    backgroundColor: Colors.amberPale,
+  },
+  pillDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: Colors.amberInk2,
   },
   pillText: {
-    color: AMBER_TEXT,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 15,
-    lineHeight: 19.5,
   },
   calloutText: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 36,
-    lineHeight: 39.6,
-    letterSpacing: -0.9,
-    textAlign: "center",
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.7,
   },
   calloutSubtext: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 19,
-    lineHeight: 28.5,
-    textAlign: "center",
+    fontSize: 17,
+    lineHeight: 24,
   },
   // every circle is centred in this box
   stage: {
@@ -183,39 +197,61 @@ const styles = StyleSheet.create({
   },
   hintRing: {
     borderWidth: 3,
-    borderColor: PRIMARY,
+    borderColor: Colors.dotOrange,
   },
   okayButton: {
-    backgroundColor: PRIMARY,
+    backgroundColor: Colors.dotOrange,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    // purple glow under the button (iOS + web), elevation for Android
-    shadowColor: PRIMARY,
-    shadowOpacity: 0.38,
+    // soft peach glow under the button (iOS + web), elevation for Android
+    shadowColor: Colors.orange,
+    shadowOpacity: 0.3,
     shadowRadius: 20,
-    shadowOffset: { width: 0, height: 16 },
-    elevation: 10,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 8,
   },
   okayPressed: {
     transform: [{ scale: 0.93 }],
   },
   okayText: {
-    color: Colors.white,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 36,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.5,
+  },
+  bottom: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    gap: 8,
+  },
+  note: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: Colors.mint,
+  },
+  noteText: {
+    flex: 1,
+    color: Colors.mintInk,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 16,
   },
   skip: {
-    padding: 12,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    justifyContent: "center",
   },
   pressedText: {
     opacity: 0.6,
   },
   skipText: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 18,
-    lineHeight: 23.4,
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
   },
 });

@@ -1,73 +1,52 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
-import { RadioCircle } from "@/components/radio-circle";
+import { DotSays } from "@/components/dot-says";
+import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
+import { OptionCard } from "@/components/option-card";
+import { PrimaryButton } from "@/components/primary-button";
+import { Rise } from "@/components/rise";
+import { StepProgress } from "@/components/step-progress";
+import { TextField } from "@/components/text-field";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors } from "@/constants/theme";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { toE164 } from "@/utils/phone";
 import { router } from "expo-router";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StepProgress } from "@/components/step-progress";
-import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
-
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const MINT = Colors.mint;
-const SURFACE = Colors.borderStrong;
-const SELECTED_BG = Colors.lilacPale;
-const MUTED = Colors.muted;
 
 /**
- * Someone using Mira for themselves checks in with the app: it's the one way
- * that really reaches them while Mira is in free/test mode (no real texts or
- * calls yet). Text and phone call can come back here once real delivery is on.
+ * Self setup step 1 (Figma redesign 26): your name and number. Someone using
+ * Mira for themselves checks in with the app: it's the one way that really
+ * reaches them in free/test mode, so it's the only (already chosen) option.
  */
-function AppMethodCard() {
-  return (
-    <View
-      style={[styles.methodButton, styles.methodButtonSelected]}
-      accessible
-      accessibilityLabel="You'll check in with the Mira app. Tap one button each day."
-    >
-      <View style={styles.methodButtonContent}>
-        <View style={[styles.methodButtonIcon, { backgroundColor: MINT }]}>
-          <PhoneSquareIcon />
-        </View>
-        <View style={styles.methodButtonLabel}>
-          <AppText style={styles.methodButtonLabelHeader}>Mira app</AppText>
-          <AppText style={styles.methodButtonLabelSubtext}>
-            Tap one button each day
-          </AppText>
-        </View>
-        <RadioCircle selected />
-      </View>
-    </View>
-  );
-}
-
 export default function SelfSetup1() {
   const { yourFirstName, yourPhone, update } = useCaregiverSetup();
-  // This number becomes how they sign in, so it has to be a full one
-  const isValid = !!yourFirstName.trim() && !!toE164(yourPhone);
   const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/whoUsesMira");
-    }
+    if (router.canGoBack()) router.back();
+    else router.replace("/whoUsesMira");
+  };
+
+  // Errors show only after Continue is tapped once
+  const [tried, setTried] = useState(false);
+  const errors = {
+    name: yourFirstName.trim() ? null : "Add your first name",
+    // This number becomes how they sign in, so it has to be a full one
+    phone: toE164(yourPhone) ? null : "Enter your 10-digit phone number",
+  };
+  const next = () => {
+    setTried(true);
+    if (errors.name || errors.phone) return;
+    router.push("/selfSetup2");
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <BackButton onPress={goBack} />
+        <StepProgress step={1} total={3} />
+      </View>
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
@@ -75,74 +54,56 @@ export default function SelfSetup1() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.header}>
-          <BackButton onPress={goBack} />
-          <StepProgress step={1} total={3} />
-        </View>
-
-        <View style={styles.callout}>
-          <AppText style={styles.calloutText}>Tell us about you</AppText>
-        </View>
-
-        <View style={styles.information}>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>Your First Name</AppText>
-            <TextInput
-              style={styles.inputField}
+        <Rise style={styles.intro}>
+          <DotSays text="Nice to meet you!" />
+          <AppText style={styles.title} accessibilityRole="header">
+            Tell us about you
+          </AppText>
+        </Rise>
+        <Rise delay={80} style={styles.section}>
+          <View style={styles.field}>
+            <TextField
+              label="Your first name"
               value={yourFirstName}
               onChangeText={(text) => update({ yourFirstName: text })}
-              placeholder="e.g. Sarah"
-              accessibilityLabel="Your First Name"
-              placeholderTextColor={MUTED}
+              placeholder="e.g. Ana"
+              error={tried ? errors.name : null}
               autoCapitalize="words"
               autoComplete="given-name"
               textContentType="givenName"
             />
+            <AppText style={styles.hint}>Mira will greet you by this name.</AppText>
           </View>
-          <View style={styles.NameContainer}>
-            <AppText style={styles.inputLabel}>Your Phone Number</AppText>
-            <TextInput
-              style={styles.inputField}
+          <View style={styles.field}>
+            <TextField
+              label="Your phone number"
               value={yourPhone}
               onChangeText={(text) => update({ yourPhone: text })}
               placeholder="(555) 123-4567"
-              accessibilityLabel="Your Phone Number"
-              placeholderTextColor={MUTED}
+              error={tried ? errors.phone : null}
               keyboardType="phone-pad"
               autoComplete="tel"
               textContentType="telephoneNumber"
             />
+            <AppText style={styles.hint}>You&apos;ll sign in with this number.</AppText>
           </View>
-        </View>
-
-        <View style={styles.methods}>
-          <AppText style={styles.methodCallout}>How you&apos;ll check in</AppText>
-          <AppMethodCard />
-        </View>
-
-        <View style={styles.buttons}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton,
-              !isValid && styles.nextButtonDisabled,
-              pressed && isValid && styles.pressed,
-            ]}
-            accessibilityLabel="Next"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !isValid }}
-            disabled={!isValid}
-            onPress={() => router.push("/selfSetup2")}
-          >
-            <AppText
-              style={[
-                styles.nextButtonText,
-                !isValid && styles.nextButtonTextDisabled,
-              ]}
-            >
-              Next
+        </Rise>
+        <Rise delay={140}>
+          <View style={styles.section} accessibilityRole="radiogroup">
+            <AppText style={styles.sectionLabel} accessibilityRole="header">
+              How you&apos;ll check in
             </AppText>
-          </Pressable>
-        </View>
+            <OptionCard
+              title="Mira app"
+              description="Tap one button each day."
+              icon={<PhoneSquareIcon size={24} color={Colors.indigo} />}
+              selected
+              onPress={() => {}}
+            />
+          </View>
+        </Rise>
+        <View style={styles.spacer} />
+        <PrimaryButton label="Continue" onPress={next} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -151,155 +112,56 @@ export default function SelfSetup1() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 16,
     paddingBottom: 24,
+    gap: 28,
   },
-  header: {
-    flexDirection: "row",
-    gap: 16,
-    alignSelf: "stretch",
-    alignItems: "center",
-    marginTop: 36,
+  intro: {
+    gap: 20,
   },
-  callout: {
-    alignSelf: "stretch",
-    marginTop: 24,
-  },
-  calloutText: {
-    color: INK,
+  title: {
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
   },
-  information: {
-    marginTop: 24,
-    gap: 16,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-  },
-  NameContainer: {
-    flexDirection: "column",
-    gap: 8,
-    alignSelf: "stretch",
-    alignItems: "flex-start",
-  },
-  inputLabel: {
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    color: INK,
-    lineHeight: 22.1,
-  },
-  inputField: {
-    height: 56,
-    paddingHorizontal: 16,
-    alignSelf: "stretch",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-    color: INK,
-    fontSize: 18,
-    fontFamily: FigtreeFont.bold,
-  },
-  methods: {
-    marginTop: 24,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 10,
-    alignSelf: "stretch",
-  },
-  methodCallout: {
-    color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
-  },
-
-  // Option card: unselected
-  methodButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignSelf: "stretch",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-  },
-  // Option card: selected. The border grows from 1 to 2, so padding shrinks by 1
-  // to keep the card exactly the same size (no jump when you tap).
-  methodButtonSelected: {
-    borderWidth: 2,
-    borderColor: PRIMARY,
-    backgroundColor: SELECTED_BG,
-    paddingVertical: 11,
-    paddingHorizontal: 15,
-  },
-  methodButtonContent: {
-    flexDirection: "row",
+  section: {
     gap: 14,
-    alignItems: "center",
-    alignSelf: "stretch",
   },
-  methodButtonIcon: {
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 14,
+  field: {
+    gap: 8,
   },
-  methodButtonLabel: {
-    gap: 2,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    flex: 1,
-  },
-  methodButtonLabelHeader: {
-    alignSelf: "stretch",
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  methodButtonLabelSubtext: {
-    color: SUBTITLE,
+  hint: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 15,
     lineHeight: 21,
   },
-  buttons: {
-    marginTop: 49,
-  },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
+  sectionLabel: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.extraBold,
     fontSize: 19,
-    lineHeight: 22.8,
+    lineHeight: 24,
   },
-  nextButtonDisabled: {
-    backgroundColor: Colors.lilacLine2,
-  },
-  nextButtonTextDisabled: {
-    color: SUBTITLE,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+  spacer: {
+    flexGrow: 1,
+    minHeight: 4,
   },
 });

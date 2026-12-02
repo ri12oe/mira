@@ -1,180 +1,103 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
 import { BottomSheet } from "@/components/bottom-sheet";
+import AfternoonIcon from "@/components/icons/AfternoonIcon";
+import ClockIcon from "@/components/icons/ClockIcon";
+import EveningIcon from "@/components/icons/EveningIcon";
+import MorningIcon from "@/components/icons/MorningIcon";
+import { OptionCard } from "@/components/option-card";
+import { PrimaryButton } from "@/components/primary-button";
+import { Rise } from "@/components/rise";
+import { StepProgress } from "@/components/step-progress";
 import { SingleTimePicker } from "@/components/time-window-picker";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors, Shadows } from "@/constants/theme";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
-import { formatTime } from "@/utils/format-time";
 import { CHECK_IN_MINUTES, PeriodId, periodOf, windowEndFor } from "@/utils/day-period";
+import { formatTime } from "@/utils/format-time";
 import { router } from "expo-router";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StepProgress } from "@/components/step-progress";
-import AfternoonIcon from "@/components/icons/AfternoonIcon";
-import EveningIcon from "@/components/icons/EveningIcon";
-import MiraIcon from "@/components/icons/MiraIcon";
-import MorningIcon from "@/components/icons/MorningIcon";
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const SUN = Colors.sun;
-const SURFACE = Colors.borderStrong;
-const LILAC = Colors.lilac;
-const SELECTED_BG = Colors.lilacPale;
-const PURPLE = Colors.indigoDeep;
-const AMBER_BG = Colors.amberPale;
+import Svg, { Path } from "react-native-svg";
 
-const PERIODS: {
-  id: PeriodId;
-  label: string;
-  start: number; // minutes after midnight
-  iconBg: string;
-  Icon: typeof MorningIcon;
-}[] = [
-  { id: "morning", label: "Morning", start: 9 * 60, iconBg: SUN, Icon: MorningIcon },
-  { id: "afternoon", label: "Afternoon", start: 13 * 60, iconBg: AMBER_BG, Icon: AfternoonIcon },
-  { id: "evening", label: "Evening", start: 19 * 60, iconBg: LILAC, Icon: EveningIcon },
+const PERIODS: { id: PeriodId; label: string; start: number; icon: ReactNode }[] = [
+  { id: "morning", label: "Morning", start: 9 * 60, icon: <MorningIcon size={24} color={Colors.indigo} /> },
+  { id: "afternoon", label: "Afternoon", start: 13 * 60, icon: <AfternoonIcon size={24} color={Colors.indigo} /> },
+  { id: "evening", label: "Evening", start: 19 * 60, icon: <EveningIcon size={24} color={Colors.indigo} /> },
 ];
 
+/**
+ * Self setup step 2 (Figma redesign 27): a part of the day, then the exact
+ * time in a sheet. The window runs from that time, kept inside the same day.
+ */
 export default function SelfSetup2() {
-  const {
-    yourFirstName,
-    windowStart: start,
-    update,
-  } = useCaregiverSetup();
-  const name = yourFirstName.trim();
+  const { windowStart: start, update } = useCaregiverSetup();
   const period = periodOf(start);
-
-  // The window runs from the chosen time, kept inside the same day
-  const setTime = (value: number) =>
-    update({ windowStart: value, windowEnd: windowEndFor(value) });
+  const setTime = (value: number) => update({ windowStart: value, windowEnd: windowEndFor(value) });
   const windowMinutes = Math.min(CHECK_IN_MINUTES, 24 * 60 - 1 - start);
-  const windowText =
-    windowMinutes === CHECK_IN_MINUTES ? "2 hours" : `${windowMinutes} minutes`;
-
+  const windowText = windowMinutes === CHECK_IN_MINUTES ? "2 hours" : `${windowMinutes} minutes`;
   const [sheetOpen, setSheetOpen] = useState(false);
-
-  const greeting = `Good ${period}${name ? `, ${name}` : ""}!`;
-  // Self users check in with the app (see selfSetup1), so this is its prompt
-  const preview = {
-    title: `Each ${period} you'll see`,
-    sender: "Mira",
-    body: `${greeting} Tap to let everyone know you're okay.`,
-    icon: <MiraIcon size={26} strokeColor={Colors.white} />,
-    iconBg: PRIMARY,
-  };
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topBar}>
+        <BackButton />
+        <StepProgress step={2} total={3} />
+      </View>
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        bounces={false}
       >
-        <View style={styles.header}>
-          <BackButton />
-          <StepProgress step={2} total={3} />
-        </View>
-        <View style={styles.callout}>
-          <AppText style={styles.calloutText}>
+        <Rise style={styles.intro}>
+          <AppText style={styles.title} accessibilityRole="header">
             When is a good time each day?
           </AppText>
-        </View>
-        <View style={styles.periods} accessibilityRole="radiogroup">
-          {PERIODS.map(({ id, label, start: periodStart, iconBg, Icon }) => {
-            const selected = period === id;
-            return (
-              <Pressable
-                key={id}
+          <AppText style={styles.subtitle}>
+            Mira asks once at that time. You have {windowText} to tap.
+          </AppText>
+        </Rise>
+        <Rise delay={80}>
+          <View style={styles.section} accessibilityRole="radiogroup">
+            {PERIODS.map((p) => (
+              <OptionCard
+                key={p.id}
+                title={p.label}
+                description={`Around ${formatTime(period === p.id ? start : p.start)}`}
+                icon={p.icon}
+                selected={period === p.id}
                 onPress={() => {
-                  if (!selected) setTime(periodStart);
+                  if (period !== p.id) setTime(p.start);
                 }}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                accessibilityLabel={label}
-                style={({ pressed }) => [
-                  styles.periodCard,
-                  selected && styles.periodCardSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <View style={[styles.periodIcon, { backgroundColor: iconBg }]}>
-                  <Icon />
-                </View>
-                <AppText
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  style={[styles.periodLabel, selected && styles.periodLabelSelected]}
-                >
-                  {label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={styles.timeCard}>
-          <View>
-            <AppText style={styles.timeCardLabel}>Around</AppText>
-            <AppText style={styles.timeCardValue}>{formatTime(start)}</AppText>
+              />
+            ))}
           </View>
+        </Rise>
+        <Rise delay={140}>
           <Pressable
             onPress={() => setSheetOpen(true)}
-            hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Change time"
+            accessibilityLabel={`Ask me around ${formatTime(start)}. Change the time`}
+            style={({ pressed }) => [styles.timeRow, pressed && styles.pressed]}
           >
-            <AppText style={styles.timeCardButtonText}>Change</AppText>
-          </Pressable>
-        </View>
-        <View style={styles.preview}>
-          <AppText style={styles.previewTitle}>{preview.title}</AppText>
-          <View style={styles.previewCard}>
-            <View style={[styles.previewIcon, { backgroundColor: preview.iconBg }]}>
-              {preview.icon}
+            <View style={styles.timeTile}>
+              <ClockIcon size={20} color={Colors.indigo} />
             </View>
-            <View style={styles.previewText}>
-              <AppText style={styles.previewSender}>{preview.sender}</AppText>
-              <AppText style={styles.previewBody}>{preview.body}</AppText>
-            </View>
-          </View>
-        </View>
-        <AppText style={styles.note}>
-          You&apos;ll have {windowText} to check in. We&apos;ll send a gentle
-          reminder if you forget.
-        </AppText>
-        <View style={styles.buttons}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel="Next"
-            accessibilityRole="button"
-            onPress={() => router.push("/selfSetup3")}
-          >
-            <AppText style={styles.nextButtonText}>Next</AppText>
+            <AppText style={styles.timeLabel}>Ask me around</AppText>
+            <AppText style={styles.timeValue}>{formatTime(start)}</AppText>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+              <Path d="m9 6 6 6-6 6" stroke={Colors.slate} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
           </Pressable>
-        </View>
+        </Rise>
+        <AppText style={styles.note}>We&apos;ll send a gentle reminder if you forget.</AppText>
+        <View style={styles.spacer} />
+        <PrimaryButton label="Continue" onPress={() => router.push("/selfSetup3")} />
       </ScrollView>
-      <BottomSheet
-        visible={sheetOpen}
-        title="What time?"
-        onClose={() => setSheetOpen(false)}
-      >
+      <BottomSheet visible={sheetOpen} title="What time?" onClose={() => setSheetOpen(false)}>
         <SingleTimePicker value={start} onChange={setTime} />
-        <Pressable
-          style={styles.nextButton}
-          onPress={() => setSheetOpen(false)}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.nextButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" arrow={false} onPress={() => setSheetOpen(false)} />
       </BottomSheet>
     </SafeAreaView>
   );
@@ -183,180 +106,86 @@ export default function SelfSetup2() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 16,
     paddingBottom: 24,
+    gap: 24,
   },
-  header: {
-    flexDirection: "row",
-    gap: 16,
-    alignSelf: "stretch",
-    alignItems: "center",
-    marginTop: 36,
+  intro: {
+    gap: 10,
   },
-  callout: {
-    alignSelf: "stretch",
-    marginTop: 24,
-  },
-  calloutText: {
-    color: INK,
+  title: {
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 38,
     letterSpacing: -0.7,
   },
-  periods: {
-    marginTop: 24,
-    flexDirection: "row",
-    gap: 10,
-  },
-  periodCard: {
-    flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 4,
-    alignItems: "center",
-    gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
-  },
-  periodCardSelected: {
-    borderWidth: 2,
-    borderColor: PRIMARY,
-    backgroundColor: SELECTED_BG,
-    paddingVertical: 13, // 1px less, because the border grew by 1px
-    paddingHorizontal: 3,
-  },
-  periodIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  periodLabel: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 16,
-  },
-  periodLabelSelected: {
-    color: PURPLE,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  timeCard: {
-    marginTop: 20,
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexDirection: "row",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: SURFACE,
-    backgroundColor: Colors.white,
-  },
-  timeCardLabel: {
-    fontFamily: FigtreeFont.regular,
-    fontSize: 16,
-    color: SUBTITLE,
-  },
-  timeCardValue: {
-    color: INK,
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -0.6,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  timeCardButtonText: {
-    color: PRIMARY,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 18,
-  },
-  preview: {
-    marginTop: 20,
-    gap: 10,
-    display: "flex",
-    
-  },
-  previewTitle: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 16,
-  },
-  previewCard: {
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    gap: 14,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
-  },
-  previewIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  previewText: {
-    flex: 1,
-    gap: 2,
-  },
-  previewSender: {
-    color: INK,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 16,
-  },
-  previewBody: {
-    color: INK,
+  subtitle: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 18,
-    lineHeight: 26,
-  },
-  note: {
-    marginTop: 20,
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 24,
   },
-  buttons: {
-    marginTop: 49,
+  section: {
+    gap: 12,
   },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
+  timeRow: {
+    flexDirection: "row",
     alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
+    gap: 12,
+    minHeight: 64,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
   },
-  nextButtonText: {
-    color: Colors.white,
+  timeTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: Colors.lilac,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  timeLabel: {
+    flex: 1,
+    color: Colors.ink,
     fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
+    fontSize: 17,
   },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+  timeValue: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 16,
   },
-  disabled: {
-    opacity: 0.4,
-  },
-  sheetNote: {
+  note: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 16,
-    color: SUBTITLE,
+    lineHeight: 23,
+  },
+  spacer: {
+    flexGrow: 1,
+    minHeight: 4,
+  },
+  pressed: {
+    opacity: 0.85,
   },
 });

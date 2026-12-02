@@ -11,29 +11,19 @@ import { formatTime } from "@/utils/format-time";
 import { randomUUID } from "expo-crypto";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { PrimaryButton } from "@/components/primary-button";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AfternoonIcon from "@/components/icons/AfternoonIcon";
 import EveningIcon from "@/components/icons/EveningIcon";
 import MorningIcon from "@/components/icons/MorningIcon";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const GREEN = Colors.mintInk;
-const SUN = Colors.sun;
-const LILAC = Colors.lilac;
-const AMBER_BG = Colors.amberPale;
-const AMBER_TEXT = Colors.amberInk;
+import { Colors, Shadows } from "@/constants/theme";
 
 const PERIOD_ICON = {
-  morning: { bg: SUN, Icon: MorningIcon },
-  afternoon: { bg: AMBER_BG, Icon: AfternoonIcon },
-  evening: { bg: LILAC, Icon: EveningIcon },
+  morning: { bg: Colors.sun, Icon: MorningIcon },
+  afternoon: { bg: Colors.amberPale, Icon: AfternoonIcon },
+  evening: { bg: Colors.lilac, Icon: EveningIcon },
 };
 
 const METHOD_PHRASE: Record<CheckInMethod, string> = {
@@ -134,7 +124,7 @@ export default function SelfSetup5() {
               </View>
             </View>
             <View style={styles.row}>
-              <View style={[styles.icon, { backgroundColor: MINT }]}>
+              <View style={[styles.icon, { backgroundColor: Colors.mint }]}>
                 <AppText style={styles.initial}>
                   {(names[0] ?? "").charAt(0).toUpperCase()}
                 </AppText>
@@ -166,18 +156,8 @@ export default function SelfSetup5() {
             </View>
           )}
           <View style={styles.buttons}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.nextButton,
-                pressed && styles.pressed,
-              ]}
-              accessibilityLabel="Go to my dashboard"
-              accessibilityRole="button"
-              // Setup is over (and saved): Back shouldn't return to it
-              onPress={() => router.replace("/selfHome")}
-            >
-              <AppText style={styles.nextButtonText}>Go to my dashboard</AppText>
-            </Pressable>
+            {/* Setup is over (and saved): Back shouldn't return to it */}
+            <PrimaryButton label="Go to my home" onPress={() => router.replace("/selfHome")} />
           </View>
         </Rise>
       </ScrollView>
@@ -185,50 +165,49 @@ export default function SelfSetup5() {
   );
 }
 
+// "You're all set" (no screen of its own in the redesign): styled like
+// "Lin is connected", mint with Dot cheering
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.mint,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 32,
   },
   hero: {
-    marginTop: 72,
+    alignItems: "center",
   },
   header: {
-    alignItems: "flex-start",
-    gap: 10,
-    alignSelf: "stretch",
+    gap: 8,
+    marginTop: 8,
   },
   headerText: {
-    color: INK,
+    color: Colors.mintDeep,
     textAlign: "center",
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
-    letterSpacing: -0.7,
-    alignSelf: "stretch",
+    fontSize: 36,
+    lineHeight: 40,
+    letterSpacing: -0.9,
   },
   subHeaderText: {
     textAlign: "center",
     fontFamily: FigtreeFont.medium,
     fontSize: 17,
-    lineHeight: 24.65,
-    alignSelf: "stretch",
-    color: SUBTITLE,
+    lineHeight: 24,
+    color: Colors.mintDeep,
   },
   summary: {
-    alignSelf: "stretch",
-    marginTop: 28,
+    marginTop: 24,
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
     backgroundColor: Colors.white,
+    ...Shadows.card,
   },
   row: {
     flexDirection: "row",
@@ -236,11 +215,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     alignItems: "center",
     gap: 14,
-    alignSelf: "stretch",
   },
   rowDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: BORDERCOLOR,
+    borderBottomColor: Colors.divider,
   },
   icon: {
     width: 44,
@@ -250,7 +228,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   initial: {
-    color: GREEN,
+    color: Colors.mintInk,
     fontSize: 18,
     fontFamily: FigtreeFont.extraBold,
   },
@@ -259,12 +237,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   rowLabel: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
   },
   rowValue: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 17,
     lineHeight: 23,
@@ -273,43 +251,24 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: AMBER_BG,
+    backgroundColor: Colors.amberPale,
   },
   pillText: {
-    color: AMBER_TEXT,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 14,
   },
   note: {
-    marginTop: 20,
-    color: SUBTITLE,
+    marginTop: 16,
+    color: Colors.mintDeep,
     fontFamily: FigtreeFont.medium,
     fontSize: 16,
-    lineHeight: 24,
+    lineHeight: 23,
   },
   reminders: {
     marginTop: 20,
   },
   buttons: {
-    marginTop: 32,
-  },
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+    marginTop: 28,
   },
 });
