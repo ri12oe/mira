@@ -1,25 +1,16 @@
-import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 
 import { AppText } from "@/components/app-test";
-import MessageIcon from "@/components/icons/MessageIcon";
-import PhoneIcon from "@/components/icons/PhoneIcon";
-import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
+import BellIcon from "@/components/icons/BellIcon";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { CheckInMethod } from "@/context/caregiver-setup";
-
 import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const SUN = Colors.sun;
-const SUN_TEXT = Colors.rust;
 
-const SIZE = 168; // whole picture, rings included
-const PLATE = 120; // white circle behind the avatar
-const AVATAR = 96;
-const BADGE = 44;
+const SIZE = 208; // the ring, edge to edge
+const STROKE = 14;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /** How the check-in is going: still waiting, or how it ended */
 export type WaitingOutcome = "waiting" | "checkedIn" | "alerted" | "cancelled";
@@ -31,77 +22,78 @@ type Props = {
   outcome?: WaitingOutcome;
   /** When it ended: when they checked in, or when you were alerted */
   endedAt?: string;
+  /** "13:42", shown inside the ring while waiting */
+  countdown: string;
+  /** 1 = all the time is left, 0 = time's up */
+  remainingFraction: number;
 };
 
-const BADGE_COLORS: Record<WaitingOutcome, string> = {
-  waiting: PRIMARY,
-  checkedIn: Colors.teal,
-  alerted: Colors.alert,
-  cancelled: Colors.muted,
+const ENDED_LOOK: Record<Exclude<WaitingOutcome, "waiting">, { bg: string; ring: string }> = {
+  checkedIn: { bg: Colors.mint, ring: Colors.teal },
+  alerted: { bg: Colors.sun, ring: Colors.orange },
+  cancelled: { bg: Colors.lilacMist, ring: Colors.borderStrong },
 };
 
-/** One ring that grows and fades out, forever. `delay` offsets the second ring. */
-function PulseRing({ delay }: { delay: number }) {
-  // useState, not useRef(...).current: reading a ref during render breaks the React Compiler
-  const [progress] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    let loop: Animated.CompositeAnimation | undefined;
-
-    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
-      if (reduced) return; // leave the ring still for people who turn motion off
-      loop = Animated.loop(
-        Animated.sequence([
-          Animated.delay(delay),
-          Animated.timing(progress, {
-            toValue: 1,
-            duration: 2400,
-            easing: Easing.out(Easing.ease),
-            useNativeDriver: true, // scale + opacity run on the UI thread
-          }),
-        ])
-      );
-      loop.start();
-    });
-
-    return () => loop?.stop();
-  }, [delay, progress]);
-
-  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.35] });
-  const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] });
-
-  return <Animated.View style={[styles.ring, { opacity, transform: [{ scale }] }]} />;
-}
-
-export function WaitingHero({ name, sentAt, method, outcome = "waiting", endedAt }: Props) {
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const MethodIcon = method === "text" ? MessageIcon : method === "call" ? PhoneIcon : PhoneSquareIcon;
-  const sentDescription = method === "text"
-    ? `We texted ${name}`
-    : method === "call"
-      ? `We started a call to ${name}`
-      : `We sent ${name} a Mira app check-in`;
+/**
+ * The top of "Waiting for Lin" (Figma redesign: 21 Waiting): an indigo ring
+ * that empties as the time to answer runs out, with the countdown inside.
+ * Once it ends, the ring turns mint (checked in), peach (you were alerted)
+ * or grey (cancelled).
+ */
+export function WaitingHero({ name, sentAt, method, outcome = "waiting", endedAt, countdown, remainingFraction }: Props) {
+  const sentDescription =
+    method === "text" ? `Mira texted ${name}` : method === "call" ? `Mira called ${name}` : `Mira asked ${name} in the app`;
+  const answer = method === "text" ? "replies" : method === "call" ? "presses 1" : "taps I'm okay";
+  const timeUp = outcome === "waiting" && remainingFraction <= 0;
 
   return (
     <View style={styles.wrap}>
-      {/* the picture: rings, white plate, avatar, badge */}
-      <View style={styles.picture} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {/* the rings pulse only while we're still waiting */}
-        {outcome === "waiting" && <PulseRing delay={0} />}
-        {outcome === "waiting" && <PulseRing delay={1200} />}
-
-        <View style={styles.plate} />
-
-        <View style={styles.avatar}>
-          <AppText style={styles.avatarText}>{initial}</AppText>
-        </View>
-
-        <View style={[styles.badge, { backgroundColor: BADGE_COLORS[outcome] }]}>
-          <MethodIcon size={20} color={Colors.white} />
-        </View>
+      <View style={styles.ring} accessibilityElementsHidden={outcome !== "waiting"} importantForAccessibility={outcome === "waiting" ? "auto" : "no-hide-descendants"}>
+        {outcome === "waiting" ? (
+          <>
+            <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
+              <Circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} stroke={Colors.lilac} strokeWidth={STROKE} fill={Colors.white} />
+              <Circle
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RADIUS}
+                stroke={Colors.indigo}
+                strokeWidth={STROKE}
+                fill="none"
+                strokeLinecap="round"
+                strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+                strokeDashoffset={CIRCUMFERENCE * (1 - remainingFraction)}
+                // start at 12 o'clock
+                transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+              />
+            </Svg>
+            <AppText style={styles.countdown} accessibilityLabel={timeUp ? "Time's up" : `${countdown} left`}>
+              {timeUp ? "0:00" : countdown}
+            </AppText>
+            <AppText style={styles.countdownLabel}>{timeUp ? "Alerting you now" : "until you're alerted"}</AppText>
+          </>
+        ) : (
+          <View
+            style={[
+              styles.ended,
+              { backgroundColor: ENDED_LOOK[outcome].bg, borderColor: ENDED_LOOK[outcome].ring },
+            ]}
+          >
+            {outcome === "checkedIn" && (
+              <Svg width={88} height={88} viewBox="0 0 24 24" fill="none">
+                <Path d="M20 6 9 17l-5-5" stroke={Colors.teal} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            )}
+            {outcome === "alerted" && <BellIcon size={80} color={Colors.orange} />}
+            {outcome === "cancelled" && (
+              <Svg width={72} height={72} viewBox="0 0 24 24" fill="none">
+                <Path d="M6 6l12 12M18 6 6 18" stroke={Colors.slate} strokeWidth={2.4} strokeLinecap="round" />
+              </Svg>
+            )}
+          </View>
+        )}
       </View>
 
-      {/* the words */}
       <View style={styles.text}>
         <AppText style={styles.title} accessibilityRole="header">
           {outcome === "checkedIn"
@@ -110,16 +102,16 @@ export function WaitingHero({ name, sentAt, method, outcome = "waiting", endedAt
               ? `${name} hasn't answered`
               : outcome === "cancelled"
                 ? "Check-in cancelled"
-                : `Waiting for ${name}…`}
+                : `Waiting for ${name}`}
         </AppText>
         <AppText style={styles.subtitle}>
           {outcome === "checkedIn"
             ? `${name} checked in${endedAt ? ` at ${endedAt}` : ""}. Nobody was alerted.`
             : outcome === "alerted"
-              ? `${sentDescription} at ${sentAt} and didn't hear back, so we alerted you${endedAt ? ` at ${endedAt}` : ""}.`
+              ? `${sentDescription} at ${sentAt} and didn't hear back, so Mira alerted you${endedAt ? ` at ${endedAt}` : ""}.`
               : outcome === "cancelled"
                 ? "You cancelled this check-in, so nobody will be alerted."
-                : `${sentDescription} at ${sentAt}. This screen updates as soon as ${name} answers.`}
+                : `${sentDescription} at ${sentAt}. You'll see it here the moment ${name} ${answer}.`}
         </AppText>
       </View>
     </View>
@@ -129,78 +121,53 @@ export function WaitingHero({ name, sentAt, method, outcome = "waiting", endedAt
 const styles = StyleSheet.create({
   wrap: {
     alignItems: "center",
-    gap: 18,
+    gap: 24,
   },
-  picture: {
+  ring: {
     width: SIZE,
     height: SIZE,
     alignItems: "center",
     justifyContent: "center",
   },
-  ring: {
-    position: "absolute",
+  countdown: {
+    color: Colors.ink,
+    fontFamily: FontFamily.bold,
+    fontSize: 48,
+    lineHeight: 54,
+    letterSpacing: -1,
+    fontVariant: ["tabular-nums"],
+  },
+  countdownLabel: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  ended: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    borderWidth: 2,
-    borderColor: PRIMARY,
-  },
-  plate: {
-    position: "absolute",
-    width: PLATE,
-    height: PLATE,
-    borderRadius: PLATE / 2,
-    backgroundColor: Colors.white,
-    // soft shadow (iOS + web)
-    shadowColor: INK,
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 3, // Android
-  },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
-    backgroundColor: SUN,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: {
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 40,
-    color: SUN_TEXT,
-  },
-  badge: {
-    position: "absolute",
-    right: 22,
-    bottom: 22,
-    width: BADGE,
-    height: BADGE,
-    borderRadius: BADGE / 2,
-    backgroundColor: PRIMARY,
-    borderWidth: 4,
-    borderColor: BACKGROUND, // looks like a cut-out against the page
+    borderWidth: STROKE,
     alignItems: "center",
     justifyContent: "center",
   },
   text: {
-    alignSelf: "stretch",
+    alignItems: "center",
     gap: 8,
   },
   title: {
-    fontFamily: FontFamily.extraBold,
+    color: Colors.ink,
+    fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 35,
+    lineHeight: 36,
     letterSpacing: -0.8,
-    color: INK,
     textAlign: "center",
   },
   subtitle: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 17,
-    lineHeight: 24.6,
-    color: SUBTITLE,
+    lineHeight: 24,
     textAlign: "center",
   },
 });

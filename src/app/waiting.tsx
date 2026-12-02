@@ -1,27 +1,21 @@
 import { AppText } from "@/components/app-test";
-import { BackButton } from "@/components/back-button";
-import CheckBadgeLargeIcon from "@/components/icons/CheckBadgeLargeIcon";
-import TinyCircleIcon from "@/components/icons/TinyCircleIcon";
+import { CloseButton } from "@/components/close-button";
+import BellIcon from "@/components/icons/BellIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { SecondaryButton } from "@/components/secondary-button";
 import { WaitingHero, WaitingOutcome } from "@/components/waiting-hero";
 import { FigtreeFont } from "@/constants/fonts";
 import { CheckInMethod, useCaregiverSetup } from "@/context/caregiver-setup";
 import { useCheckInNow } from "@/hooks/use-check-in-now";
 import { cancelCheckInNow } from "@/lib/check-ins";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const BACKGROUND = Colors.canvas;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BORDER = Colors.border;
-const RED = Colors.danger;
-const ALERT = Colors.alert;
+import { Colors, Shadows } from "@/constants/theme";
 
 const CHANNEL_TO_METHOD: Record<string, CheckInMethod> = { sms: "text", call: "call", push: "app" };
 
@@ -79,14 +73,15 @@ export default function Waiting() {
     }
   };
 
+
   if (!params.checkInId || (loaded && !checkIn)) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.scrollContent}>
-          <AppText accessibilityRole="alert">We couldn&apos;t find this check-in.</AppText>
-          <Pressable onPress={goHome} style={styles.cancelButton} accessibilityRole="button">
-            <AppText style={styles.cancelText}>Return to home</AppText>
-          </Pressable>
+        <View style={styles.centered}>
+          <AppText style={styles.title} accessibilityRole="alert">
+            We couldn&apos;t find this check-in.
+          </AppText>
+          <PrimaryButton label="Back to home" onPress={goHome} />
         </View>
       </SafeAreaView>
     );
@@ -95,13 +90,14 @@ export default function Waiting() {
   if (!checkIn) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={[styles.scrollContent, styles.loading]}>
-          <ActivityIndicator color={PRIMARY} />
+        <View style={[styles.centered, styles.loading]}>
+          <ActivityIndicator color={Colors.indigo} />
           <AppText style={styles.stepText}>Loading the check-in…</AppText>
         </View>
       </SafeAreaView>
     );
   }
+
 
   const { row, sends } = checkIn;
   const prompt = sends.find((s) => s.purpose === "check_in_prompt");
@@ -136,7 +132,6 @@ export default function Waiting() {
   const remainingFraction = Math.min(1, Math.max(0, (deadline - now) / duration));
   const sentLabel = clock(sentAt);
   const deadlineLabel = clock(deadline);
-  const sentDescription = method === "text" ? "Text sent to" : method === "call" ? "Call started for" : "Mira app check-in sent to";
   const pillText =
     outcome === "checkedIn"
       ? `${name} checked in`
@@ -149,6 +144,7 @@ export default function Waiting() {
             : method === "text"
               ? "Waiting for a reply"
               : "Waiting for confirmation";
+  const sentStep = method === "text" ? `Text sent to ${name}` : method === "call" ? `Call to ${name}` : `Asked ${name} in the app`;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -158,117 +154,76 @@ export default function Waiting() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topBar}>
-          <BackButton />
-          <View style={styles.pill} accessibilityLiveRegion="polite">
-            <TinyCircleIcon />
-            <AppText style={styles.pillText}>{pillText}</AppText>
-          </View>
+          <CloseButton onPress={goHome} label="Close and go home" />
+          <AppText style={styles.topBarText} accessibilityLiveRegion="polite">
+            {pillText}
+          </AppText>
         </View>
-        <View style={styles.hero}>
-          <WaitingHero name={name} sentAt={sentLabel} method={method} outcome={outcome} endedAt={endedAt} />
-        </View>
-        <View style={styles.countdownCard}>
-          {outcome === "waiting" && (
-            <>
-              <View style={styles.timeLeft}>
-                <AppText style={styles.timeLeftText}>
-                  Time left to {method === "text" ? "reply" : "confirm"}
-                </AppText>
-                <AppText style={styles.timeLeftValue}>{countdown}</AppText>
-              </View>
-              <View
-                style={styles.progress}
-                accessibilityRole="progressbar"
-                accessibilityLabel="Time remaining before alerts"
-                accessibilityValue={{ min: 0, max: 100, now: Math.round(remainingFraction * 100), text: countdown }}
-              >
-                <View style={[styles.progressBar, { width: `${remainingFraction * 100}%` }]} />
-              </View>
-            </>
+        <WaitingHero
+          name={name}
+          sentAt={sentLabel}
+          method={method}
+          outcome={outcome}
+          endedAt={endedAt}
+          countdown={countdown}
+          remainingFraction={remainingFraction}
+        />
+        <View style={styles.card}>
+          <Step icon={<DoneIcon />} time={sentLabel} text={sentStep} />
+          <View style={styles.stepLine} />
+          {outcome === "checkedIn" && <Step icon={<DoneIcon />} time={endedAt} text={`${name} checked in`} />}
+          {outcome === "alerted" && (
+            <Step
+              icon={
+                <View style={styles.alertIcon}>
+                  <BellIcon size={16} color={Colors.white} />
+                </View>
+              }
+              time={endedAt}
+              text="Mira alerted you"
+            />
           )}
-          <View style={styles.steps}>
-            <View style={styles.step}>
-              <CheckBadgeLargeIcon size={24} />
-              <AppText style={styles.stepText}>
-                {sentDescription} {name}
-              </AppText>
-              <AppText style={styles.stepTimestamp}>{sentLabel}</AppText>
-            </View>
-            <View style={styles.step}>
-              {outcome === "checkedIn" ? (
-                <CheckBadgeLargeIcon size={24} />
-              ) : outcome === "waiting" ? (
-                <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                  <Circle cx={12} cy={12} r={10} fill="white" stroke={PRIMARY} strokeWidth={2} />
-                  <Circle cx={12} cy={12} r={4} fill={PRIMARY} />
-                </Svg>
-              ) : (
-                <DashedCircle />
-              )}
-              <AppText style={styles.stepText}>
-                {name} {method === "text" ? "replies" : method === "call" ? "confirms by phone" : "checks in with Mira"}
-              </AppText>
-              <AppText style={styles.stepTimestamp}>
-                {outcome === "checkedIn" ? endedAt : outcome === "waiting" ? "Waiting" : "No answer"}
-              </AppText>
-            </View>
-            <View style={styles.step}>
-              {outcome === "alerted" ? (
-                <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-                  <Circle cx={12} cy={12} r={8} fill={ALERT} />
-                </Svg>
-              ) : (
-                <DashedCircle />
-              )}
-              <AppText style={styles.stepText}>
-                {outcome === "alerted" ? "We alerted you" : outcome === "waiting" ? "If not, we alert you" : "Nobody was alerted"}
-              </AppText>
-              <AppText style={styles.stepTimestamp}>
-                {outcome === "alerted" ? endedAt : outcome === "waiting" ? deadlineLabel : ""}
-              </AppText>
-            </View>
-          </View>
+          {outcome === "cancelled" && <Step icon={<LaterIcon />} text="Cancelled. Nobody was alerted" />}
+          {outcome === "waiting" && (
+            <Step icon={<LaterIcon />} time={deadlineLabel} text={`You'll be alerted if ${name} hasn't answered`} muted />
+          )}
         </View>
-        <View style={styles.spacer}></View>
+        <Pressable
+          style={({ pressed }) => [styles.callRow, pressed && styles.pressed]}
+          onPress={callPerson}
+          accessibilityRole="button"
+          accessibilityLabel={`Call ${name} yourself`}
+        >
+          <PhoneIcon size={20} color={Colors.indigo} />
+          <AppText style={styles.callText}>Call {name} yourself</AppText>
+        </Pressable>
         <View style={styles.actions}>
           {problem && (
             <AppText style={styles.problemText} accessibilityRole="alert">
               {problem}
             </AppText>
           )}
-          <Pressable
-            style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
-            onPress={callPerson}
-            accessibilityRole="button"
-            accessibilityLabel={`Call ${name} yourself`}
-          >
-            <PhoneIcon size={20} color={PRIMARY} />
-            <AppText style={styles.actionButtonText}>Call {name} yourself</AppText>
-          </Pressable>
           {outcome === "waiting" ? (
-            <Pressable
-              style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}
-              onPress={cancel}
-              disabled={cancelling}
-              accessibilityRole="button"
-              accessibilityLabel="Cancel this check-in"
-              accessibilityHint="Nobody will be alerted"
-              accessibilityState={{ busy: cancelling }}
-            >
-              {cancelling ? (
-                <ActivityIndicator color={RED} />
-              ) : (
-                <AppText style={styles.cancelText}>Cancel this check-in</AppText>
-              )}
-            </Pressable>
+            <View style={styles.actionRow}>
+              <SecondaryButton
+                label={cancelling ? "Cancelling…" : "Cancel"}
+                onPress={cancel}
+                disabled={cancelling}
+                accessibilityHint="Stops this check-in. Nobody will be alerted."
+                style={styles.half}
+              />
+              <Pressable
+                onPress={goHome}
+                accessibilityRole="button"
+                accessibilityLabel="Back to home"
+                accessibilityHint="The check-in keeps going"
+                style={({ pressed }) => [styles.half, styles.lilacButton, pressed && styles.pressed]}
+              >
+                <AppText style={styles.lilacButtonText}>Back to home</AppText>
+              </Pressable>
+            </View>
           ) : (
-            <Pressable
-              style={({ pressed }) => [styles.homeButton, pressed && styles.pressed]}
-              onPress={goHome}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.homeButtonText}>Back to home</AppText>
-            </Pressable>
+            <PrimaryButton label="Back to home" onPress={goHome} />
           )}
         </View>
       </ScrollView>
@@ -276,16 +231,31 @@ export default function Waiting() {
   );
 }
 
-function DashedCircle() {
+function Step({ icon, time, text, muted = false }: { icon: ReactNode; time?: string; text: string; muted?: boolean }) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
-        fill="white"
-        stroke={Colors.lilacLine}
-        strokeWidth={2}
-        strokeDasharray="3 3"
-      />
+    <View style={styles.step}>
+      {icon}
+      <AppText style={[styles.stepText, muted && styles.stepMuted]}>
+        {time ? <AppText style={styles.stepTime}>{time} · </AppText> : null}
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+function DoneIcon() {
+  return (
+    <Svg width={28} height={28} viewBox="0 0 28 28" fill="none">
+      <Circle cx={14} cy={14} r={14} fill={Colors.teal} />
+      <Path d="m8.5 14.5 3.5 3.5 7.5-8" stroke={Colors.white} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function LaterIcon() {
+  return (
+    <Svg width={28} height={28} viewBox="0 0 28 28" fill="none">
+      <Circle cx={14} cy={14} r={12.5} fill={Colors.white} stroke={Colors.lilacLine} strokeWidth={2} strokeDasharray="3 3" />
     </Svg>
   );
 }
@@ -293,152 +263,131 @@ function DashedCircle() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    gap: 22,
+    gap: 24,
     paddingHorizontal: 24,
-    paddingVertical: 24,
-    paddingBottom: 108,
-    marginTop: 56,
+    paddingTop: 12,
+    paddingBottom: 40,
   },
-  topBar: {
-    justifyContent: "space-between",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  pill: {
-    height: 32,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 999,
-    backgroundColor: Colors.amberPale,
-    flexDirection: "row",
-  },
-  pillText: {
-    color: Colors.amberInk3,
-    fontSize: 14,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  hero: {
-    alignItems: "center",
-  },
-  countdownCard: {
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 12,
-    alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
-  },
-  timeLeft: {
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  timeLeftText: {
-    color: SUBTITLE,
-    fontSize: 15,
-    fontFamily: FigtreeFont.semiBold,
-  },
-  timeLeftValue: {
-    color: INK,
-    fontSize: 22,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  progress: {
-    height: 8,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 4,
-    backgroundColor: Colors.lilacMist,
-  },
-  progressBar: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: PRIMARY,
-  },
-  steps: {
-    flexDirection: "column",
-    gap: 12,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-  },
-  step: {
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  stepText: {
+  centered: {
     flex: 1,
-    color: INK,
-    fontSize: 16,
-    fontFamily: FigtreeFont.bold,
-  },
-  stepTimestamp: {
-    color: SUBTITLE,
-    fontSize: 15,
-    fontFamily: FigtreeFont.semiBold,
-  },
-  spacer: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    flex: 1,
-    alignSelf: "stretch",
-  },
-  actions: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 10,
-    alignSelf: "stretch",
-  },
-  actionButton: {
-    height: 60,
     justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-    alignSelf: "stretch",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.white,
-    flexDirection: "row",
-  },
-  actionButtonText: {
-    color: INK,
-    fontSize: 19,
-    fontFamily: FigtreeFont.bold,
-  },
-  cancelButton: {
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-  },
-  cancelText: {
-    color: RED,
-    fontSize: 16,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  pressed: {
-    opacity: 0.7,
+    gap: 24,
+    padding: 24,
   },
   loading: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 12,
+  },
+  title: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.bold,
+    fontSize: 22,
+    lineHeight: 28,
+    textAlign: "center",
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  topBarText: {
+    flex: 1,
+    color: Colors.slate,
+    fontFamily: FigtreeFont.bold,
+    fontSize: 17,
+  },
+  card: {
+    padding: 18,
+    gap: 4,
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  step: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    minHeight: 36,
+  },
+  stepLine: {
+    width: 2,
+    height: 14,
+    marginLeft: 13,
+    borderRadius: 1,
+    backgroundColor: Colors.lilacLine2,
+  },
+  stepText: {
+    flex: 1,
+    color: Colors.ink,
+    fontSize: 17,
+    lineHeight: 23,
+    fontFamily: FigtreeFont.bold,
+  },
+  stepMuted: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
+  },
+  stepTime: {
+    color: Colors.slate,
+    fontSize: 17,
+    lineHeight: 23,
+    fontFamily: FigtreeFont.semiBold,
+  },
+  alertIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Colors.orange,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  callRow: {
+    flexDirection: "row",
+    alignSelf: "center",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 16,
+  },
+  callText: {
+    color: Colors.indigo,
+    fontSize: 17,
+    fontFamily: FigtreeFont.extraBold,
+  },
+  actions: {
+    marginTop: "auto",
+    gap: 12,
+  },
+  actionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  half: {
+    flexGrow: 1,
+    flexBasis: 140,
+  },
+  lilacButton: {
+    minHeight: 60,
+    paddingHorizontal: 20,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  lilacButtonText: {
+    color: Colors.indigo,
+    fontSize: 18,
+    fontFamily: FigtreeFont.bold,
   },
   problemText: {
     color: Colors.alertDeep,
@@ -446,17 +395,8 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     fontFamily: FigtreeFont.semiBold,
   },
-  homeButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  homeButtonText: {
-    color: Colors.white,
-    fontSize: 19,
-    fontFamily: FigtreeFont.bold,
+  pressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.98 }],
   },
 });

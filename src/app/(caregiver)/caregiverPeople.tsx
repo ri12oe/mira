@@ -25,12 +25,11 @@ import { ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
 const PRIMARY = Colors.indigo;
 const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
 const SUN = Colors.sun;
 const RED = Colors.rust;
 const MINT = Colors.mint;
@@ -41,9 +40,9 @@ const MISSED_BG = Colors.alertBg;
 const PAUSED_BG = Colors.divider;
 
 const METHOD_LABELS: Record<CheckInMethod, string> = {
-  text: "Text reply",
-  call: "Phone call",
-  app: "Mira app",
+  text: "Text",
+  call: "Call",
+  app: "App",
 };
 
 // Avatar colors, cycled by position in the list
@@ -197,10 +196,14 @@ export default function CaregiverPeople() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AppText style={styles.title}>People</AppText>
+        <View style={styles.heading}>
+          <AppText style={styles.title} accessibilityRole="header">
+            People
+          </AppText>
+          <AppText style={styles.lead}>Everyone Mira checks on for you.</AppText>
+        </View>
         <SyncBanner />
         <View style={styles.wholookFor}>
-          <AppText style={styles.subtitle}>Who you look after</AppText>
           {entries.map((entry, index) => {
             const colors = AVATAR_COLORS[index % AVATAR_COLORS.length];
             const status = todayStatus(entry, summaries[entry.takerId], now);
@@ -225,13 +228,14 @@ export default function CaregiverPeople() {
                 <View style={styles.frame}>
                   <AppText style={styles.frameText}>{entry.name}</AppText>
                   <AppText style={styles.frameSubtitle}>
-                    {METHOD_LABELS[entry.method]},{" "}
+                    {METHOD_LABELS[entry.method]} ·{" "}
                     {formatTimeRange(entry.windowStart, entry.windowEnd)}
                   </AppText>
                 </View>
                 <View
                   style={[styles.pill, { backgroundColor: status.background }]}
                 >
+                  <View style={[styles.pillDot, { backgroundColor: status.color }]} />
                   <AppText style={[styles.pillText, { color: status.color }]}>
                     {status.label}
                   </AppText>
@@ -246,27 +250,25 @@ export default function CaregiverPeople() {
             ]}
             onPress={() => setSheet("person")}
             accessibilityRole="button"
-            accessibilityLabel="Look after someone else"
+            accessibilityLabel="Add someone"
           >
             <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
               <Path
                 d="M10.0001 4.16663V15.8333M4.16675 9.99996H15.8334"
                 stroke={Colors.indigo}
-                strokeWidth={2.16667}
+                strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </Svg>
-            <AppText style={styles.addButtonText}>
-              Look after someone else
-            </AppText>
+            <AppText style={styles.addButtonText}>Add someone</AppText>
           </Pressable>
         </View>
         {selected && (
         <View style={styles.alertOrder}>
           <View style={styles.frame2}>
-            <AppText style={styles.frame2Text}>
-              If {selected.name} misses a check-in
+            <AppText style={styles.frame2Text} accessibilityRole="header">
+              {`If ${selected.name} misses a check-in`.toUpperCase()}
             </AppText>
             <AppText style={styles.frame2Subtitle}>
               We alert people in this order. Drag to change it.
@@ -343,8 +345,8 @@ export default function CaregiverPeople() {
 const styles = StyleSheet.create({
   resendButton: {
     marginTop: 8,
-    minHeight: 52,
-    borderRadius: 18,
+    minHeight: 56,
+    borderRadius: 999,
     backgroundColor: SUN,
     justifyContent: "center",
     alignItems: "center",
@@ -357,9 +359,9 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     marginTop: 8,
-    minHeight: 52,
-    borderRadius: 18,
-    borderWidth: 1,
+    minHeight: 56,
+    borderRadius: 999,
+    borderWidth: 1.5,
     borderColor: Colors.alertLine,
     backgroundColor: Colors.white,
     justifyContent: "center",
@@ -382,16 +384,24 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: 16,
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingBottom: 32,
-    marginTop: 56,
+  },
+  heading: {
+    gap: 6,
   },
   title: {
-    fontSize: 32,
-    fontFamily: FontFamily.extraBold,
+    fontSize: 34,
+    fontFamily: FontFamily.bold,
     color: INK,
-    lineHeight: 35.2,
+    lineHeight: 40,
     letterSpacing: -0.7,
+  },
+  lead: {
+    color: SUBTITLE,
+    fontSize: 17,
+    lineHeight: 24,
+    fontFamily: FigtreeFont.medium,
   },
   wholookFor: {
     flexDirection: "column",
@@ -399,30 +409,20 @@ const styles = StyleSheet.create({
     gap: 10,
     alignSelf: "stretch",
   },
-  subtitle: {
-    color: INK,
-    fontSize: 17,
-    fontFamily: FigtreeFont.bold,
-    lineHeight: 22.1,
-  },
   person: {
     padding: 16,
     alignItems: "center",
     gap: 14,
     alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    borderRadius: 24,
+    // Always 2px so the card doesn't jump when it's selected
+    borderWidth: 2,
+    borderColor: Colors.white,
     backgroundColor: Colors.white,
-    shadowColor: "rgba(20, 23, 59, 0.06)",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 1,
-    shadowRadius: 24,
-    elevation: 12,
+    ...Shadows.card,
     flexDirection: "row",
   },
   personSelected: {
-    borderWidth: 2,
     borderColor: PRIMARY,
   },
   pressed: {
@@ -430,11 +430,11 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   Avater: {
-    width: 54,
-    height: 54,
+    width: 52,
+    height: 52,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 27,
+    borderRadius: 26,
   },
   avatarText: {
     fontSize: 22,
@@ -460,10 +460,17 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingVertical: 6,
-    paddingHorizontal: 10,
-    alignItems: "flex-start",
+    paddingHorizontal: 12,
     borderRadius: 999,
+  },
+  pillDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   pillText: {
     fontSize: 14,
@@ -471,25 +478,23 @@ const styles = StyleSheet.create({
     lineHeight: 18.2,
   },
   addButton: {
-    height: 56,
+    minHeight: 58,
     justifyContent: "center",
     alignItems: "center",
     gap: 10,
     alignSelf: "stretch",
-    borderRadius: 18,
-    borderWidth: 2,
-    borderStyle: "dashed",
-    borderColor: Colors.lilacDisabled,
-    backgroundColor: Colors.white,
+    borderRadius: 999,
+    backgroundColor: LILAC,
     flexDirection: "row",
   },
   addButtonText: {
-    color: INK,
-    fontSize: 17,
+    color: PRIMARY,
+    fontSize: 18,
     fontFamily: FigtreeFont.bold,
-    lineHeight: 22.1,
+    lineHeight: 23,
   },
   alertOrder: {
+    marginTop: 8,
     flexDirection: "column",
     alignItems: "flex-start",
     gap: 10,
@@ -502,10 +507,11 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   frame2Text: {
-    color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
+    color: SUBTITLE,
+    fontSize: 14,
+    lineHeight: 18,
+    letterSpacing: 0.8,
+    fontFamily: FigtreeFont.extraBold,
   },
   frame2Subtitle: {
     alignSelf: "stretch",

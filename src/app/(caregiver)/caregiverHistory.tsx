@@ -75,14 +75,15 @@ export default function CaregiverHistory() {
           />
         }
       >
-        <AppText style={styles.title}>History</AppText>
+        <AppText style={styles.title} accessibilityRole="header">
+          History
+        </AppText>
         <View style={styles.chips}>
           {options.map((person) => (
             <Chip
               key={person.id}
               variant="person"
               label={person.name}
-              avatar={person.name.charAt(0).toUpperCase()}
               selected={person.id === (selectedPerson?.id ?? PRIMARY_ID)}
               onPress={() => setSelectedId(person.id)}
             />
@@ -116,15 +117,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: 16,
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingBottom: 32,
-    marginTop: 56,
   },
   title: {
     color: INK,
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
+    fontSize: 34,
+    lineHeight: 40,
     letterSpacing: -0.7,
   },
   chips: {

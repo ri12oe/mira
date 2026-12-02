@@ -1,9 +1,10 @@
 import { randomUUID } from "expo-crypto";
 import { AppText } from "@/components/app-test";
 import { AlertOrder } from "@/components/alert-order";
-import { BackButton } from "@/components/back-button";
 import { BackupSheet } from "@/components/backup-sheet";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { CloseButton } from "@/components/close-button";
+import { DotSays } from "@/components/dot-says";
 import { formatMinutes } from "@/components/extra-time-picker";
 import BellIcon from "@/components/icons/BellIcon";
 import CheckBadgeLargeIcon from "@/components/icons/CheckBadgeLargeIcon";
@@ -11,8 +12,9 @@ import ClockIcon from "@/components/icons/ClockIcon";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
+import { OptionCard } from "@/components/option-card";
+import { PrimaryButton } from "@/components/primary-button";
 import { RadioCircle } from "@/components/radio-circle";
-import { SegmentedSlider } from "@/components/segmented-slider";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { Backup, CheckInMethod, useCaregiverSetup } from "@/context/caregiver-setup";
 import { useTakerActivity } from "@/hooks/use-taker-activity";
@@ -27,20 +29,13 @@ import { ScrollView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const BACKGROUND = Colors.canvas;
-const SUBTITLE = Colors.slate;
-const MINT = Colors.mint;
-const GREEN = Colors.mintDeep;
-const PRIMARY = Colors.indigo;
-const BORDER = Colors.border;
-const ORANGE = Colors.orange;
-const SUN = Colors.sun;
-const REACH_OPTIONS: { label: string; value: CheckInMethod; icon: (color: string) => ReactNode }[] = [
-  { label: "Text", value: "text", icon: (color: string) => <MessageIcon size={20} color={color} /> },
-  { label: "Phone Call", value: "call", icon: (color: string) => <PhoneIcon size={20} color={color} /> },
-  { label: "Mira app", value: "app", icon: (color: string) => <PhoneSquareIcon size={20} color={color} /> },
+import { Colors, Shadows } from "@/constants/theme";
+
+// Figma redesign: 09 Check in now
+const METHODS: { value: CheckInMethod; title: string; description: (name: string) => string; icon: ReactNode }[] = [
+  { value: "text", title: "Send a text", description: (name) => `${name} replies OK.`, icon: <MessageIcon size={24} color={Colors.indigo} /> },
+  { value: "call", title: "Make a short call", description: (name) => `${name} presses 1.`, icon: <PhoneIcon size={24} color={Colors.indigo} /> },
+  { value: "app", title: "Ask in the Mira app", description: (name) => `${name} taps "I'm okay".`, icon: <PhoneSquareIcon size={24} color={Colors.indigo} /> },
 ];
 const WAIT_OPTIONS = [15, 30, 60, 120];
 const DEFAULT_WAIT_MINUTES = 15;
@@ -53,7 +48,7 @@ const START_PROBLEMS: Record<StartProblem, (name: string) => string> = {
   not_joined: (name) => `${name} hasn't said yes to your invite yet, so Mira can't check in with them.`,
   paused: (name) => `Check-ins for ${name} are paused. Resume them in Settings first.`,
   too_many: (name) => `You've checked on ${name} many times today. Please try calling instead.`,
-  bad_contacts: () => "One of the people to alert has a phone number that's too short. Check it under \"Then we alert\".",
+  bad_contacts: () => "One of the people to alert has a phone number that's too short. Check it under \"Who gets alerted\".",
   offline: () => "We couldn't reach Mira. Check that you're online, then try again.",
   failed: () => "Something went wrong. Please try again.",
 };
@@ -97,6 +92,8 @@ export default function CheckInNow() {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<StartProblem | null>(null);
 
+  const defaultForMethod = method === "text" ? defaultMessage : method === "call" ? defaultCallMessage : defaultAppMessage;
+
   const send = async () => {
     if (sending) return;
     const contacts = backups.map((b) => ({ name: b.name.trim(), phone: toE164(b.phone), alertAfter: b.alertAfter }));
@@ -106,7 +103,6 @@ export default function CheckInNow() {
     }
     setSending(true);
     setProblem(null);
-    const defaultForMethod = method === "text" ? defaultMessage : method === "call" ? defaultCallMessage : defaultAppMessage;
     const result = await startCheckInNow({
       takerId,
       method,
@@ -152,6 +148,8 @@ export default function CheckInNow() {
     setSheet("alerts");
   };
 
+  const alertLine = backups.length ? `You, then ${backups.map((backup) => backup.name).join(", ")}` : "Only you";
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
@@ -160,18 +158,13 @@ export default function CheckInNow() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topBar}>
-          <BackButton />
+          <CloseButton />
           <AppText style={styles.topBarText}>Check in now</AppText>
         </View>
-        <View style={styles.header}>
-          <AppText style={styles.headerText}>
-            Check on {primaryName} now
-          </AppText>
-          <AppText style={styles.headerSubtitle}>
-            We&apos;ll ask {primaryName} to confirm okay, even outside usual
-            time.
-          </AppText>
-        </View>
+        <DotSays text={`I'll ask ${primaryName} right away.`} />
+        <AppText style={styles.title} accessibilityRole="header">
+          How should I ask {primaryName}?
+        </AppText>
         {checkedInToday && (
           <View style={styles.alreadyCheckedIn}>
             <CheckBadgeLargeIcon />
@@ -182,21 +175,21 @@ export default function CheckInNow() {
             </AppText>
           </View>
         )}
-        <View style={styles.howtoReach}>
-          <AppText style={styles.howtoReachText}>
-            How should we reach {primaryName}?
-          </AppText>
-          <SegmentedSlider
-            options={REACH_OPTIONS}
-            value={method}
-            onChange={setMethod}
-            height={64}
-            backgroundColor={Colors.lilacMist}
-          />
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {METHODS.map((option) => (
+            <OptionCard
+              key={option.value}
+              title={option.title}
+              description={option.description(primaryName)}
+              icon={option.icon}
+              selected={method === option.value}
+              onPress={() => setMethod(option.value)}
+            />
+          ))}
         </View>
-        <View style={styles.message}>
+        <View style={styles.card}>
           <View style={styles.labelrow}>
-            <AppText style={styles.labelrowText}>
+            <AppText style={styles.cardLabel}>
               {method === "call" ? `${primaryName} will hear` : `${primaryName} will get`}
             </AppText>
             <Pressable
@@ -204,111 +197,62 @@ export default function CheckInNow() {
                 setDraftMessage(message);
                 setSheet("message");
               }}
-              style={({ pressed }) => pressed && styles.pressed}
+              style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
               accessibilityRole="button"
               accessibilityLabel="Edit check-in message"
               accessibilityHint="Opens the message editor"
-              hitSlop={10}
             >
               <AppText style={styles.editButtonText}>Edit</AppText>
             </Pressable>
           </View>
-          <View style={styles.messagePreview}>
-            <View style={styles.bubble}>
-              <AppText style={styles.bubbleText}>
-                {message}
-              </AppText>
-            </View>
+          <View style={styles.bubble}>
+            <AppText style={styles.bubbleText}>{message}</AppText>
           </View>
         </View>
-        <View style={styles.ifDontReply}>
-          <AppText style={styles.ifDontReplyText}>
-            If {primaryName} doesn&apos;t {method === "text" ? "reply" : "confirm"}
-          </AppText>
-          <View style={styles.stepCards}>
-            <View style={styles.row}>
-              <View style={styles.IconTile}>
-                <ClockIcon size={20} color={PRIMARY} />
-              </View>
-              <View style={styles.texts}>
-                <AppText style={styles.textsTitle}>We wait</AppText>
-                <AppText style={styles.textsub}>{formatMinutes(waitMinutes)}</AppText>
-              </View>
-              <Pressable
-                onPress={() => {
-                  setDraftWait(waitMinutes);
-                  setCustomWait(!WAIT_OPTIONS.includes(waitMinutes));
-                  setCustomMinutes(String(waitMinutes));
-                  setSheet("wait");
-                }}
-                style={({ pressed }) => pressed && styles.pressed}
-                accessibilityRole="button"
-                accessibilityLabel="Change wait time"
-                hitSlop={10}
-              >
-                <AppText style={[styles.editButtonText, { fontSize: 16 }]}>
-                  Change
-                </AppText>
-              </Pressable>
-            </View>
-            <View style={styles.row}>
-              <View style={[styles.IconTile, { backgroundColor: SUN }]}>
-                <BellIcon size={20} color={ORANGE} />
-              </View>
-              <View style={styles.texts}>
-                <AppText style={styles.textsTitle}>Then we alert</AppText>
-                <AppText style={styles.textsub}>
-                  {backups.length ? `You, then ${backups.map((backup) => backup.name).join(", ")}` : "Only you"}
-                </AppText>
-              </View>
-              <Pressable
-                onPress={() => {
-                  setDraftBackups(backups);
-                  setSheet("alerts");
-                }}
-                style={({ pressed }) => pressed && styles.pressed}
-                accessibilityRole="button"
-                accessibilityLabel="Change who gets alerted"
-                hitSlop={10}
-              >
-                <AppText style={[styles.editButtonText, { fontSize: 16 }]}>
-                  Change
-                </AppText>
-              </Pressable>
-            </View>
-          </View>
+        <View style={styles.rows}>
+          <SettingRow
+            icon={<BellIcon size={22} color={Colors.orange} />}
+            tint={Colors.sun}
+            label="Alert me after"
+            value={formatMinutes(waitMinutes)}
+            accessibilityLabel={`Alert me after ${formatMinutes(waitMinutes)}. Change wait time`}
+            onPress={() => {
+              setDraftWait(waitMinutes);
+              setCustomWait(!WAIT_OPTIONS.includes(waitMinutes));
+              setCustomMinutes(String(waitMinutes));
+              setSheet("wait");
+            }}
+          />
+          <View style={styles.rowDivider} />
+          <SettingRow
+            icon={<ClockIcon size={22} color={Colors.indigo} />}
+            tint={Colors.lilac}
+            label="Who gets alerted"
+            value={alertLine}
+            accessibilityLabel={`Who gets alerted: ${alertLine}. Change who gets alerted`}
+            onPress={() => {
+              setDraftBackups(backups);
+              setSheet("alerts");
+            }}
+          />
         </View>
-        <View style={styles.buttons}>
+        <AppText style={styles.note}>
+          {backups.length
+            ? "Only for this check-in. Your usual backups aren't alerted."
+            : "Only you are alerted this time, not backups."}
+        </AppText>
+        <View style={styles.footer}>
           {problem && (
             <AppText style={styles.problemText} accessibilityRole="alert">
               {START_PROBLEMS[problem](primaryName)}
             </AppText>
           )}
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton,
-              sending && styles.disabled,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel={`Send check-in to ${primaryName}`}
-            accessibilityRole="button"
-            accessibilityState={{ busy: sending, disabled: sending }}
-            disabled={sending}
+          <PrimaryButton
+            label={`Ask ${primaryName} now`}
             onPress={send}
-          >
-            <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-              <Path
-                d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
-                stroke="white"
-                strokeWidth={1.83333}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-            <AppText style={styles.nextButtonText}>
-              Send check-in to {primaryName}
-            </AppText>
-          </Pressable>
+            busy={sending}
+            icon={<PlaneIcon />}
+          />
         </View>
       </ScrollView>
       <BottomSheet
@@ -326,76 +270,70 @@ export default function CheckInNow() {
           placeholder="Write your check-in message"
         />
         <Pressable
-          onPress={() => setDraftMessage(method === "text" ? defaultMessage : method === "call" ? defaultCallMessage : defaultAppMessage)}
+          onPress={() => setDraftMessage(defaultForMethod)}
           accessibilityRole="button"
           accessibilityLabel="Reset check-in message"
           style={({ pressed }) => [styles.sheetAction, pressed && styles.pressed]}
         >
           <AppText style={styles.editButtonText}>Reset message</AppText>
         </Pressable>
-        <Pressable
+        <PrimaryButton
+          label="Save message"
+          arrow={false}
+          disabled={!draftMessage.trim()}
           onPress={() => {
             if (method === "text") setTextMessage(draftMessage.trim());
             else if (method === "call") setCallMessage(draftMessage.trim());
             else setAppMessage(draftMessage.trim());
             closeSheet();
           }}
-          disabled={!draftMessage.trim()}
-          accessibilityRole="button"
-          accessibilityLabel="Save message"
-          accessibilityState={{ disabled: !draftMessage.trim() }}
-          style={({ pressed }) => [
-            styles.nextButton,
-            !draftMessage.trim() && styles.disabled,
-            pressed && styles.pressed,
-          ]}
-        >
-          <AppText style={styles.nextButtonText}>Save message</AppText>
-        </Pressable>
+        />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "wait"}
-        title="Time before alerts"
-        subtitle={`How long should we wait for ${primaryName} to confirm?`}
+        title="Alert me after"
+        subtitle={`How long should Mira wait for ${primaryName}?`}
         onClose={closeSheet}
       >
-        {WAIT_OPTIONS.map((minutes) => (
+        <View accessibilityRole="radiogroup" style={styles.waitList}>
+          {WAIT_OPTIONS.map((minutes) => (
+            <Pressable
+              key={minutes}
+              onPress={() => {
+                setDraftWait(minutes);
+                setCustomWait(false);
+              }}
+              accessibilityRole="radio"
+              accessibilityLabel={formatMinutes(minutes)}
+              accessibilityState={{ checked: !customWait && draftWait === minutes }}
+              style={({ pressed }) => [
+                styles.waitOption,
+                !customWait && draftWait === minutes && styles.waitOptionSelected,
+                pressed && styles.pressed,
+              ]}
+            >
+              <AppText style={styles.waitText}>{formatMinutes(minutes)}</AppText>
+              <RadioCircle selected={!customWait && draftWait === minutes} />
+            </Pressable>
+          ))}
           <Pressable
-            key={minutes}
-            onPress={() => {
-              setDraftWait(minutes);
-              setCustomWait(false);
-            }}
+            onPress={() => setCustomWait(true)}
             accessibilityRole="radio"
-            accessibilityLabel={formatMinutes(minutes)}
-            accessibilityState={{ checked: !customWait && draftWait === minutes }}
+            accessibilityLabel="Custom wait time"
+            accessibilityState={{ checked: customWait }}
             style={({ pressed }) => [
               styles.waitOption,
-              !customWait && draftWait === minutes && styles.waitOptionSelected,
+              customWait && styles.waitOptionSelected,
               pressed && styles.pressed,
             ]}
           >
-            <AppText style={styles.textsub}>{formatMinutes(minutes)}</AppText>
-            <RadioCircle selected={!customWait && draftWait === minutes} />
+            <AppText style={styles.waitText}>Other</AppText>
+            <RadioCircle selected={customWait} />
           </Pressable>
-        ))}
-        <Pressable
-          onPress={() => setCustomWait(true)}
-          accessibilityRole="radio"
-          accessibilityLabel="Custom wait time"
-          accessibilityState={{ checked: customWait }}
-          style={({ pressed }) => [
-            styles.waitOption,
-            customWait && styles.waitOptionSelected,
-            pressed && styles.pressed,
-          ]}
-        >
-          <AppText style={styles.textsub}>Custom</AppText>
-          <RadioCircle selected={customWait} />
-        </Pressable>
+        </View>
         {customWait && (
           <View style={styles.customWaitField}>
-            <AppText style={styles.labelrowText}>Minutes before alerts</AppText>
+            <AppText style={styles.cardLabel}>Minutes before alerts</AppText>
             <TextInput
               value={customMinutes}
               onChangeText={setCustomMinutes}
@@ -407,28 +345,20 @@ export default function CheckInNow() {
             />
             {!validCustomWait && (
               <AppText style={styles.validationError} accessibilityLiveRegion="polite">
-                Enter a positive whole number of minutes.
+                Enter a whole number of minutes, like 45.
               </AppText>
             )}
           </View>
         )}
-        <Pressable
+        <PrimaryButton
+          label="Save"
+          arrow={false}
+          disabled={!canSaveWait}
           onPress={() => {
             setWaitMinutes(customWait ? customWaitMinutes : draftWait);
             closeSheet();
           }}
-          disabled={!canSaveWait}
-          accessibilityRole="button"
-          accessibilityLabel="Save wait time"
-          accessibilityState={{ disabled: !canSaveWait }}
-          style={({ pressed }) => [
-            styles.nextButton,
-            !canSaveWait && styles.disabled,
-            pressed && styles.pressed,
-          ]}
-        >
-          <AppText style={styles.nextButtonText}>Save wait time</AppText>
-        </Pressable>
+        />
       </BottomSheet>
       <BottomSheet
         visible={sheet === "alerts"}
@@ -444,17 +374,14 @@ export default function CheckInNow() {
           onEditBackup={openBackup}
           onAddBackup={() => openBackup(null)}
         />
-        <Pressable
+        <PrimaryButton
+          label="Save"
+          arrow={false}
           onPress={() => {
             setBackups(draftBackups);
             closeSheet();
           }}
-          accessibilityRole="button"
-          accessibilityLabel="Save alert contacts"
-          style={({ pressed }) => [styles.nextButton, pressed && styles.pressed]}
-        >
-          <AppText style={styles.nextButtonText}>Save alert contacts</AppText>
-        </Pressable>
+        />
       </BottomSheet>
       <BackupSheet
         visible={sheet === "backup"}
@@ -467,17 +394,58 @@ export default function CheckInNow() {
   );
 }
 
+function SettingRow({
+  icon,
+  tint,
+  label,
+  value,
+  accessibilityLabel,
+  onPress,
+}: {
+  icon: ReactNode;
+  tint: string;
+  label: string;
+  value: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
+      <View style={[styles.iconTile, { backgroundColor: tint }]}>{icon}</View>
+      <AppText style={styles.rowLabel}>{label}</AppText>
+      <AppText style={styles.rowValue} numberOfLines={2}>
+        {value}
+      </AppText>
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Path d="m9 6 6 6-6 6" stroke={Colors.slate} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    </Pressable>
+  );
+}
+
+function PlaneIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+      <Path
+        d="M3.33337 10L16.6667 3.33337L11.6667 16.6667L9.16671 10.8334L3.33337 10Z"
+        stroke={Colors.indigo}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
-  problemText: {
-    color: Colors.alertDeep,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
-    lineHeight: 23,
-    marginBottom: 12,
-  },
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
@@ -486,251 +454,213 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: 20,
     paddingHorizontal: 24,
-    paddingVertical: 24,
-    paddingBottom: 108,
-    marginTop: 56,
+    paddingTop: 12,
+    paddingBottom: 40,
   },
   topBar: {
+    flexDirection: "row",
     alignItems: "center",
     gap: 16,
-    alignSelf: "stretch",
-    flexDirection: "row",
   },
   topBarText: {
     fontFamily: FigtreeFont.bold,
-    fontSize: 16,
-    color: SUBTITLE,
+    fontSize: 17,
+    color: Colors.slate,
   },
-  header: {
-    flexDirection: "column",
-    gap: 8,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-  },
-  headerText: {
-    color: INK,
-    alignSelf: "stretch",
+  title: {
+    color: Colors.ink,
     fontSize: 32,
-    lineHeight: 35.2,
+    lineHeight: 36,
     letterSpacing: -0.8,
     fontFamily: FontFamily.bold,
   },
-  headerSubtitle: {
-    alignSelf: "stretch",
-    color: SUBTITLE,
-    fontSize: 17,
-    lineHeight: 24.65,
-    fontFamily: FigtreeFont.medium,
-  },
   alreadyCheckedIn: {
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     gap: 12,
-    alignSelf: "stretch",
-    borderRadius: 16,
-    backgroundColor: MINT,
+    borderRadius: 20,
+    backgroundColor: Colors.mint,
     flexDirection: "row",
     alignItems: "center",
   },
   alreadyCheckedInText: {
     flex: 1,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 22,
     fontFamily: FigtreeFont.semiBold,
-    color: GREEN,
+    color: Colors.mintDeep,
   },
   alreadyCheckedInTextBold: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontFamily: FigtreeFont.extraBold,
-    color: GREEN,
-  },
-  howtoReach: {
-    flexDirection: "column",
-    gap: 8,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-  },
-  howtoReachText: {
-    color: INK,
     fontSize: 16,
+    lineHeight: 22,
+    fontFamily: FigtreeFont.extraBold,
+    color: Colors.mintDeep,
+  },
+  options: {
+    gap: 12,
+  },
+  card: {
+    gap: 12,
+    padding: 16,
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  labelrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  cardLabel: {
+    color: Colors.ink,
+    fontSize: 17,
     fontFamily: FigtreeFont.bold,
+  },
+  editButton: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
+    justifyContent: "center",
+  },
+  editButtonText: {
+    color: Colors.indigo,
+    fontSize: 16,
+    fontFamily: FigtreeFont.extraBold,
+  },
+  bubble: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderBottomLeftRadius: 6,
+    backgroundColor: Colors.indigo,
+  },
+  bubbleText: {
+    color: Colors.white,
+    fontSize: 17,
+    lineHeight: 24,
+    fontFamily: FigtreeFont.semiBold,
+  },
+  rows: {
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    overflow: "hidden",
+    ...Shadows.card,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 72,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  rowPressed: {
+    backgroundColor: Colors.lilacPale,
+  },
+  rowDivider: {
+    height: 1,
+    marginLeft: 72,
+    backgroundColor: Colors.divider,
+  },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  rowLabel: {
+    flex: 1,
+    color: Colors.ink,
+    fontSize: 17,
+    fontFamily: FigtreeFont.bold,
+  },
+  rowValue: {
+    flexShrink: 1,
+    maxWidth: "45%",
+    textAlign: "right",
+    color: Colors.indigo,
+    fontSize: 16,
+    fontFamily: FigtreeFont.extraBold,
+  },
+  note: {
+    color: Colors.slate,
+    fontSize: 16,
+    lineHeight: 23,
+    fontFamily: FigtreeFont.medium,
+    textAlign: "center",
+  },
+  footer: {
+    marginTop: "auto",
+    gap: 12,
+  },
+  problemText: {
+    color: Colors.alertDeep,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 16,
+    lineHeight: 23,
   },
   messageInput: {
     minHeight: 140,
     padding: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BORDER,
-    color: INK,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    color: Colors.ink,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 17,
     lineHeight: 24,
   },
   sheetAction: {
-    minHeight: 44,
+    minHeight: 48,
     justifyContent: "center",
     alignItems: "center",
   },
+  waitList: {
+    gap: 10,
+  },
   waitOption: {
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BORDER,
+    minHeight: 58,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   waitOptionSelected: {
     backgroundColor: Colors.lilacPale,
-    borderColor: PRIMARY,
+    borderColor: Colors.indigo,
+    borderWidth: 2,
+  },
+  waitText: {
+    color: Colors.ink,
+    fontSize: 17,
+    fontFamily: FigtreeFont.bold,
   },
   customWaitField: {
     gap: 8,
   },
   customWaitInput: {
-    minHeight: 56,
-    paddingHorizontal: 16,
+    minHeight: 58,
+    paddingHorizontal: 18,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BORDER,
-    color: INK,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    color: Colors.ink,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 17,
   },
   validationError: {
     color: Colors.alert,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 14,
-  },
-  message: {
-    flexDirection: "column",
-    gap: 8,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-  },
-  labelrow: {
-    justifyContent: "space-between",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  labelrowText: {
-    color: INK,
-    fontSize: 16,
-    fontFamily: FigtreeFont.bold,
-  },
-  editButtonText: {
-    color: PRIMARY,
-    fontSize: 15,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  messagePreview: {
-    padding: 14,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
-  },
-  bubble: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    borderBottomRightRadius: 18,
-    borderBottomLeftRadius: 6,
-    backgroundColor: Colors.lilacPale,
-  },
-  bubbleText: {
-    flex: 1,
-    color: INK,
-    fontSize: 16,
-    lineHeight: 23.2,
     fontFamily: FigtreeFont.semiBold,
-  },
-  ifDontReply: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 8,
-    alignSelf: "stretch",
-  },
-  ifDontReplyText: {
-    color: INK,
-    fontSize: 16,
-    fontFamily: FigtreeFont.bold,
-  },
-  stepCards: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
-  },
-  row: {
-    flexDirection: "row",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 14,
-    alignSelf: "stretch",
-    borderBottomColor: Colors.divider,
-    borderBottomWidth: 1,
-  },
-  IconTile: {
-    width: 40,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 13,
-    backgroundColor: Colors.lilac,
-  },
-  texts: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 2,
-    flex: 1,
-  },
-  textsTitle: {
-    color: SUBTITLE,
     fontSize: 15,
-    fontFamily: FigtreeFont.semiBold,
-  },
-  textsub: {
-    color: INK,
-    fontSize: 16,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  buttons: {},
-  nextButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexShrink: 0,
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-    flexDirection: "row",
-    gap: 10,
-  },
-  nextButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
   },
   pressed: {
     transform: [{ scale: 0.97 }],
     opacity: 0.9,
-  },
-  disabled: {
-    opacity: 0.4,
   },
 });

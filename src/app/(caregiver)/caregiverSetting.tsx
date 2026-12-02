@@ -7,12 +7,18 @@ import {
 } from "@/components/check-in-method-sheet";
 import { Chip } from "@/components/chip";
 import { ExtraTimePicker, formatMinutes } from "@/components/extra-time-picker";
-import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
+import BellIcon from "@/components/icons/BellIcon";
+import ClockIcon from "@/components/icons/ClockIcon";
+import HeartIcon from "@/components/icons/HeartIcon";
+import MessageIcon from "@/components/icons/MessageIcon";
+import UserIcon from "@/components/icons/UserIcon";
+import { PrimaryButton } from "@/components/primary-button";
 import { TimeWindowPicker } from "@/components/time-window-picker";
 import { WINDOWS } from "@/constants/check-in-windows";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import {
   CaregiverSetupData,
+  PRIMARY_PERSON_ID,
   useCaregiverSetup,
 } from "@/context/caregiver-setup";
 import { signOut as signOutOfMira } from "@/lib/auth";
@@ -20,18 +26,13 @@ import { forgetThisPhone } from "@/lib/push";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { router } from "expo-router";
 import { Image } from "expo-image";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { ToggleSwitch } from "@/components/toggle-switch";
 
-import { Colors } from "@/constants/theme";
-const BACKGROUND = Colors.canvas;
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const BORDERCOLOR = Colors.border;
-const PRIMARY = Colors.indigo;
+import { Colors, Shadows } from "@/constants/theme";
 
 export default function CaregiverSetting() {
   const {
@@ -45,11 +46,17 @@ export default function CaregiverSetting() {
     yourPhotoUri,
     people,
     selectedId,
+    setSelectedId,
     update,
     updatePerson,
     reset,
   } = useCaregiverSetup();
 
+  // Person chips at the top, as on People (only when there's more than one)
+  const chips = [
+    ...(primaryName.trim() ? [{ id: PRIMARY_PERSON_ID, name: primaryName.trim() }] : []),
+    ...people.map((person) => ({ id: person.id, name: person.firstName.trim() })),
+  ];
   const selectedPerson = people.find((person) => person.id === selectedId);
   const name = (selectedPerson?.firstName ?? primaryName).trim();
   const start = selectedPerson?.windowStart ?? primaryStart;
@@ -95,172 +102,84 @@ export default function CaregiverSetting() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AppText style={styles.title}>Settings</AppText>
+        <AppText style={styles.title} accessibilityRole="header">
+          Settings
+        </AppText>
         <SyncBanner />
-        <View style={styles.checkIn}>
-          <AppText style={styles.checkInText}>
-            {name ? `${name}'s check in` : "Their check in"}
-          </AppText>
-          <View style={styles.group}>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => setSheet("window")}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.rowText}>Check-in window</AppText>
-              <AppText style={styles.rowValue}>
-                {formatTimeRange(start, end)}
-              </AppText>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => setSheet("method")}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.rowText}>
-                {name ? `How ${name} checks in` : "How they check in"}
-              </AppText>
-              <AppText style={styles.rowValue}>{METHOD_LABELS[method]}</AppText>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => setSheet("extraTime")}
-              accessibilityRole="button"
-            >
-              <AppText style={styles.rowText}>Extra time before alerts</AppText>
-              <AppText style={styles.rowValue}>
-                {formatMinutes(extraMinutes).replace("minutes", "min")}
-              </AppText>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            <View style={styles.rowLast}>
-              <View style={styles.rowFrame}>
-                <AppText style={styles.rowText2}>Pause check-ins</AppText>
-                <AppText style={styles.rowValue2}>
-                  For trips or hospital stays
-                </AppText>
-              </View>
-              <ToggleSwitch
-                value={paused}
-                onValueChange={(value) => updateCheckIn({ paused: value })}
-                label="Pause check-ins"
+        {chips.length > 1 && (
+          <View style={styles.chips} accessibilityRole="tablist">
+            {chips.map((chip) => (
+              <Chip
+                key={chip.id}
+                label={chip.name}
+                variant="person"
+                selected={(selectedPerson?.id ?? PRIMARY_PERSON_ID) === chip.id}
+                onPress={() => setSelectedId(chip.id)}
+                accessibilityLabel={`Show ${chip.name}'s settings`}
               />
-            </View>
+            ))}
           </View>
-        </View>
-        <View style={styles.checkIn}>
-          <AppText style={styles.checkInText}>Your alerts</AppText>
-          <View style={styles.group}>
-            <View style={styles.rowLast}>
-              <View style={styles.rowFrame}>
-                <AppText style={styles.rowText2}>Also text me</AppText>
-                <AppText style={styles.rowValue2}>
-                  In case notifications are off
-                </AppText>
-              </View>
-              <ToggleSwitch
-                value={alsoText}
-                onValueChange={setAlsoText}
-                label="Also text me"
-              />
-            </View>
-          </View>
-        </View>
-        <View style={styles.checkIn}>
-          <AppText style={styles.checkInText}>Account</AppText>
-          <View style={styles.group}>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => router.push("/caregiverProfile")}
-              accessibilityRole="button"
-              accessibilityLabel="Your profile"
-            >
-              <View style={styles.AvaterFrame}>
-                {yourPhotoUri ? (
-                  <Image source={{ uri: yourPhotoUri }} style={styles.profilePhoto} contentFit="cover" />
-                ) : (
-                  <AppText style={styles.AvaterName}>
-                    {yourFirstName.trim().charAt(0).toUpperCase() || "?"}
-                  </AppText>
-                )}
-              </View>
-              <AppText style={styles.rowText}>Your profile</AppText>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() => router.push("/helpAndSupport")}
-              accessibilityRole="button"
-            >
-              <View
-                style={[
-                  styles.AvaterFrame,
-                  { borderRadius: 10, backgroundColor: Colors.mint },
-                ]}
-              >
-                <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
-                  <Path
-                    d="M9 15.75C12.7279 15.75 15.75 12.7279 15.75 9C15.75 5.27208 12.7279 2.25 9 2.25C5.27208 2.25 2.25 5.27208 2.25 9C2.25 12.7279 5.27208 15.75 9 15.75Z"
-                    stroke={Colors.teal}
-                    strokeWidth={1.65}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <Path
-                    d="M7.125 7.12505C7.12618 6.78729 7.21857 6.45612 7.39242 6.16653C7.56627 5.87694 7.81512 5.63969 8.11267 5.47984C8.41021 5.32 8.74542 5.2435 9.08285 5.25842C9.42029 5.27335 9.74742 5.37915 10.0297 5.56464C10.312 5.75014 10.5389 6.00844 10.6865 6.31224C10.8341 6.61605 10.8969 6.95409 10.8682 7.29064C10.8396 7.62719 10.7205 7.94975 10.5237 8.22424C10.3269 8.49872 10.0596 8.71494 9.75 8.85005C9.3 9.07505 9 9.52505 9 10.0501"
-                    stroke={Colors.teal}
-                    strokeWidth={1.65}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <Path
-                    d="M9 12.75V13.125"
-                    stroke={Colors.teal}
-                    strokeWidth={1.65}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
-              <AppText style={styles.rowText}>Help and support</AppText>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={signOut}
-              accessibilityRole="button"
-            >
-              <View
-                style={[
-                  styles.AvaterFrame,
-                  { borderRadius: 10, backgroundColor: Colors.alertBg },
-                ]}
-              >
-                <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
-                  <Path
-                    d="M10.5 3.75H13.5C13.6989 3.75 13.8897 3.82902 14.0303 3.96967C14.171 4.11032 14.25 4.30109 14.25 4.5V13.5C14.25 13.6989 14.171 13.8897 14.0303 14.0303C13.8897 14.171 13.6989 14.25 13.5 14.25H10.5"
-                    stroke={Colors.alertText}
-                    strokeWidth={1.65}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <Path
-                    d="M7.5 6L4.5 9L7.5 12M4.5 9H11.25"
-                    stroke={Colors.alertText}
-                    strokeWidth={1.65}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
-              <AppText style={[styles.rowText, { color: Colors.alertText }]}>
-                Sign out
-              </AppText>
-            </Pressable>
-          </View>
-        </View>
+        )}
+        <Section title={name ? `${name}'s check-in` : "Their check-in"}>
+          <Row
+            icon={<ClockIcon size={22} color={Colors.indigo} />}
+            label="Check-in window"
+            value={formatTimeRange(start, end)}
+            onPress={() => setSheet("window")}
+          />
+          <Row
+            icon={<MessageIcon size={22} color={Colors.indigo} />}
+            label={name ? `How ${name} checks in` : "How they check in"}
+            value={METHOD_LABELS[method]}
+            onPress={() => setSheet("method")}
+          />
+          <Row
+            icon={<BellIcon size={22} color={Colors.indigo} />}
+            label="Extra time before alerts"
+            value={formatMinutes(extraMinutes).replace("minutes", "min")}
+            onPress={() => setSheet("extraTime")}
+          />
+          <SwitchRow
+            label="Pause check-ins"
+            hint="For trips or hospital stays. Nobody is alerted."
+            value={paused}
+            onValueChange={(value) => updateCheckIn({ paused: value })}
+          />
+        </Section>
+        <Section title="Your alerts">
+          <SwitchRow
+            label="Also text me"
+            hint="In case an app alert doesn't come through."
+            value={alsoText}
+            onValueChange={setAlsoText}
+          />
+        </Section>
+        <Section title="Account">
+          <Row
+            icon={
+              yourPhotoUri ? (
+                <Image source={{ uri: yourPhotoUri }} style={styles.profilePhoto} contentFit="cover" />
+              ) : (
+                <UserIcon size={22} color={Colors.indigo} />
+              )
+            }
+            label="Your profile"
+            accessibilityLabel={`Your profile, ${yourFirstName.trim() || "you"}`}
+            onPress={() => router.push("/caregiverProfile")}
+          />
+          <Row
+            icon={<HeartIcon size={22} color={Colors.indigo} />}
+            label="Help and support"
+            onPress={() => router.push("/helpAndSupport")}
+          />
+        </Section>
+        <Pressable
+          style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}
+          onPress={signOut}
+          accessibilityRole="button"
+        >
+          <AppText style={styles.signOutText}>Sign out</AppText>
+        </Pressable>
       </ScrollView>
 
       <BottomSheet
@@ -268,7 +187,7 @@ export default function CaregiverSetting() {
         title="Check-in window"
         onClose={() => setSheet(null)}
       >
-        <View style={styles.chips}>
+        <View style={styles.windowChips}>
           {WINDOWS.map((w) => (
             <Chip
               key={w.id}
@@ -286,13 +205,7 @@ export default function CaregiverSetting() {
           onChangeStart={setStart}
           onChangeEnd={setEnd}
         />
-        <Pressable
-          style={styles.saveButton}
-          onPress={() => setSheet(null)}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.saveButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" arrow={false} onPress={() => setSheet(null)} />
       </BottomSheet>
 
       <CheckInMethodSheet
@@ -315,151 +228,179 @@ export default function CaregiverSetting() {
           onChange={(value) => updateCheckIn({ extraMinutes: value })}
           windowEnd={end}
         />
-        <Pressable
-          style={styles.saveButton}
-          onPress={() => setSheet(null)}
-          accessibilityRole="button"
-        >
-          <AppText style={styles.saveButtonText}>Save</AppText>
-        </Pressable>
+        <PrimaryButton label="Save" arrow={false} onPress={() => setSheet(null)} />
       </BottomSheet>
     </SafeAreaView>
   );
 }
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <AppText style={styles.sectionTitle} accessibilityRole="header">
+        {title.toUpperCase()}
+      </AppText>
+      {children}
+    </View>
+  );
+}
+
+/** One white card that opens something (Figma redesign: Settings row) */
+function Row({
+  icon,
+  label,
+  value,
+  accessibilityLabel,
+  onPress,
+}: {
+  icon: ReactNode;
+  label: string;
+  value?: string;
+  accessibilityLabel?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? (value ? `${label}, ${value}` : label)}
+    >
+      <View style={styles.iconTile}>{icon}</View>
+      <AppText style={styles.rowText}>{label}</AppText>
+      {value ? <AppText style={styles.rowValue}>{value}</AppText> : null}
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Path d="m9 6 6 6-6 6" stroke={Colors.slate} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    </Pressable>
+  );
+}
+
+function SwitchRow({
+  label,
+  hint,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  hint: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowFrame}>
+        <AppText style={[styles.rowText, styles.switchLabel]}>{label}</AppText>
+        <AppText style={styles.rowHint}>{hint}</AppText>
+      </View>
+      <ToggleSwitch value={value} onValueChange={onValueChange} label={label} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  profilePhoto: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 999,
-  },
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingTop: 24,
+    gap: 20,
+    paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 32,
-    marginTop: 56,
   },
   title: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
-    letterSpacing: -0.7,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: -0.8,
   },
-  checkIn: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 8,
-    alignSelf: "stretch",
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
   },
-  checkInText: {
-    color: SUBTITLE,
-    fontSize: 16,
-    lineHeight: 20.8,
-    fontFamily: FigtreeFont.bold,
+  section: {
+    gap: 10,
   },
-  group: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
+  sectionTitle: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 14,
+    letterSpacing: 0.8,
   },
   row: {
-    height: 56,
+    minHeight: 64,
+    paddingVertical: 12,
     paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    borderBottomWidth: 1,
-    borderBottomColor: BORDERCOLOR,
     flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderRadius: 22,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: Colors.lilac,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  profilePhoto: {
+    width: "100%",
+    height: "100%",
+  },
+  rowFrame: {
+    flex: 1,
+    gap: 2,
   },
   rowText: {
     flex: 1,
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.bold,
     fontSize: 17,
-    lineHeight: 22.1,
+    lineHeight: 22,
+  },
+  switchLabel: {
+    flex: 0,
   },
   rowValue: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
-    lineHeight: 23.2,
   },
-  rowLast: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  rowFrame: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 2,
-    flex: 1,
-  },
-  rowText2: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  rowValue2: {
-    color: SUBTITLE,
+  rowHint: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 14,
-    lineHeight: 19.6,
+    fontSize: 15,
+    lineHeight: 20,
   },
-  AvaterFrame: {
-    width: 32,
-    height: 32,
+  signOut: {
+    alignSelf: "center",
+    minHeight: 48,
+    paddingHorizontal: 24,
     justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 16,
-    backgroundColor: Colors.lilac,
   },
-  AvaterName: {
-    color: PRIMARY,
-    fontSize: 14,
-    lineHeight: 18.2,
+  signOutText: {
+    color: Colors.alertText,
     fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
   },
-  rowPressed: {
-    backgroundColor: BACKGROUND,
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
-  chips: {
-    alignItems: "flex-start",
-    gap: 8,
-    alignSelf: "stretch",
+  windowChips: {
     flexDirection: "row",
-  },
-  saveButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  saveButtonText: {
-    color: Colors.white,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 19,
-    lineHeight: 22.8,
+    flexWrap: "wrap",
+    gap: 8,
   },
 });

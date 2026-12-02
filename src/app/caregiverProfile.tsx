@@ -15,16 +15,11 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Path, Svg } from "react-native-svg";
-import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
-import { Colors } from "@/constants/theme";
-const BACKGROUND = Colors.canvas;
-const INK = Colors.ink;
-const PRIMARY = Colors.indigo;
-const LILAC = Colors.lilac;
-const SUBTITLE = Colors.slate;
+import { PrimaryButton } from "@/components/primary-button";
+import { TextField } from "@/components/text-field";
+import { Colors, Shadows } from "@/constants/theme";
 
-const AVATAR_SIZE = 104;
-const CAMERA_SIZE = 38;
+const AVATAR_SIZE = 84;
 
 const FIELD_LABELS = {
   name: "Name",
@@ -70,6 +65,13 @@ export default function CaregiverProfile() {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  // Name and email are typed right on the page (Figma redesign: 23 Your profile)
+  const [fieldErrors, setFieldErrors] = useState({ name: "", email: "" });
+  const type = (key: "name" | "email", text: string) => {
+    setDraft((previous) => ({ ...previous, [key]: text }));
+    setFieldErrors((previous) => ({ ...previous, [key]: "" }));
+    setMessage("");
+  };
 
   // "Delete my account": a sheet that lists what's deleted, then a second tap
   const [deleteSheet, setDeleteSheet] = useState(false);
@@ -112,13 +114,11 @@ export default function CaregiverProfile() {
     setField(null);
   };
   const save = () => {
-    for (const key of ["name", "email"] as const) {
-      const validationError = fieldError(key, draft[key]);
-      if (validationError) {
-        edit(key);
-        setError(validationError);
-        return;
-      }
+    const errors = { name: fieldError("name", draft.name), email: fieldError("email", draft.email) };
+    setFieldErrors(errors);
+    if (errors.name || errors.email) {
+      setMessage("");
+      return;
     }
     update({
       yourFirstName: draft.name.trim(),
@@ -198,10 +198,13 @@ export default function CaregiverProfile() {
         style={styles.content}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
           <BackButton />
-          <AppText style={styles.title}>Your profile</AppText>
+          <AppText style={styles.headerTitle} accessibilityRole="header">
+            Your profile
+          </AppText>
         </View>
 
         <View style={styles.avatarBlock}>
@@ -224,126 +227,102 @@ export default function CaregiverProfile() {
             )}
             {photoBusy && (
               <View style={styles.avatarBusy} accessibilityLabel={photoBusy === "saving" ? "Saving your photo" : "Removing your photo"}>
-                <ActivityIndicator color={Colors.white} size="large" />
+                <ActivityIndicator color={Colors.white} />
               </View>
             )}
-            <Pressable
-              style={({ pressed }) => [styles.changePhoto, pressed && styles.changePhotoPressed]}
-              onPress={changePhoto}
-              disabled={!!photoBusy}
-              accessibilityRole="button"
-              accessibilityLabel="Change photo"
-              accessibilityState={{ busy: !!photoBusy }}
-              hitSlop={6}
-            >
-              <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
-                <Path
-                  d="M3 6H5.25L6.75 3.75H11.25L12.75 6H15V14.25H3V6Z"
-                  stroke="white"
-                  strokeWidth={1.65}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <Path
-                  d="M9 12.375C10.4497 12.375 11.625 11.1997 11.625 9.75C11.625 8.30025 10.4497 7.125 9 7.125C7.55025 7.125 6.375 8.30025 6.375 9.75C6.375 11.1997 7.55025 12.375 9 12.375Z"
-                  stroke="white"
-                  strokeWidth={1.65}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </Pressable>
           </View>
-          {(photoBusy || photoMessage) && (
-            <AppText style={styles.photoMessage} accessibilityLiveRegion="polite">
-              {photoBusy === "saving" ? "Saving your photo…" : photoBusy === "removing" ? "Removing your photo…" : photoMessage}
+          <View style={styles.avatarText2}>
+            <AppText style={styles.name} numberOfLines={1}>
+              {draft.name.trim() || "You"}
             </AppText>
-          )}
-          {yourPhotoPath && !photoBusy && (
-            <Pressable
-              style={({ pressed }) => [styles.removePhoto, pressed && styles.changePhotoPressed]}
-              onPress={removePhoto}
-              accessibilityRole="button"
-              accessibilityLabel="Remove photo"
-            >
-              <AppText style={styles.removePhotoText}>Remove photo</AppText>
-            </Pressable>
-          )}
-          <View style={styles.pill}>
-            <AppText style={styles.pillText}>
-              {personName ? `Caregiver for ${personName}` : "Caregiver"}
-            </AppText>
+            <View style={styles.photoLinks}>
+              <Pressable
+                style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+                onPress={changePhoto}
+                disabled={!!photoBusy}
+                accessibilityRole="button"
+                accessibilityState={{ busy: !!photoBusy }}
+              >
+                <AppText style={styles.linkText}>Change photo</AppText>
+              </Pressable>
+              {yourPhotoPath && !photoBusy && (
+                <Pressable
+                  style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+                  onPress={removePhoto}
+                  accessibilityRole="button"
+                >
+                  <AppText style={[styles.linkText, styles.removeText]}>Remove</AppText>
+                </Pressable>
+              )}
+            </View>
           </View>
         </View>
-        <View style={styles.details}>
-          {(["name", "phone", "email"] as const).map((key) =>
-            key === "phone" ? (
-              // The sign-in number: changing it would need a new texted code
-              <View
-                key={key}
-                style={styles.field}
-                accessible
-                accessibilityLabel={`${FIELD_LABELS.phone}: ${draft.phone || "not set"}. This is the number you sign in with.`}
-              >
-                <View style={styles.fieldFrame}>
-                  <AppText style={styles.fieldLabel}>{FIELD_LABELS.phone}</AppText>
-                  <AppText style={styles.fieldValue}>{draft.phone}</AppText>
-                  <AppText style={styles.fieldHint}>
-                    This is the number you sign in with.
-                  </AppText>
-                </View>
-              </View>
-            ) : (
-            <Pressable
-              key={key}
-              style={({ pressed }) => [
-                styles.field,
-                key === "email" && styles.lastField,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => edit(key)}
-              accessibilityRole="button"
-              accessibilityLabel={`Change ${FIELD_LABELS[key]}${draft[key] ? `: ${draft[key]}` : ""}`}
-            >
-              <View style={styles.fieldFrame}>
-                <AppText style={styles.fieldLabel}>{FIELD_LABELS[key]}</AppText>
-                <AppText style={styles.fieldValue}>
-                  {draft[key].trim() || `Add ${FIELD_LABELS[key]}`}
-                </AppText>
-              </View>
-              <ArrowRightIcon size={18} />
-            </Pressable>
-            ),
-          )}
+        {(photoBusy || photoMessage) && (
+          <AppText style={styles.photoMessage} accessibilityLiveRegion="polite">
+            {photoBusy === "saving" ? "Saving your photo…" : photoBusy === "removing" ? "Removing your photo…" : photoMessage}
+          </AppText>
+        )}
+
+        <View style={styles.fieldBlock}>
+          <TextField
+            label="Your first name"
+            value={draft.name}
+            onChangeText={(text) => type("name", text)}
+            error={fieldErrors.name}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            returnKeyType="done"
+          />
+          <AppText style={styles.hint}>
+            {personName ? `${personName} sees this name in Mira's texts.` : "The people you look after see this name."}
+          </AppText>
+        </View>
+        <View style={styles.fieldBlock}>
+          {/* The sign-in number: changing it would need a new texted code */}
+          <TextField label="Phone number" value={draft.phone} editable={false} />
+          <AppText style={styles.hint}>
+            You sign in with this number. To change it, sign in with the new one.
+          </AppText>
+        </View>
+        <View style={styles.fieldBlock}>
+          <TextField
+            label="Email (optional)"
+            value={draft.email}
+            onChangeText={(text) => type("email", text)}
+            error={fieldErrors.email}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            returnKeyType="done"
+          />
+          <AppText style={styles.hint}>Only for replies from support.</AppText>
         </View>
         <Pressable
-          style={({ pressed }) => [styles.how, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           onPress={() => edit("relationship")}
           accessibilityRole="button"
-          accessibilityLabel={personName ? `Change how ${personName} knows you` : "Change your relationship"}
+          accessibilityLabel={`${personName ? `How ${personName} knows you` : "How they know you"}: ${draft.relationship || "not set"}. Change`}
         >
-          <View style={styles.howFrame}>
-            <AppText style={styles.howText}>
+          <View style={styles.rowFrame}>
+            <AppText style={styles.rowLabel}>
               {personName ? `How ${personName} knows you` : "How they know you"}
             </AppText>
-            <AppText style={styles.howDescription}>
-              {draft.relationship || "Add a relationship"}
-            </AppText>
+            <AppText style={styles.rowValue}>{draft.relationship || "Add a relationship"}</AppText>
           </View>
-          <ArrowRightIcon size={18} />
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+            <Path d="m9 6 6 6-6 6" stroke={Colors.slate} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
         </Pressable>
-        <AppText style={styles.note}>
-          {personName || "The person you care for"} sees your first name and phone
-          number so they know who&apos;s looking out for them.
-        </AppText>
-        <View style={styles.spacer}></View>
+
         <View style={styles.action}>
-          {message ? <AppText style={styles.feedback} accessibilityLiveRegion="polite">{message}</AppText> : null}
-          <Pressable style={styles.saveButton} onPress={save} accessibilityRole="button">
-            <AppText style={styles.saveButtonText}>Save changes</AppText>
-          </Pressable>
+          {message ? (
+            <AppText style={styles.feedback} accessibilityLiveRegion="polite">
+              {message}
+            </AppText>
+          ) : null}
+          <PrimaryButton label="Save changes" arrow={false} onPress={save} />
           <Pressable
-            style={styles.deleteButton}
+            style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}
             accessibilityRole="button"
             onPress={() => {
               setDeleteProblem(null);
@@ -382,7 +361,7 @@ export default function CaregiverProfile() {
               onChangeText={(text) => { setValue(text); setError(""); }}
               style={styles.input}
               placeholder={field === "relationship" ? "e.g. Family or Coworker" : FIELD_LABELS[field]}
-              placeholderTextColor={SUBTITLE}
+              placeholderTextColor={Colors.slate}
               accessibilityLabel={FIELD_LABELS[field]}
               autoFocus
               autoCapitalize={field === "email" ? "none" : "words"}
@@ -393,10 +372,8 @@ export default function CaregiverProfile() {
               returnKeyType="done"
             />
             {error ? <AppText style={styles.error} accessibilityLiveRegion="polite">{error}</AppText> : null}
-            <Pressable style={styles.saveButton} onPress={finishEditing} accessibilityRole="button">
-              <AppText style={styles.saveButtonText}>Done</AppText>
-            </Pressable>
-            <AppText style={styles.note}>Tap Save changes on your profile to save these details.</AppText>
+            <PrimaryButton label="Done" arrow={false} onPress={finishEditing} />
+            <AppText style={styles.hint}>Tap Save changes on your profile to save it.</AppText>
           </>
         )}
       </BottomSheet>
@@ -430,254 +407,171 @@ const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
 };
 
 const styles = StyleSheet.create({
-  avatarBusy: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: AVATAR_SIZE / 2,
-    backgroundColor: "rgba(21, 22, 58, 0.45)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  photoMessage: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
-    textAlign: "center",
-  },
-  removePhoto: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-  },
-  removePhotoText: {
-    color: Colors.danger,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 16,
-  },
-  fieldHint: {
-    marginTop: 2,
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 14,
-    lineHeight: 19,
-  },
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
-    gap: 22,
+    flexGrow: 1,
+    gap: 20,
     paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 24,
+    paddingTop: 12,
+    paddingBottom: 32,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "stretch",
-    gap: 14,
-    marginTop: 56,
+    gap: 16,
   },
-  title: {
-    color: INK,
-    fontFamily: FontFamily.bold,
-    fontSize: 28,
-    lineHeight: 32.2,
-    letterSpacing: -0.4,
+  headerTitle: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.bold,
+    fontSize: 19,
   },
   avatarBlock: {
-    flexDirection: "column",
+    flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    alignSelf: "stretch",
+    gap: 16,
   },
   avatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2, // half the width = a circle
-    backgroundColor: LILAC,
-    justifyContent: "center", // centres the J top-to-bottom
-    alignItems: "center", // centres the J left-to-right
-  },
-  avatarText: {
-    color: PRIMARY,
-    fontSize: 44,
-    lineHeight: 52, // keeps the J optically centred
-    includeFontPadding: false, // Android: removes extra space above the letter
-    fontFamily: FontFamily.extraBold,
+    borderRadius: AVATAR_SIZE / 2,
+    backgroundColor: Colors.amberPale,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
   avatarImage: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
+    width: "100%",
+    height: "100%",
   },
-  changePhoto: {
-    position: "absolute", // sits on top instead of below the J
-    right: -2, // measured from the circle's edge; 0 = inside, -6 = further out
-    bottom: -2,
-    width: CAMERA_SIZE,
-    height: CAMERA_SIZE,
-    borderRadius: CAMERA_SIZE / 2,
+  avatarText: {
+    color: Colors.amberInk2,
+    fontFamily: FontFamily.bold,
+    fontSize: 32,
+  },
+  avatarBusy: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(21, 22, 58, 0.45)",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 3,
-    borderColor: BACKGROUND, // page-coloured ring looks like a cut-out
-    backgroundColor: PRIMARY,
   },
-  changePhotoPressed: {
-    transform: [{ scale: 0.94 }],
-  },
-  pill: {
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    alignItems: "flex-start",
-    borderRadius: 999,
-    backgroundColor: Colors.sun,
-  },
-  pillText: {
-    color: Colors.rust,
-    fontSize: 14,
-    lineHeight: 18.2,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  details: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-  },
-  field: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-    alignSelf: "stretch",
-    borderBottomWidth: 1,
-    borderColor: Colors.border,
-  },
-  fieldFrame: {
+  avatarText2: {
     flex: 1,
     gap: 2,
   },
-  lastField: {
-    borderBottomWidth: 0,
+  name: {
+    color: Colors.ink,
+    fontFamily: FontFamily.bold,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
   },
-  pressed: {
-    opacity: 0.75,
+  photoLinks: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: 16,
   },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    padding: 16,
-    color: INK,
+  link: {
+    minHeight: 44,
+    justifyContent: "center",
+  },
+  linkText: {
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
+  },
+  removeText: {
+    color: Colors.alertText,
+  },
+  photoMessage: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  fieldBlock: {
+    gap: 8,
+  },
+  hint: {
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 18,
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 64,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  rowFrame: {
+    flex: 1,
+    gap: 2,
+  },
+  rowLabel: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 15,
+  },
+  rowValue: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.bold,
+    fontSize: 17,
+  },
+  action: {
+    marginTop: "auto",
+    gap: 8,
+    paddingTop: 12,
+  },
+  feedback: {
+    color: Colors.mintInk,
+    fontFamily: FigtreeFont.bold,
+    fontSize: 16,
+    textAlign: "center",
+  },
+  deleteButton: {
+    minHeight: 48,
+    alignSelf: "center",
+    paddingHorizontal: 20,
+    justifyContent: "center",
+  },
+  deleteButtonText: {
+    color: Colors.alertText,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
   },
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
   },
-  feedback: {
-    color: SUBTITLE,
+  input: {
+    minHeight: 58,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.white,
+    color: Colors.ink,
     fontFamily: FigtreeFont.medium,
-    fontSize: 15,
-    alignSelf: "stretch",
+    fontSize: 17,
   },
   error: {
-    color: Colors.alertText,
-    fontFamily: FigtreeFont.medium,
+    color: Colors.alert,
+    fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
   },
-  fieldLabel: {
-    color: SUBTITLE,
-    fontSize: 14,
-    lineHeight: 18.2,
-    fontFamily: FigtreeFont.bold,
-  },
-  fieldValue: {
-    color: INK,
-    fontSize: 18,
-    lineHeight: 23.4,
-    fontFamily: FigtreeFont.bold,
-  },
-  how: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-    flexDirection: "row",
-  },
-  howFrame: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 2,
-    flex: 1,
-  },
-  howText: {
-    color: SUBTITLE,
-    fontSize: 14,
-    lineHeight: 18.2,
-    fontFamily: FigtreeFont.bold,
-  },
-  howDescription: {
-    color: INK,
-    fontSize: 18,
-    lineHeight: 23.4,
-    fontFamily: FigtreeFont.bold,
-  },
-  note: {
-    alignSelf: "stretch",
-    color: SUBTITLE,
-    fontSize: 15,
-    lineHeight: 21,
-    fontFamily: FigtreeFont.medium,
-  },
-  spacer: {
-    flex: 1,
-    alignSelf: "stretch"
-  },
-  action: {
-    flexDirection: "column",
-    alignItems: "center",
-    gap: 8,
-    alignSelf: "stretch",
-  },
-  saveButton: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  saveButtonText: {
-    color: Colors.white,
-    fontSize: 19,
-    lineHeight: 22.8,
-    fontFamily: FigtreeFont.bold,
-  },
-  deleteButton: {
-    paddingVertical: 10,
-    alignItems: "flex-start",
-  },
-  deleteButtonText: {
-    color: Colors.alertText,
-    fontSize: 16,
-    lineHeight: 20.8,
-    fontFamily: FigtreeFont.bold,
+  pressed: {
+    opacity: 0.8,
   },
 });

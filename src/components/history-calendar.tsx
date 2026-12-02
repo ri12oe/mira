@@ -16,21 +16,38 @@ import { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
 const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
 const BORDERCOLOR = Colors.border;
 const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const MAX_MONTHS_BACK = 11;
 
+// Dots in the Recent list and the pills
 const STATUS_COLORS: Record<CheckInStatus, string> = {
   onTime: Colors.teal,
   late: Colors.amberBright,
   missed: Colors.alert,
   skipped: Colors.skipped, // paused that day
 };
+// Figma redesign 07: soft tinted day circles with dark numbers
+const STATUS_TINTS: Record<CheckInStatus, { bg: string; fg: string }> = {
+  onTime: { bg: Colors.mint, fg: Colors.mintInk },
+  late: { bg: Colors.amberPale, fg: Colors.amberInk2 },
+  missed: { bg: Colors.alertBg, fg: Colors.alertText },
+  skipped: { bg: Colors.border, fg: Colors.slate },
+};
+
+function TotalPill({ status, label }: { status: CheckInStatus; label: string }) {
+  const t = STATUS_TINTS[status];
+  return (
+    <View style={[styles.pill, { backgroundColor: t.bg }]}>
+      <View style={[styles.pillDot, { backgroundColor: t.fg }]} />
+      <AppText style={[styles.pillText, { color: t.fg }]}>{label}</AppText>
+    </View>
+  );
+}
 
 type Props = {
   entries: Map<string, HistoryEntry>;
@@ -70,6 +87,11 @@ export function HistoryCalendar({
 
   return (
     <>
+      <View style={styles.pills}>
+        <TotalPill status="onTime" label={`${totals.onTime} on time`} />
+        <TotalPill status="late" label={`${totals.late} late`} />
+        <TotalPill status="missed" label={`${totals.missed} missed`} />
+      </View>
       <View style={styles.month}>
         <View style={styles.monthHeader}>
           <Pressable
@@ -82,8 +104,8 @@ export function HistoryCalendar({
             <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
               <Path
                 d="M11.25 4.5L6.75 9L11.25 13.5"
-                stroke={INK}
-                strokeWidth={1.8}
+                stroke={PRIMARY}
+                strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -100,8 +122,8 @@ export function HistoryCalendar({
             <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
               <Path
                 d="M6.75 4.5L11.25 9L6.75 13.5"
-                stroke={INK}
-                strokeWidth={1.8}
+                stroke={PRIMARY}
+                strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -130,49 +152,31 @@ export function HistoryCalendar({
                 let dayStyle;
                 let textStyle;
                 if (entry) {
-                  dayStyle = { backgroundColor: STATUS_COLORS[entry.status] };
-                  textStyle =
-                    entry.status === "late" || entry.status === "skipped"
-                      ? { color: INK }
-                      : undefined;
+                  const tint = STATUS_TINTS[entry.status];
+                  dayStyle = [{ backgroundColor: tint.bg }, isToday && styles.today];
+                  textStyle = { color: tint.fg };
                 } else if (isToday) {
                   dayStyle = styles.today;
-                  textStyle = { color: INK };
+                  textStyle = { color: PRIMARY };
                 } else if (isFuture && scheduled) {
-                  dayStyle = styles.upcoming;
-                  textStyle = { color: Colors.muted };
+                  textStyle = { color: INK };
                 } else {
                   textStyle = { color: Colors.muted };
                 }
 
                 return (
-                  <View key={i} style={[styles.day, dayStyle]}>
+                  <View
+                    key={i}
+                    style={[styles.day, dayStyle]}
+                    accessible
+                    accessibilityLabel={`${day}${isToday ? ", today" : ""}${entry ? `: ${describeEntry(entry)}` : ""}`}
+                  >
                     <AppText style={[styles.dayText, textStyle]}>{day}</AppText>
                   </View>
                 );
               })}
             </View>
           ))}
-        </View>
-        <View style={styles.totals}>
-          <View style={styles.status}>
-            <Svg width={10} height={10} viewBox="0 0 10 10" fill="none">
-              <Circle cx={5} cy={5} r={5} fill={STATUS_COLORS.onTime} />
-            </Svg>
-            <AppText style={styles.statusText}>{totals.onTime} on time</AppText>
-          </View>
-          <View style={styles.status}>
-            <Svg width={10} height={10} viewBox="0 0 10 10" fill="none">
-              <Circle cx={5} cy={5} r={5} fill={STATUS_COLORS.late} />
-            </Svg>
-            <AppText style={styles.statusText}>{totals.late} late</AppText>
-          </View>
-          <View style={styles.status}>
-            <Svg width={10} height={10} viewBox="0 0 10 10" fill="none">
-              <Circle cx={5} cy={5} r={5} fill={STATUS_COLORS.missed} />
-            </Svg>
-            <AppText style={styles.statusText}>{totals.missed} missed</AppText>
-          </View>
         </View>
       </View>
       {belowMonth}
@@ -208,16 +212,38 @@ export function HistoryCalendar({
 }
 
 const styles = StyleSheet.create({
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 32,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+  },
+  pillDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  pillText: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontFamily: FigtreeFont.extraBold,
+  },
   month: {
     padding: 16,
     flexDirection: "column",
     alignItems: "flex-start",
-    gap: 10,
+    gap: 12,
     alignSelf: "stretch",
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
     backgroundColor: Colors.white,
+    ...Shadows.card,
   },
   monthHeader: {
     justifyContent: "space-between",
@@ -226,20 +252,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   containerMonth: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 12,
-    backgroundColor: BACKGROUND,
+    borderRadius: 22,
+    backgroundColor: Colors.lilac,
   },
   disabled: {
-    opacity: 0.4,
+    opacity: 0.35,
   },
   monthText: {
     color: INK,
-    fontSize: 18,
-    lineHeight: 23.4,
+    fontSize: 19,
+    lineHeight: 24,
     fontFamily: FigtreeFont.extraBold,
   },
   calendarGrid: {
@@ -273,48 +299,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   day: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 17,
+    borderRadius: 19,
   },
   today: {
     borderWidth: 2,
     borderColor: PRIMARY,
-    backgroundColor: Colors.white,
-  },
-  upcoming: {
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.white,
-    borderWidth: 2,
-    borderStyle: "dashed",
   },
   dayText: {
-    color: Colors.white,
-    fontSize: 14,
-    lineHeight: 18.2,
-    fontFamily: FigtreeFont.bold,
-  },
-  totals: {
-    paddingTop: 12,
-    justifyContent: "space-between",
-    alignItems: "center",
-    alignSelf: "stretch",
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderTopColor: BORDERCOLOR,
-  },
-  status: {
-    alignItems: "center",
-    gap: 6,
-    flexDirection: "row",
-  },
-  statusText: {
-    color: INK,
-    fontSize: 14,
-    lineHeight: 18.2,
-    fontFamily: FigtreeFont.bold,
+    fontSize: 15,
+    lineHeight: 19,
+    fontFamily: FigtreeFont.extraBold,
   },
   recent: {
     flexDirection: "column",
@@ -324,22 +322,20 @@ const styles = StyleSheet.create({
   },
   recentTitle: {
     color: INK,
-    fontSize: 17,
-    lineHeight: 22.1,
-    fontFamily: FigtreeFont.bold,
+    fontSize: 19,
+    lineHeight: 24,
+    fontFamily: FigtreeFont.extraBold,
   },
   recentList: {
     flexDirection: "column",
     alignItems: "flex-start",
     alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
+    borderRadius: 24,
     backgroundColor: Colors.white,
-    overflow: "hidden",
+    ...Shadows.card,
   },
   row: {
-    height: 56,
+    minHeight: 56,
     paddingHorizontal: 16,
     alignItems: "center",
     gap: 12,
