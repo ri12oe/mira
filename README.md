@@ -142,6 +142,14 @@ npx supabase db query --linked -f supabase/tests/seed-demo-check.sql
 
 The seed can be run any time. It deletes and rebuilds only the demo people (four weeks of history, today left for the scheduler), and keeps the demo accounts so demo phones stay signed in.
 
+To test sign-up from scratch instead, sign up on a demo number, then give that new account the Demo button:
+
+```bash
+npx supabase db query --linked -f supabase/demo-accounts.sql
+```
+
+Don't run `seed-demo.sql` while a freshly signed-up account uses a demo number: the seed creates its accounts with fixed ids, so delete the fresh account first.
+
 ### Demo accounts
 
 All numbers are fictional (555-01xx) and in Chicago time.
