@@ -13,6 +13,7 @@ import HeartIcon from "@/components/icons/HeartIcon";
 import MessageIcon from "@/components/icons/MessageIcon";
 import UserIcon from "@/components/icons/UserIcon";
 import { PrimaryButton } from "@/components/primary-button";
+import { SecondaryButton } from "@/components/secondary-button";
 import { TimeWindowPicker } from "@/components/time-window-picker";
 import { WINDOWS } from "@/constants/check-in-windows";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
@@ -68,6 +69,7 @@ export default function CaregiverSetting() {
     null,
   );
   const [alsoText, setAlsoText] = useState(true);
+  const [pauseSheet, setPauseSheet] = useState(false);
   const [bigger, setBigger] = useState(isBiggerText);
 
   const updateCheckIn = (
@@ -144,7 +146,8 @@ export default function CaregiverSetting() {
             label="Pause check-ins"
             hint="For trips or hospital stays. Nobody is alerted."
             value={paused}
-            onValueChange={(value) => updateCheckIn({ paused: value })}
+            // Pausing asks first (nobody is alerted); turning it back on is instant
+            onValueChange={(value) => (value ? setPauseSheet(true) : updateCheckIn({ paused: false }))}
           />
         </SettingsSection>
         <SettingsSection title="Your alerts">
@@ -242,6 +245,24 @@ export default function CaregiverSetting() {
         />
         <PrimaryButton label="Save" arrow={false} onPress={() => setSheet(null)} />
       </BottomSheet>
+      <BottomSheet
+        visible={pauseSheet}
+        title={name ? `Pause check-ins for ${name}?` : "Pause check-ins?"}
+        subtitle={`${name || "They"} won't be asked to check in, and nobody will be alerted, until you turn them back on.`}
+        onClose={() => setPauseSheet(false)}
+      >
+        <View style={styles.sheetButtons}>
+          <PrimaryButton
+            label="Pause check-ins"
+            arrow={false}
+            onPress={() => {
+              updateCheckIn({ paused: true });
+              setPauseSheet(false);
+            }}
+          />
+          <SecondaryButton label="Not now" onPress={() => setPauseSheet(false)} />
+        </View>
+      </BottomSheet>
     </SafeAreaView>
   );
 }
@@ -296,5 +317,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
+  },
+  sheetButtons: {
+    gap: 12,
   },
 });

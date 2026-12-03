@@ -2,11 +2,12 @@ import { AlertsSheet } from "@/components/alerts-prompt";
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
-import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import BellIcon from "@/components/icons/BellIcon";
+import ClockIcon from "@/components/icons/ClockIcon";
 import LockIcon from "@/components/icons/LockIcon";
-import { ToggleSwitch } from "@/components/toggle-switch";
-import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
+import { SettingsRow, SettingsSection, SettingsSwitch } from "@/components/settings-rows";
+import { FigtreeFont } from "@/constants/fonts";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { AlertsStatus, useAlerts } from "@/hooks/use-alerts";
 import { deleteAccount } from "@/lib/account";
@@ -18,22 +19,11 @@ import { isBiggerText, setBiggerText } from "@/lib/text-size";
 import { joinNames } from "@/utils/day-period";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { router, useFocusEffect } from "expo-router";
-import { ReactNode, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
-const BACKGROUND = Colors.canvas;
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const BORDERCOLOR = Colors.border;
-const PRIMARY = Colors.indigo;
-const LILAC = Colors.lilac;
-const MINT = Colors.mint;
-const TEAL = Colors.teal;
-const RED_BG = Colors.alertBg;
-const RED_TEXT = Colors.alertText;
+import { Colors, Shadows } from "@/constants/theme";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -62,10 +52,6 @@ const REMINDERS_VALUE: Record<AlertsStatus, string> = {
   needsBuild: "Off",
   unsupported: "Off",
 };
-
-function Tile({ background, children }: { background: string; children: ReactNode }) {
-  return <View style={[styles.tile, { backgroundColor: background }]}>{children}</View>;
-}
 
 /**
  * Settings for someone who was invited (Lin). Her check-ins belong to the
@@ -162,6 +148,7 @@ export default function InvitedSetting() {
   ];
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/invitedHome"));
+  const several = (rows?.length ?? 0) > 1;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -172,174 +159,118 @@ export default function InvitedSetting() {
       >
         <View style={styles.header}>
           <BackButton onPress={goBack} />
-          <AppText style={styles.title} accessibilityRole="header">
+          <AppText style={styles.headerTitle} accessibilityRole="header">
             Settings
           </AppText>
         </View>
 
         {checksIn && (
-          <View style={styles.section}>
-            <AppText style={styles.sectionTitle}>Your check-ins</AppText>
-            <View style={styles.group}>
-              {(rows ?? []).map((row, i, all) => {
-                const who = row.caregiverName.trim() || "Family";
-                const detail = row.paused
-                  ? "Taking a break for now"
-                  : `${HOW[row.method]} · ${formatTimeRange(row.windowStart, row.windowEnd)} · ${daysLabel(row.days)}`;
-                return (
-                  <View
-                    key={row.takerId}
-                    style={[styles.rowLast, i < all.length - 1 && styles.rowDivider]}
-                    accessible
-                    accessibilityLabel={`${who}. ${detail}`}
-                  >
-                    <View style={styles.avatar}>
-                      <AppText style={styles.avatarText}>{who.charAt(0).toUpperCase()}</AppText>
-                    </View>
-                    <View style={styles.rowFrame}>
-                      <AppText style={styles.rowText2}>{who}</AppText>
-                      <AppText style={styles.rowValue2}>{detail}</AppText>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
+          <SettingsSection title="Your check-ins">
+            {(rows ?? []).map((row) => {
+              const who = row.caregiverName.trim() || "Your family";
+              const days = daysLabel(row.days);
+              return (
+                <View key={row.takerId} style={styles.group}>
+                  <SettingsRow
+                    icon={<PhoneSquareIcon size={22} color={Colors.indigo} />}
+                    label={`${who} asks you`}
+                    value={row.paused ? "On a break" : HOW[row.method]}
+                  />
+                  {!row.paused && (
+                    <SettingsRow
+                      icon={<ClockIcon size={22} color={Colors.indigo} />}
+                      label={several ? `Your time with ${who}` : "Your time"}
+                      value={
+                        days === "Every day"
+                          ? formatTimeRange(row.windowStart, row.windowEnd)
+                          : `${formatTimeRange(row.windowStart, row.windowEnd)}, ${days}`
+                      }
+                    />
+                  )}
+                </View>
+              );
+            })}
             <AppText style={styles.note}>
-              Only {told} can change these. If something should be different, ask them.
+              {told} set these up. Ask {told} if you&apos;d like them changed.
             </AppText>
-          </View>
+          </SettingsSection>
         )}
 
         {!checksIn && backupFor ? (
-          <View style={styles.section}>
-            <AppText style={styles.sectionTitle}>You&apos;re a backup</AppText>
-            <View style={[styles.group, styles.rowLast]}>
-              <Tile background={MINT}>
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                  <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={TEAL} strokeWidth={2.6} strokeLinecap="round" />
-                </Svg>
-              </Tile>
-              <AppText style={[styles.rowValue2, styles.flex]}>
+          <SettingsSection title="You're a backup">
+            <View style={styles.noteCard}>
+              <AppText style={styles.noteCardText}>
                 You&apos;re {backupFor}&apos;s backup. Mira only texts you if {backupFor} misses a check-in.
               </AppText>
             </View>
-          </View>
+          </SettingsSection>
         ) : null}
 
         {/* Reminders only matter if someone asks her in the app */}
         {usesApp && (
-          <View style={styles.section}>
-            <AppText style={styles.sectionTitle}>Reminders</AppText>
-            <View style={styles.group}>
-              <Pressable
-                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-                onPress={() => setSheet("reminders")}
-                accessibilityRole="button"
-                accessibilityLabel={`Reminders, ${REMINDERS_VALUE[reminders.status]}`}
-              >
-                <Tile background={LILAC}>
-                  <BellIcon size={20} color={PRIMARY} />
-                </Tile>
-                <AppText style={styles.rowText}>Reminders</AppText>
-                <AppText style={styles.rowValue}>{REMINDERS_VALUE[reminders.status]}</AppText>
-                <ArrowRightIcon size={18} />
-              </Pressable>
-              <View style={styles.rowLast}>
-                <Tile background={MINT}>
-                  <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-                    <Path d="M3.5 8H6L10 4.5V15.5L6 12H3.5V8Z" stroke={TEAL} strokeWidth={1.8} strokeLinejoin="round" />
-                    <Path
-                      d="M13 7.5C13.8 8.2 14.2 9 14.2 10C14.2 11 13.8 11.8 13 12.5"
-                      stroke={TEAL}
-                      strokeWidth={1.8}
-                      strokeLinecap="round"
-                    />
-                  </Svg>
-                </Tile>
-                <AppText style={[styles.rowText, styles.rowTextBold]}>Reminder sound</AppText>
-                <ToggleSwitch value={reminderSound} onValueChange={changeReminderSound} label="Reminder sound" />
-              </View>
-            </View>
+          <SettingsSection title="Reminders">
+            <SettingsRow
+              icon={<BellIcon size={22} color={Colors.indigo} />}
+              label="Reminders"
+              value={REMINDERS_VALUE[reminders.status]}
+              onPress={() => setSheet("reminders")}
+            />
+            <SettingsSwitch
+              label="Reminder sound"
+              hint="Play a sound with it."
+              value={reminderSound}
+              onValueChange={changeReminderSound}
+            />
             {soundProblem && (
               <AppText style={styles.problem} accessibilityRole="alert">
                 {soundProblem}
               </AppText>
             )}
-          </View>
+          </SettingsSection>
         )}
 
-        <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>Easier to use</AppText>
-          <View style={styles.group}>
-            <View style={styles.rowLast}>
-              <Tile background={LILAC}>
-                <AppText style={styles.aa}>Aa</AppText>
-              </Tile>
-              <AppText style={[styles.rowText, styles.rowTextBold]}>Bigger text</AppText>
-              <ToggleSwitch
-                value={bigger}
-                onValueChange={(value) => {
-                  setBigger(value);
-                  setBiggerText(value);
-                }}
-                label="Bigger text"
-              />
-            </View>
-          </View>
-        </View>
+        <SettingsSection title="Easier to use">
+          <SettingsSwitch
+            label="Bigger text"
+            hint="Makes words easier to read."
+            value={bigger}
+            onValueChange={(value) => {
+              setBigger(value);
+              setBiggerText(value);
+            }}
+          />
+        </SettingsSection>
 
         {/* The privacy promise, in her words */}
-        <View style={[styles.group, styles.rowLast, styles.privacy]}>
-          <Tile background={MINT}>
-            <LockIcon size={20} color={TEAL} strokeWidth={1.9} />
-          </Tile>
-          <AppText style={[styles.rowValue2, styles.flex]}>
+        <View style={styles.privacy}>
+          <LockIcon size={20} color={Colors.teal} strokeWidth={1.9} />
+          <AppText style={styles.privacyText}>
             {checksIn
-              ? `${told} only see whether you checked in, and when. Never your messages or where you are.`
+              ? `${told} only see${caregiverNames.length > 1 ? "" : "s"} whether you checked in, and when. Never your messages or where you are.`
               : `Mira only tells you whether ${backupFor || "they"} checked in. Never their messages or where they are.`}
           </AppText>
         </View>
 
-        <View style={styles.group}>
+        <View style={styles.links}>
           <Pressable
-            style={({ pressed }) => [styles.rowLast, pressed && styles.rowPressed]}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
             onPress={signOut}
             accessibilityRole="button"
-            accessibilityLabel="Sign out"
           >
-            <Tile background={RED_BG}>
-              <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
-                <Path
-                  d="M10.5 3.75H13.5C13.9142 3.75 14.25 4.08579 14.25 4.5V13.5C14.25 13.9142 13.9142 14.25 13.5 14.25H10.5"
-                  stroke={RED_TEXT}
-                  strokeWidth={1.65}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <Path
-                  d="M7.5 6L4.5 9L7.5 12M4.5 9H11.25"
-                  stroke={RED_TEXT}
-                  strokeWidth={1.65}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </Tile>
-            <AppText style={[styles.rowText, styles.rowTextBold, { color: RED_TEXT }]}>Sign out</AppText>
+            <AppText style={styles.signOutText}>Sign out</AppText>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+            onPress={() => {
+              setDeleteProblem(null);
+              setDeleteSheet(true);
+            }}
+            accessibilityRole="button"
+            accessibilityHint="Asks you to confirm twice"
+          >
+            <AppText style={styles.deleteText}>Delete my account</AppText>
           </Pressable>
         </View>
-
-        <Pressable
-          style={({ pressed }) => [styles.deleteButton, pressed && styles.rowPressed]}
-          onPress={() => {
-            setDeleteProblem(null);
-            setDeleteSheet(true);
-          }}
-          accessibilityRole="button"
-          accessibilityHint="Asks you to confirm twice"
-        >
-          <AppText style={styles.deleteButtonText}>Delete my account</AppText>
-        </Pressable>
       </ScrollView>
 
       <ConfirmSheet
@@ -374,160 +305,92 @@ export default function InvitedSetting() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 40,
+    gap: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 32,
   },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 16,
-    marginBottom: 4,
   },
-  title: {
-    color: INK,
-    fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
-    letterSpacing: -0.7,
-  },
-  section: {
-    gap: 8,
-    alignSelf: "stretch",
-  },
-  sectionTitle: {
-    color: SUBTITLE,
-    fontSize: 16,
-    lineHeight: 20.8,
+  headerTitle: {
+    color: Colors.ink,
     fontFamily: FigtreeFont.bold,
+    fontSize: 19,
   },
   group: {
-    alignSelf: "stretch",
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
-    overflow: "hidden",
-  },
-  tile: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: LILAC,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarText: {
-    color: PRIMARY,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 17,
-  },
-  aa: {
-    color: PRIMARY,
-    fontSize: 16,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  row: {
-    minHeight: 64,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    borderBottomWidth: 1,
-    borderBottomColor: BORDERCOLOR,
-    flexDirection: "row",
-  },
-  rowLast: {
-    minHeight: 64,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    flexDirection: "row",
-  },
-  rowDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: BORDERCOLOR,
-  },
-  rowPressed: {
-    backgroundColor: BACKGROUND,
-  },
-  rowText: {
-    flex: 1,
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  rowTextBold: {
-    fontFamily: FigtreeFont.extraBold,
-  },
-  rowValue: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
-    lineHeight: 23.2,
-  },
-  rowFrame: {
-    flex: 1,
-    gap: 2,
-  },
-  rowText2: {
-    color: INK,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 17,
-    lineHeight: 22.1,
-  },
-  rowValue2: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 15,
-    lineHeight: 21,
-  },
-  flex: {
-    flex: 1,
+    gap: 10,
   },
   note: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 15,
     lineHeight: 21,
-    paddingHorizontal: 4,
+  },
+  noteCard: {
+    padding: 16,
+    borderRadius: 22,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  noteCardText: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 16,
+    lineHeight: 22,
   },
   privacy: {
-    backgroundColor: Colors.white,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: Colors.mint,
+  },
+  privacyText: {
+    flex: 1,
+    color: Colors.ink,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 15,
+    lineHeight: 21,
   },
   problem: {
-    color: RED_TEXT,
+    color: Colors.alertText,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 15,
     lineHeight: 21,
   },
-  deleteButton: {
-    minHeight: 48,
-    paddingHorizontal: 4,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-    borderRadius: 12,
+  links: {
+    marginTop: "auto",
+    paddingTop: 12,
+    gap: 4,
   },
-  deleteButtonText: {
-    color: RED_TEXT,
-    fontSize: 16,
-    lineHeight: 20.8,
-    fontFamily: FigtreeFont.bold,
+  link: {
+    alignSelf: "center",
+    minHeight: 48,
+    paddingHorizontal: 24,
+    justifyContent: "center",
+  },
+  signOutText: {
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
+  },
+  deleteText: {
+    color: Colors.alertText,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 17,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

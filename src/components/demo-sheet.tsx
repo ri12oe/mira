@@ -5,6 +5,7 @@ import type { CheckInMethod } from "@/context/caregiver-setup";
 import { demoAdvance, demoReply, type DemoProblem, type DemoStep } from "@/lib/demo";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
@@ -116,11 +117,15 @@ export function DemoSheet({ visible, onClose, takerId, name, method, forSelf = f
               accessibilityHint={detail}
               accessibilityState={{ busy, disabled: running !== null }}
             >
-              <View style={styles.number}>
+              <View style={[styles.number, done === action && styles.numberDone]}>
                 {busy ? (
                   <ActivityIndicator color={PRIMARY} />
+                ) : done === action ? (
+                  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                    <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={Colors.white} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+                  </Svg>
                 ) : (
-                  <AppText style={styles.numberText}>{done === action ? "✓" : i + 1}</AppText>
+                  <AppText style={styles.numberText}>{i + 1}</AppText>
                 )}
               </View>
               <View style={styles.rowText}>
@@ -151,14 +156,17 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 1.5,
     borderColor: BORDER,
     backgroundColor: Colors.white,
   },
   rowDone: {
     backgroundColor: MINT,
     borderColor: MINT,
+  },
+  numberDone: {
+    backgroundColor: Colors.teal,
   },
   number: {
     width: 36,

@@ -12,12 +12,9 @@ import {
 } from "@/components/extra-time-picker";
 import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
-import DashedCircleIcon from "@/components/icons/DashedCircleIcon";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PhoneSquareIcon from "@/components/icons/PhoneSquareIcon";
-import PlusIcon from "@/components/icons/PlusIcon";
-import SoftCircleIcon from "@/components/icons/SoftCircleIcon";
 import {
   INVITE_SUFFIX,
   InviteEditorSheet,
@@ -25,7 +22,9 @@ import {
 import { InviteMessage } from "@/components/invite-message";
 import { defaultInviteMessage } from "@/lib/invites";
 import { SegmentedSlider } from "@/components/segmented-slider";
+import { PrimaryButton } from "@/components/primary-button";
 import { StepProgress } from "@/components/step-progress";
+import { TextField } from "@/components/text-field";
 import { TimeWindowPicker } from "@/components/time-window-picker";
 import { WhichDays } from "@/components/which-days";
 import { WINDOWS } from "@/constants/check-in-windows";
@@ -38,19 +37,16 @@ import {
 } from "@/context/caregiver-setup";
 import { formatTime } from "@/utils/format-time";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { Colors } from "@/constants/theme";
 const INK = Colors.ink;
 const SUBTITLE = Colors.slate;
 const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
 const BORDERCOLOR = Colors.border;
 const MINT = Colors.mint;
-const RISE = Colors.rust;
 const GREEN = Colors.mintInk;
-const PLACEHOLDER = Colors.slate; // the old grey was 3:1
 const ALERT = Colors.alert;
 
 const METHOD_OPTIONS = [
@@ -188,81 +184,50 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
     <>
       <BottomSheet
         visible={sheet === "person"}
-        title="Who else are you caring for?"
+        title="Look after someone else"
+        subtitle={`Mira will ask them to check in each day, the same way it asks ${primaryName}.`}
         onClose={close}
       >
-        <StepProgress step={1} total={3} />
-        <View style={styles.notes}>
-          <View style={styles.avatars}>
-            <View style={styles.avatar}>
-              <View style={styles.avatarCircle}>
-                <SoftCircleIcon size={32} />
-              </View>
-              <AppText style={styles.avatarLabel}>
-                {primaryName.charAt(0).toUpperCase()}
-              </AppText>
-            </View>
-            <View style={[styles.avatar, styles.avatarOverlap]}>
-              <View style={styles.avatarCircle}>
-                <DashedCircleIcon size={32} />
-              </View>
-              <View style={styles.avatarContent}>
-                <PlusIcon size={14} />
-              </View>
-            </View>
+        <View style={styles.redesignFields}>
+          <View style={styles.redesignField}>
+            <TextField
+              label="Their first name"
+              value={newName}
+              onChangeText={setNewName}
+              placeholder="e.g. Mo"
+              autoCapitalize="words"
+              autoComplete="given-name"
+              textContentType="givenName"
+            />
+            <AppText style={styles.redesignHint}>This is how Mira will greet them.</AppText>
           </View>
-          <AppText style={styles.notesText}>
-            {primaryName} stays on your home screen. You&apos;ll switch between
-            people with the chips at the top.
-          </AppText>
-        </View>
-        <View style={styles.fieldName}>
-          <AppText style={styles.fieldLabel}>First Name</AppText>
-          <TextInput
-            style={styles.fieldInput}
-            value={newName}
-            onChangeText={setNewName}
-            placeholder="Their First Name"
-            placeholderTextColor={PLACEHOLDER}
-            accessibilityLabel="First Name"
-            autoCapitalize="words"
-            autoComplete="given-name"
-            textContentType="givenName"
+          <View style={styles.redesignField}>
+            <TextField
+              label="Their phone number"
+              value={newPhone}
+              onChangeText={setNewPhone}
+              placeholder="(000) 000-0000"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+            />
+            <AppText style={styles.redesignHint}>Their invite goes to this number.</AppText>
+          </View>
+          <View style={styles.methods}>
+            <AppText style={styles.fieldLabel}>How will they check in?</AppText>
+            <SegmentedSlider
+              options={METHOD_OPTIONS}
+              value={newMethod}
+              onChange={setNewMethod}
+              height={64}
+            />
+          </View>
+          <PrimaryButton
+            label="Next: when to check in"
+            onPress={() => setStep("time")}
+            disabled={!canSavePerson}
           />
         </View>
-        <View style={styles.fieldName}>
-          <AppText style={styles.fieldLabel}>Phone Number</AppText>
-          <TextInput
-            style={styles.fieldInput}
-            value={newPhone}
-            onChangeText={setNewPhone}
-            placeholder="(555) 123-4567"
-            placeholderTextColor={PLACEHOLDER}
-            accessibilityLabel="Phone Number"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
-          />
-        </View>
-        <View style={styles.methods}>
-          <AppText style={styles.fieldLabel}>How will they check in?</AppText>
-          <SegmentedSlider
-            options={METHOD_OPTIONS}
-            value={newMethod}
-            onChange={setNewMethod}
-            height={64}
-          />
-        </View>
-        <Pressable
-          style={[styles.nextButton, !canSavePerson && styles.disabled]}
-          onPress={() => setStep("time")}
-          disabled={!canSavePerson}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSavePerson }}
-        >
-          <AppText style={styles.nextButtonText}>Next: check-in time</AppText>
-          <ArrowRightIcon size={20} color={Colors.white} strokeWidth={2} />
-        </Pressable>
       </BottomSheet>
       <BottomSheet
         visible={sheet === "time"}
@@ -491,86 +456,33 @@ export function AddPersonSheets({ visible, onClose, onAdded }: Props) {
 }
 
 const styles = StyleSheet.create({
+  redesignFields: {
+    gap: 18,
+  },
+  redesignField: {
+    gap: 6,
+  },
+  redesignHint: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 15,
+    lineHeight: 20,
+  },
   sheetHeader: {
     flexDirection: "row",
     gap: 16,
     alignSelf: "stretch",
     alignItems: "center",
   },
-  notes: {
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    alignItems: "center",
-    gap: 12,
-    alignSelf: "stretch",
-    flexDirection: "row",
-    borderRadius: 16,
-    backgroundColor: BACKGROUND,
-  },
-  avatars: {
-    width: 56, // two 32px avatars overlapping by 8px
-    height: 32,
-    flexDirection: "row",
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   // Pulls the second avatar 8px over the first
-  avatarOverlap: {
-    marginLeft: -8,
-  },
   // Circle sits behind the avatar content so the label/icon is centered on top
-  avatarCircle: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-  },
   // Keeps the label/icon above the absolutely positioned circle (needed on web,
   // where positioned elements paint over unpositioned ones like a raw <svg>)
-  avatarContent: {
-    position: "relative",
-    zIndex: 1,
-  },
-  avatarLabel: {
-    textAlign: "center",
-    fontSize: 14,
-    fontFamily: FigtreeFont.bold,
-    color: RISE,
-  },
-  notesText: {
-    flex: 1,
-    fontSize: 15,
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.semiBold,
-  },
-  fieldName: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: 8,
-    alignSelf: "stretch",
-  },
   fieldLabel: {
     color: INK,
     fontSize: 16,
     fontFamily: FigtreeFont.bold,
     lineHeight: 20.8,
-  },
-  fieldInput: {
-    height: 56,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    backgroundColor: Colors.white,
-    color: INK,
-    fontSize: 18,
-    lineHeight: 23.4,
-    fontFamily: FigtreeFont.semiBold,
   },
   checkInWindow: {
     gap: 10,

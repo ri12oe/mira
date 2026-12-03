@@ -5,10 +5,12 @@ import { Dot } from "@/components/dot";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import { Rise } from "@/components/rise";
+import { SecondaryButton } from "@/components/secondary-button";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { Colors, Shadows } from "@/constants/theme";
 import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { useAlerts } from "@/hooks/use-alerts";
-import { EASE_OUT, EASE_POP, useEntrance, useLoop } from "@/hooks/use-entrance";
+import { useLoop } from "@/hooks/use-entrance";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import {
   checkInAsInvited,
@@ -22,7 +24,9 @@ import {
   REMINDERS_CARD_DISMISSED,
   writePreference,
 } from "@/lib/preferences";
-import { joinNames, periodOf } from "@/utils/day-period";
+import { joinNames } from "@/utils/day-period";
+import { formatTime } from "@/utils/format-time";
+import { formatTimeRange } from "@/utils/format-time-short";
 import { feelProblem, feelSuccess, feelTap } from "@/utils/haptics";
 import { dayIndex, localDateKey, localMinutes } from "@/utils/local-date";
 import { nextCheckInLabel } from "@/utils/today-state";
@@ -39,61 +43,16 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDER = Colors.border;
-const LILAC = Colors.lilac;
-const MINT = Colors.mint;
-const SUN = Colors.sun;
-const TEAL = Colors.teal;
-const GREEN_TEXT = Colors.mintInk;
-const AMBER_BG = Colors.amberPale;
-const AMBER_TEXT = Colors.amberInk;
-const HELP_BG = Colors.alertBg;
-const HELP_BORDER = Colors.alert;
-const HELP_TEXT = Colors.alertText;
-const RISE_TEXT = Colors.rust;
+import Svg, { Circle, Path } from "react-native-svg";
 
 const REFRESH_MS = 60 * 1000;
 
-// The design's sizes: a 310px peach circle, a 264px lilac ring, a 216px button
-const OUTER = 310;
-const INNER = 264;
-const BUTTON = 216;
+// The design's sizes (Figma redesign 10): a 250px peach circle, a 210px ring, a 164px button
+const OUTER = 250;
+const INNER = 210;
+const BUTTON = 164;
 
-function CheckMark({ size, color = Colors.white }: { size: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M5 12.5l4.5 4.5L19 7.5"
-        stroke={color}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function PauseMark() {
-  return (
-    <Svg width={64} height={64} viewBox="0 0 20 20" fill="none">
-      <Path
-        d="M7.5 5.5V14.5M12.5 5.5V14.5"
-        stroke={PRIMARY}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-/** The big "I'm okay": a peach circle that gently breathes, around the button */
+/** The big "I'm okay": Dot's peach, in circles that gently breathe */
 function OkayButton({ onPress, busy }: { onPress: () => void; busy: boolean }) {
   const breathe = useLoop({ duration: 2800 });
   const scale = breathe.interpolate({
@@ -110,77 +69,56 @@ function OkayButton({ onPress, busy }: { onPress: () => void; busy: boolean }) {
         accessibilityRole="button"
         accessibilityLabel="I'm okay. Check in for today."
         accessibilityState={{ busy }}
-        style={({ pressed }) => [
-          styles.button,
-          pressed && styles.buttonPressed,
-        ]}
+        style={({ pressed }) => [styles.button, (pressed || busy) && styles.buttonPressed]}
       >
-        <CheckMark size={56} />
-        <AppText style={styles.buttonText}>I&apos;m okay</AppText>
+        {busy ? (
+          <ActivityIndicator size="large" color={Colors.ink} />
+        ) : (
+          <AppText style={styles.buttonText}>I&apos;m okay</AppText>
+        )}
       </Pressable>
     </View>
   );
 }
 
-/** After the tap: the button turns green with a check, and a ring ripples out */
-function DoneCircle() {
-  const pop = useEntrance({ duration: 550, easing: EASE_POP });
-  const ripple = useEntrance({ duration: 1100, easing: EASE_OUT });
+/** A calm circle for "taking a break", "no check-in today" and "loading" */
+function QuietCircle({ children, color = Colors.lilac }: { children: ReactNode; color?: string }) {
   return (
     <View style={styles.rings}>
-      <View style={[styles.inner, { backgroundColor: MINT }]} />
-      <Animated.View
-        style={[
-          styles.ripple,
-          {
-            opacity: ripple.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.6, 0],
-            }),
-            transform: [
-              {
-                scale: ripple.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1, 1.5],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          styles.button,
-          styles.buttonDone,
-          {
-            transform: [
-              {
-                scale: pop.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0.9, 1],
-                }),
-              },
-            ],
-          },
-        ]}
-      >
-        <CheckMark size={92} />
-      </Animated.View>
+      <View style={[styles.inner, styles.quiet, { backgroundColor: color }]}>{children}</View>
     </View>
   );
 }
 
-/** A calm circle for "taking a break", "no check-in today" and "loading" */
-function QuietCircle({
-  children,
-  color = LILAC,
-}: {
-  children: ReactNode;
-  color?: string;
-}) {
+/** Round white gear, top right: reminders, sign out, delete */
+function SettingsButton() {
   return (
-    <View style={styles.rings}>
-      <View style={[styles.inner, { backgroundColor: color }]}>{children}</View>
+    <Pressable
+      style={({ pressed }) => [styles.gear, pressed && styles.pressed]}
+      onPress={() => router.push("/invitedSetting")}
+      accessibilityRole="button"
+      accessibilityLabel="Settings"
+    >
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+        <Circle cx={12} cy={12} r={3.2} stroke={Colors.ink} strokeWidth={2} />
+        <Path
+          d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+          stroke={Colors.ink}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+      </Svg>
+    </Pressable>
+  );
+}
+
+function DashedStep({ text }: { text: string }) {
+  return (
+    <View style={styles.step}>
+      <Svg width={26} height={26} viewBox="0 0 26 26" fill="none">
+        <Circle cx={13} cy={13} r={11.5} stroke={Colors.lilacLine} strokeWidth={2} strokeDasharray="3 3" />
+      </Svg>
+      <AppText style={styles.stepText}>{text}</AppText>
     </View>
   );
 }
@@ -279,12 +217,12 @@ export default function InvitedHome() {
         todayKey,
         now,
       ),
-      period: periodOf(r.windowStart),
+      range: formatTimeRange(r.windowStart, r.windowEnd),
     }))
     .find((n) => n.label);
-  const nextText = next
-    ? `${next.label === "Tomorrow" ? "tomorrow" : next.label} ${next.period}`
-    : null;
+  const nextText = next ? `${next.label}, ${next.range}` : null;
+  // Today's window, for "Open until 10:00 AM"
+  const todayRow = active.find(isToday);
 
   const firstCaregiver = (rows ?? []).find((r) => r.caregiverPhone);
 
@@ -342,54 +280,170 @@ export default function InvitedHome() {
     );
   };
 
-  // ---- a self user's backup (nothing to check in)
+  const helpRows = (rows ?? [])
+    .filter((r) => r.caregiverPhone)
+    .filter((r, i, all) => all.findIndex((o) => o.caregiverPhone === r.caregiverPhone) === i);
+
+  // "Call Jordan" and "I need help": always there, also after checking in
+  const reachButtons = checksIn && (
+    <View style={styles.actions}>
+      {firstCaregiver && (
+        <Pressable
+          style={({ pressed }) => [styles.callButton, pressed && styles.pressed]}
+          onPress={() => call(firstCaregiver.caregiverPhone)}
+          accessibilityRole="button"
+          accessibilityLabel={`Call ${firstCaregiver.caregiverName}`}
+        >
+          <AppText style={styles.callText} numberOfLines={1}>
+            Call {firstCaregiver.caregiverName.trim() || "family"}
+          </AppText>
+        </Pressable>
+      )}
+      <Pressable
+        style={({ pressed }) => [styles.helpButton, pressed && styles.pressed]}
+        onPress={() => setHelpOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel="I need help"
+      >
+        <AppText style={styles.helpText}>I need help</AppText>
+      </Pressable>
+    </View>
+  );
+
+  const helpSheet = (
+    <BottomSheet
+      visible={helpOpen}
+      title="Who should we contact?"
+      subtitle="Pick someone to call or text."
+      onClose={() => setHelpOpen(false)}
+    >
+      <View style={styles.helpList}>
+        {helpRows.map((row) => (
+          <View key={row.takerId} style={styles.helpRow}>
+            <View style={styles.avatar}>
+              <AppText style={styles.avatarText}>
+                {(row.caregiverName.trim() || "?").charAt(0).toUpperCase()}
+              </AppText>
+            </View>
+            <AppText style={styles.helpName} numberOfLines={1}>
+              {row.caregiverName.trim() || "Family"}
+            </AppText>
+            <Pressable
+              style={({ pressed }) => [styles.helpCall, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={`Call ${row.caregiverName}`}
+              onPress={() => {
+                setHelpOpen(false);
+                call(row.caregiverPhone);
+              }}
+            >
+              <PhoneIcon size={18} color={Colors.white} />
+              <AppText style={styles.helpCallText}>Call</AppText>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.helpMessage, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={`Text ${row.caregiverName}`}
+              onPress={() => {
+                setHelpOpen(false);
+                text(row);
+              }}
+            >
+              <MessageIcon size={18} color={Colors.indigo} />
+              <AppText style={styles.helpMessageText}>Text</AppText>
+            </Pressable>
+          </View>
+        ))}
+      </View>
+      <SecondaryButton label="Not now" onPress={() => setHelpOpen(false)} />
+    </BottomSheet>
+  );
+
+  const refresh = (
+    <RefreshControl
+      refreshing={pull.refreshing}
+      onRefresh={pull.refresh}
+      tintColor={Colors.indigo}
+      colors={[Colors.indigo]}
+    />
+  );
+
+  // ---- a self user's backup (nothing to check in): Figma redesign 36
   if (rows && !checksIn && backupFor) {
     return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={pull.refreshing}
-              onRefresh={pull.refresh}
-              tintColor={PRIMARY}
-              colors={[PRIMARY]}
-            />
-          }
-        >
-          <View style={styles.top}>
-            <Dot size={76} pose="cheer" label={null} />
-            <AppText style={styles.date}>{dateLabel}</AppText>
-            <AppText style={styles.heading} accessibilityRole="header">
-              Thank you!
-            </AppText>
+      <SafeAreaView style={[styles.container, styles.mint]}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={refresh}>
+          <View style={styles.gearRow}>
+            <SettingsButton />
           </View>
-          <View style={styles.middle}>
-            <QuietCircle color={MINT}>
-              <CheckMark size={92} color={TEAL} />
-            </QuietCircle>
-            <AppText style={styles.caption}>
-              You&apos;re {backupFor}&apos;s backup.
+          <Rise style={styles.celebrate}>
+            <Dot size={148} pose="cheer" ringColor={Colors.teal} fillColor={Colors.white} label={null} />
+            <AppText style={styles.mintTitle} accessibilityRole="header">
+              You&apos;re {backupFor}&apos;s backup
             </AppText>
-            <AppText style={styles.captionSmall}>
-              There&apos;s nothing else to do here. Mira only texts you if{" "}
-              {backupFor} misses a check-in, and tells you when they&apos;re
-              okay again.
-            </AppText>
-          </View>
-          <SettingsLink />
+            <AppText style={styles.mintLine}>Thank you. There&apos;s nothing to do day to day.</AppText>
+          </Rise>
+          <Rise delay={200}>
+            <View style={styles.card}>
+              <AppText style={styles.cardTitle}>If {backupFor} misses a check-in</AppText>
+              <DashedStep text="Mira lets you know" />
+              <DashedStep text={`You check on ${backupFor}`} />
+              <DashedStep text={`When ${backupFor} checks in, Mira tells you "all clear"`} />
+            </View>
+          </Rise>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
+  // ---- checked in: "Thanks, Mo!" (Figma redesign 11)
+  if (done) {
+    return (
+      <SafeAreaView style={[styles.container, styles.mint]}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={refresh}>
+          <View style={styles.gearRow}>
+            <SettingsButton />
+          </View>
+          <Rise style={styles.celebrate}>
+            <Dot size={168} pose="cheer" ringColor={Colors.teal} fillColor={Colors.white} label={null} />
+            <AppText style={styles.mintTitle} accessibilityRole="alert">
+              Thanks{name ? `, ${name}` : ""}!
+            </AppText>
+            <AppText style={styles.mintLine}>{told} knows you&apos;re okay today.</AppText>
+            {backupFor ? (
+              <AppText style={styles.mintSmall}>You&apos;re also {backupFor}&apos;s backup.</AppText>
+            ) : null}
+          </Rise>
+          <View style={styles.spacer} />
+          <Rise delay={250} style={styles.bottom}>
+            {nextText && (
+              <View style={styles.nextCard}>
+                <AppText style={styles.nextLabel}>NEXT CHECK-IN</AppText>
+                <AppText style={styles.nextValue}>{nextText}</AppText>
+              </View>
+            )}
+            {reachButtons}
+          </Rise>
+        </ScrollView>
+        {helpSheet}
+      </SafeAreaView>
+    );
+  }
+
+  // ---- "I'm okay" (Figma redesign 10), or a quiet day
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={refresh}>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <AppText style={styles.date}>{dateLabel}</AppText>
+            <AppText style={styles.greeting} accessibilityRole="header">
+              {greeting}
+              {name ? `, ${name}` : ""}
+            </AppText>
+          </View>
+          <SettingsButton />
+        </View>
         {showRemindersCard && (
           <AlertsCard
             self
@@ -401,495 +455,366 @@ export default function InvitedHome() {
             name={name}
           />
         )}
-        {/* Dot, the date and the greeting */}
-        <Rise style={styles.top}>
-          <Dot size={76} pose={done ? "cheer" : "wave"} label={null} />
-          <AppText style={styles.date}>{dateLabel}</AppText>
-          <AppText style={styles.heading} accessibilityRole="header">
-            {done
-              ? `Thanks${name ? `, ${name}` : ""}!`
-              : `${greeting}${name ? `, ${name}` : ""}`}
-          </AppText>
-        </Rise>
 
-        {/* The big circle and the line under it */}
-        <Rise delay={150} style={styles.middle}>
+        <Rise delay={100} style={styles.middle}>
           {rows === null ? (
-            failed ? (
-              <QuietCircle>
-                <AppText style={styles.quietText}>
-                  Can&apos;t reach Mira
-                </AppText>
-              </QuietCircle>
-            ) : (
-              <QuietCircle>
-                <ActivityIndicator size="large" color={PRIMARY} />
-              </QuietCircle>
-            )
-          ) : done ? (
-            <Rise>
-              <DoneCircle />
-            </Rise>
+            <QuietCircle>
+              {failed ? (
+                <AppText style={styles.quietText}>Can&apos;t reach Mira</AppText>
+              ) : (
+                <ActivityIndicator size="large" color={Colors.indigo} />
+              )}
+            </QuietCircle>
           ) : onBreak ? (
             <QuietCircle>
-              <PauseMark />
+              <Svg width={64} height={64} viewBox="0 0 20 20" fill="none">
+                <Path d="M7.5 5.5V14.5M12.5 5.5V14.5" stroke={Colors.indigo} strokeWidth={2.2} strokeLinecap="round" />
+              </Svg>
             </QuietCircle>
           ) : dayOff ? (
-            <QuietCircle color={AMBER_BG}>
-              <AppText style={[styles.quietText, { color: AMBER_TEXT }]}>
-                No check-in{"\n"}today
-              </AppText>
+            <QuietCircle color={Colors.amberPale}>
+              <AppText style={[styles.quietText, { color: Colors.amberInk2 }]}>No check-in{"\n"}today</AppText>
             </QuietCircle>
           ) : (
             <OkayButton onPress={checkIn} busy={phase === "pressed"} />
           )}
 
-          <AppText
-            style={[styles.caption, phase === "pressed" && styles.captionBusy]}
-            accessibilityLiveRegion="polite"
-          >
+          <AppText style={styles.caption} accessibilityLiveRegion="polite">
             {rows === null
               ? failed
                 ? "Check that you're online. We'll try again in a minute."
                 : "Checking today…"
-              : done
-                ? `${told} can see you're okay today.`
-                : onBreak
-                  ? `You're taking a break. ${told} turned off check-ins for now.`
-                  : dayOff
-                    ? nextText
-                      ? `Your next check-in is ${nextText}.`
-                      : "There's no check-in today."
-                    : phase === "pressed"
-                      ? `Letting ${told} know…`
-                      : `Tap once to let ${told} know.`}
+              : onBreak
+                ? `You're taking a break. ${told} turned off check-ins for now.`
+                : dayOff
+                  ? nextText
+                    ? `Your next check-in is ${nextText}.`
+                    : "There's no check-in today."
+                  : phase === "pressed"
+                    ? `Letting ${told} know…`
+                    : `Tap once to let ${told} know.`}
           </AppText>
-
-          {done && nextText && (
-            <Rise delay={150}>
-              <View style={styles.nextPill}>
-                <View style={styles.nextIcon}>
-                  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                    <Path
-                      d="M12 7v5l3 2"
-                      stroke={AMBER_TEXT}
-                      strokeWidth={2.2}
-                      strokeLinecap="round"
-                    />
-                    <Path
-                      d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"
-                      stroke={AMBER_TEXT}
-                      strokeWidth={2.2}
-                    />
-                  </Svg>
-                </View>
-                <AppText style={styles.nextText}>
-                  Next check-in {nextText}
-                </AppText>
-              </View>
-            </Rise>
+          {todayRow && !onBreak && !dayOff && rows !== null && (
+            <View style={styles.openPill}>
+              <View style={styles.openDot} />
+              <AppText style={styles.openText}>Open until {formatTime(todayRow.windowEnd)}</AppText>
+            </View>
           )}
-
           {problem && (
             <AppText style={styles.problem} accessibilityRole="alert">
               {problem}
             </AppText>
           )}
           {backupFor ? (
-            <AppText style={styles.captionSmall}>
-              You&apos;re also {backupFor}&apos;s backup.
-            </AppText>
+            <AppText style={styles.captionSmall}>You&apos;re also {backupFor}&apos;s backup.</AppText>
           ) : null}
         </Rise>
-
-        {/* Reach someone: always here, also after checking in */}
-        {checksIn && (
-          <Rise delay={300} style={styles.bottom}>
-            {firstCaregiver && (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.callButton,
-                  pressed && styles.pressed,
-                ]}
-                onPress={() => call(firstCaregiver.caregiverPhone)}
-                accessibilityRole="button"
-                accessibilityLabel={`Call ${firstCaregiver.caregiverName}`}
-              >
-                <View style={styles.callIcon}>
-                  <PhoneIcon size={18} color={PRIMARY} />
-                </View>
-                <AppText style={styles.callText} numberOfLines={1}>
-                  Call {firstCaregiver.caregiverName.trim() || "family"}
-                </AppText>
-              </Pressable>
-            )}
-            <Pressable
-              style={({ pressed }) => [
-                styles.helpButton,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => setHelpOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel="I need help"
-            >
-              <AppText style={styles.helpText}>I need help</AppText>
-            </Pressable>
-          </Rise>
-        )}
-        <Rise delay={450}>
-          <SettingsLink />
-        </Rise>
+        <View style={styles.spacer} />
+        {reachButtons}
       </ScrollView>
-
-      <BottomSheet
-        visible={helpOpen}
-        title="Who should we contact?"
-        subtitle="Pick someone to call or text."
-        onClose={() => setHelpOpen(false)}
-      >
-        <View style={styles.helpList}>
-          {(rows ?? [])
-            .filter((r) => r.caregiverPhone)
-            .filter(
-              (r, i, all) =>
-                all.findIndex((o) => o.caregiverPhone === r.caregiverPhone) ===
-                i,
-            )
-            .map((row) => (
-              <View key={row.takerId} style={styles.helpRow}>
-                <View style={styles.avatar}>
-                  <AppText style={styles.avatarText}>
-                    {(row.caregiverName.trim() || "?").charAt(0).toUpperCase()}
-                  </AppText>
-                </View>
-                <AppText style={styles.helpName} numberOfLines={1}>
-                  {row.caregiverName.trim() || "Family"}
-                </AppText>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.helpCall,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Call ${row.caregiverName}`}
-                  onPress={() => {
-                    setHelpOpen(false);
-                    call(row.caregiverPhone);
-                  }}
-                >
-                  <PhoneIcon size={18} color={Colors.white} />
-                  <AppText style={styles.helpCallText}>Call</AppText>
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.helpMessage,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Text ${row.caregiverName}`}
-                  onPress={() => {
-                    setHelpOpen(false);
-                    text(row);
-                  }}
-                >
-                  <MessageIcon size={18} color={RISE_TEXT} />
-                  <AppText style={styles.helpMessageText}>Text</AppText>
-                </Pressable>
-              </View>
-            ))}
-        </View>
-        <Pressable
-          style={styles.sheetCancel}
-          accessibilityRole="button"
-          onPress={() => setHelpOpen(false)}
-        >
-          <AppText style={styles.sheetCancelText}>Not now</AppText>
-        </Pressable>
-      </BottomSheet>
+      {helpSheet}
     </SafeAreaView>
-  );
-}
-
-/** Quiet, at the very bottom: reminders, sign out, delete */
-function SettingsLink() {
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
-      onPress={() => router.push("/invitedSetting")}
-      accessibilityRole="button"
-      accessibilityLabel="Settings"
-    >
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-        <Path
-          d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-          stroke={SUBTITLE}
-          strokeWidth={2}
-        />
-        <Path
-          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
-          stroke={SUBTITLE}
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
-      </Svg>
-      <AppText style={styles.settingsText}>Settings</AppText>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
+  },
+  mint: {
+    backgroundColor: Colors.mint,
   },
   content: {
     flexGrow: 1,
+    gap: 20,
     paddingHorizontal: 24,
-    paddingTop: 48,
+    paddingTop: 12,
     paddingBottom: 24,
-    gap: 28,
   },
-  top: {
+  header: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 12,
+  },
+  headerText: {
+    flex: 1,
+    gap: 2,
   },
   date: {
-    marginTop: 4,
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 18,
+    fontSize: 16,
   },
-  heading: {
-    color: INK,
+  greeting: {
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 38,
-    lineHeight: 42,
-    letterSpacing: -1,
-    textAlign: "center",
+    fontSize: 28,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+  },
+  gearRow: {
+    alignItems: "flex-end",
+  },
+  gear: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: Colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    ...Shadows.card,
   },
   middle: {
     alignItems: "center",
-    gap: 20,
+    gap: 16,
+    marginTop: 24,
   },
   rings: {
     width: OUTER,
     height: OUTER,
-    maxWidth: "100%",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
   },
   outer: {
     position: "absolute",
     width: OUTER,
     height: OUTER,
     borderRadius: OUTER / 2,
-    backgroundColor: SUN,
+    backgroundColor: Colors.sun,
   },
   inner: {
     position: "absolute",
     width: INNER,
     height: INNER,
     borderRadius: INNER / 2,
-    backgroundColor: LILAC,
-    justifyContent: "center",
+    backgroundColor: "rgba(255, 159, 107, 0.35)",
+  },
+  quiet: {
+    position: "relative",
     alignItems: "center",
+    justifyContent: "center",
   },
   button: {
     width: BUTTON,
     height: BUTTON,
     borderRadius: BUTTON / 2,
-    backgroundColor: PRIMARY,
-    justifyContent: "center",
+    backgroundColor: Colors.dotOrange,
     alignItems: "center",
-    gap: 8,
-    shadowColor: PRIMARY,
-    shadowOpacity: 0.38,
+    justifyContent: "center",
+    shadowColor: Colors.orange,
+    shadowOpacity: 0.3,
     shadowRadius: 20,
-    shadowOffset: { width: 0, height: 16 },
+    shadowOffset: { width: 0, height: 12 },
     elevation: 8,
   },
   buttonPressed: {
-    transform: [{ scale: 0.93 }],
-  },
-  buttonDone: {
-    backgroundColor: TEAL,
-    shadowColor: TEAL,
+    transform: [{ scale: 0.94 }],
   },
   buttonText: {
-    color: Colors.white,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
     fontSize: 32,
-    lineHeight: 36,
-  },
-  ripple: {
-    position: "absolute",
-    width: BUTTON,
-    height: BUTTON,
-    borderRadius: BUTTON / 2,
-    borderWidth: 3,
-    borderColor: TEAL,
+    lineHeight: 38,
+    letterSpacing: -0.5,
   },
   quietText: {
-    color: PRIMARY,
+    color: Colors.indigo,
     fontFamily: FontFamily.bold,
-    fontSize: 26,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
     textAlign: "center",
   },
   caption: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 19,
-    lineHeight: 27.5,
+    color: Colors.slate,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 18,
+    lineHeight: 25,
     textAlign: "center",
-  },
-  captionBusy: {
-    color: GREEN_TEXT,
-    fontFamily: FigtreeFont.bold,
   },
   captionSmall: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 21,
     textAlign: "center",
   },
-  nextPill: {
-    paddingVertical: 12,
-    paddingLeft: 12,
-    paddingRight: 20,
+  openPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
   },
-  nextIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: AMBER_BG,
-    justifyContent: "center",
-    alignItems: "center",
+  openDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.indigo,
   },
-  nextText: {
-    color: INK,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 17,
+  openText: {
+    color: Colors.indigo,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 15,
   },
   problem: {
-    color: HELP_TEXT,
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
     lineHeight: 23,
     textAlign: "center",
   },
-  bottom: {
-    marginTop: "auto",
+  spacer: {
+    flexGrow: 1,
+    minHeight: 8,
+  },
+  actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
   callButton: {
-    flex: 1,
-    height: 64,
-    paddingHorizontal: 10,
-    flexDirection: "row",
-    justifyContent: "center",
+    flexGrow: 1,
+    flexBasis: 140,
+    minHeight: 60,
+    paddingHorizontal: 16,
     alignItems: "center",
-    gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
+    justifyContent: "center",
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
     backgroundColor: Colors.white,
   },
-  callIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: LILAC,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   callText: {
-    flexShrink: 1,
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.bold,
     fontSize: 18,
   },
   helpButton: {
-    flex: 1,
-    height: 64,
-    justifyContent: "center",
+    flexGrow: 1,
+    flexBasis: 140,
+    minHeight: 60,
+    paddingHorizontal: 16,
     alignItems: "center",
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: HELP_BORDER,
-    backgroundColor: HELP_BG,
+    justifyContent: "center",
+    borderRadius: 999,
+    backgroundColor: Colors.alert,
   },
   helpText: {
-    color: HELP_TEXT,
-    fontFamily: FigtreeFont.extraBold,
+    color: Colors.white,
+    fontFamily: FigtreeFont.bold,
     fontSize: 18,
   },
-  settings: {
-    alignSelf: "center",
-    minHeight: 48,
-    paddingHorizontal: 20,
-    flexDirection: "row",
+  celebrate: {
     alignItems: "center",
-    gap: 8,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
+    gap: 10,
+    marginTop: 16,
   },
-  settingsText: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
+  mintTitle: {
+    marginTop: 12,
+    color: Colors.mintDeep,
+    fontFamily: FontFamily.bold,
+    fontSize: 36,
+    lineHeight: 40,
+    letterSpacing: -0.9,
+    textAlign: "center",
+  },
+  mintLine: {
+    color: Colors.mintInk,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 18,
+    lineHeight: 25,
+    textAlign: "center",
+  },
+  mintSmall: {
+    color: Colors.mintInk,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 15,
+    lineHeight: 21,
+    textAlign: "center",
+  },
+  bottom: {
+    gap: 12,
+  },
+  nextCard: {
+    gap: 4,
+    padding: 18,
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  nextLabel: {
+    color: Colors.slate,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 14,
+    letterSpacing: 0.8,
+  },
+  nextValue: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 19,
+  },
+  card: {
+    gap: 14,
+    padding: 18,
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
+  },
+  cardTitle: {
+    color: Colors.ink,
+    fontFamily: FigtreeFont.extraBold,
     fontSize: 17,
   },
+  step: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  stepText: {
+    flex: 1,
+    color: Colors.inkSoft,
+    fontFamily: FigtreeFont.medium,
+    fontSize: 17,
+    lineHeight: 23,
+  },
   helpList: {
-    gap: 10,
+    gap: 12,
   },
   helpRow: {
-    padding: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDER,
-    backgroundColor: Colors.white,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: LILAC,
-    justifyContent: "center",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.lilac,
     alignItems: "center",
+    justifyContent: "center",
   },
   avatarText: {
-    color: PRIMARY,
+    color: Colors.indigo,
     fontFamily: FigtreeFont.extraBold,
-    fontSize: 18,
+    fontSize: 19,
   },
   helpName: {
     flex: 1,
-    color: INK,
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
-    fontSize: 17,
+    fontSize: 18,
   },
   helpCall: {
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 14,
-    backgroundColor: HELP_BORDER,
+    borderRadius: 999,
+    backgroundColor: Colors.indigo,
   },
   helpCallText: {
     color: Colors.white,
@@ -898,30 +823,19 @@ const styles = StyleSheet.create({
   },
   helpMessage: {
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 14,
-    backgroundColor: SUN,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
   },
   helpMessageText: {
-    color: RISE_TEXT,
+    color: Colors.indigo,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 16,
   },
-  sheetCancel: {
-    height: 52,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  sheetCancelText: {
-    color: SUBTITLE,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-  },
   pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+    opacity: 0.85,
   },
 });
