@@ -101,7 +101,7 @@ The Figma prototype uses a 300ms ease-out Smart Animate between screens. In the 
 
 ## What this redesign does not cover yet
 
-- It is **design only**. No app code was changed, so the app still uses the current screens.
+- ~~Design only~~: **built in the app (Dec 2026)**. Every route now matches Redesign · Screens; `DESIGN.md` describes the system as built. Two differences: on phones the app keeps the native tab bar (the floating pill is used on the web build), and the add-someone sheet keeps "How will they check in?" which the design leaves out.
 - **No dark mode.**
 - **Error and loading states** are shown only where they matter most: the "not invited" sign-in error and the filled/error inputs. Offline and loading versions of each screen aren't drawn.
 - **Figma note for anyone editing:** a colour linked to a variable can't be partly see-through in Figma, so the dimmed layer behind sheets uses layer opacity, and the 18% white tiles on indigo use plain white instead of a variable.

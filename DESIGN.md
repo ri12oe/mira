@@ -20,6 +20,10 @@ colors:
   border: "#E6E4EF"
   border-strong: "#DCD9E8"
   white: "#FFFFFF"
+  alert: "#C43A2B"
+  alert-text: "#A52F22"
+  alert-bg: "#FDE7E3"
+  rust: "#8A3A12"
 typography:
   display:
     fontFamily: "Bricolage Grotesque ExtraBold"
@@ -59,7 +63,7 @@ typography:
     fontWeight: 600
     lineHeight: 1.35
 rounded:
-  sm: "14px"
+  sm: "12px"
   md: "18px"
   lg: "24px"
   xl: "32px"
@@ -72,188 +76,186 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.indigo}"
     textColor: "{colors.white}"
     typography: "{typography.body-strong}"
     rounded: "{rounded.pill}"
-    height: "64px"
-    padding: "8px 8px 8px 24px"
-  button-check-in:
-    backgroundColor: "{colors.indigo}"
-    textColor: "{colors.white}"
-    typography: "{typography.headline}"
-    rounded: "{rounded.xl}"
-    height: "120px"
+    height: "58px"
   button-secondary:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     typography: "{typography.body-strong}"
-    rounded: "{rounded.lg}"
-    height: "56px"
-  button-warm:
-    backgroundColor: "{colors.sun}"
-    textColor: "{colors.sun-deep}"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.lg}"
-    height: "56px"
+    rounded: "{rounded.pill}"
+    height: "58px"
+  button-check-in:
+    backgroundColor: "{colors.indigo}"
+    textColor: "{colors.white}"
+    typography: "{typography.title}"
+    rounded: "{rounded.pill}"
+    height: "72px"
+  button-check-in-round:
+    backgroundColor: "{colors.dot-orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "164px"
   card:
     backgroundColor: "{colors.white}"
     rounded: "{rounded.lg}"
-    padding: "20px"
-  card-status-ok:
-    backgroundColor: "{colors.teal}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.xl}"
-    padding: "24px"
+    padding: "16px 20px"
+  hero:
+    backgroundColor: "{colors.mint}"
+    rounded: "28px"
+    padding: "22px"
   chip-person:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
-    height: "48px"
+    height: "46px"
   chip-person-selected:
-    backgroundColor: "{colors.lilac}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.indigo}"
+    textColor: "{colors.white}"
     rounded: "{rounded.pill}"
-    height: "48px"
+    height: "46px"
   input:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "56px"
+    height: "58px"
+shadows:
+  card: "0 6px 18px rgba(21,22,58,0.07)"
+  float: "0 14px 34px rgba(21,22,58,0.16)"
+  glow: "0 10px 24px rgba(67,56,202,0.28)"
 ---
 
 # Design System: Mira
+
+This is the **"Evolve Mira"** redesign (built Nov–Dec 2026 from the Figma file `5MBkExqpjvKxLTUF6rk4Gg`, pages **Redesign · Design system** and **Redesign · Screens**). It keeps Mira's palette, its two typefaces and Dot, and borrows bolder cards, soft shadows, pill buttons and a Dot who talks. `REDESIGN.md` explains where each idea came from and what was deliberately left out.
 
 ## Overview
 
 **Creative North Star: "The Morning Porch"**
 
-Mira should feel like a neighbor's wave from the porch: warm, unhurried, the same every morning. The canvas is a soft lilac-grey. Each screen has one clear action in deep ink, and Dot appears as a greeting, not as decoration. Nothing competes for attention. Silence means everything is fine, so the resting state of every screen is quiet. Color speaks only when status changes: mint for checked in, amber for waiting or late, sun for a warm action, and alert red only when someone needs help.
+Mira should feel like a neighbour's wave from the porch: warm, unhurried, the same every morning. The canvas is a soft lilac-grey. Each screen has **one main thing** (usually a coloured hero card) and **one main action** (an indigo pill). Dot greets and explains in a speech bubble, and cheers when someone checks in. Silence means everything is fine, so the resting state of every screen is quiet. Colour speaks only when status changes: mint for okay, lilac while waiting, peach (sun) when missed, and alert red only when someone needs help.
 
-The system is built for the least steady hand and the weakest eyes in the family. Type is large and heavy enough to read without glasses. Targets are big and well spaced. Every status is said in words as well as color. Rounded, generous shapes make it feel friendly and safe to tap; it never looks like a dashboard.
+The system is built for the least steady hand and the weakest eyes in the family. Type is large and heavy enough to read without glasses. Targets are big and well spaced. Every status is said in words as well as colour.
 
-**Key Characteristics:**
-- Soft lilac canvas (#F5F4FA), white flat cards with a hairline border, one ink pill CTA per screen.
-- Bricolage Grotesque ExtraBold headings that are friendly and rounded; Figtree for everything you read.
-- Status in pastel surfaces with dark same-hue text, always paired with a word and an icon.
-- Dot (the orange mascot) greets on welcome, setup and check-in screens only, never on alert screens.
-- Native platform chrome: system tabs, sheets and back gestures.
+**Key characteristics:**
+- Soft lilac canvas (#F5F4FA); white cards that sit on it with a soft shadow, not a hairline.
+- One indigo pill per screen with a glow, often with a white arrow chip on the right.
+- A hero card at the top of Home that changes colour with the answer to "Is Lin okay?".
+- Uppercase slate section titles over stacks of white cards.
+- Dot with a speech bubble on welcome, setup and help; Dot cheering on "done" screens; never on missed or error screens.
+- Native tabs on phones; a floating white pill tab bar on the web build.
 
 ## Colors
 
-A calm cool-neutral base with one confident indigo and warm, pastel status surfaces.
+The tokens are `Colors.*` in `src/constants/theme.ts`; never write hex values in screens.
 
 ### Primary
-- **Porch Indigo** (indigo): selection, links, the toggle "on" state, and the big "I'm okay" button. The one tint for interactive state.
-- **Night Ink** (ink): headings, body text and the main CTA pill. Ink is the action color, and indigo is the selection color.
+- **Porch Indigo** (`indigo`): the main button, selection, links, toggles "on", the selected person chip.
+- **Night Ink** (`ink`): headings and body text.
 
-### Secondary
-- **Morning Mint** (mint) with **Mint Ink** (mint-text) and **Deep Teal** (teal): "checked in" and "on time". Teal fills the hero status card with white text.
-- **Sunrise** (sun) with **Sun Text** (sun-text) and **Sun Deep** (sun-deep): warm actions such as "Check in now" and "I need help", and the "late" state.
-- **Amber Light** (amber) with **Amber Ink** (amber-text): waiting, pending invites and "not yet".
+### Status surfaces (always with their own dark text)
+- **Mint** (`mint`) with `mintText` / `mintDeep` / `mintInk`, and **Teal** (`teal`) for rings and check marks: checked in, okay, done, privacy notes.
+- **Lilac** (`lilac`, `lilacPale`) with `indigo`: waiting, "today", icon tiles, the selected option card.
+- **Sun** (`sun`) with `rust`: missed, late, invite pending.
+- **Amber** (`amber`) with `amberText`: "not yet", practice run, warnings.
+- **Alert** (`alert`, `alertText`, `alertBg`): only "I need help", delete and real errors.
 
 ### Neutral
-- **Porch Canvas** (canvas): every screen background.
-- **Slate** (slate): secondary text; 7.2:1 on white, 6.6:1 on canvas.
-- **Hairline** (border) and **Firm Hairline** (border-strong): card borders, input borders and unselected rings.
-- **White** (white): cards, sheets and inputs.
-- **Dot Orange** (dot-orange): reserved for Dot and tiny confetti accents beside Dot. Never text, never a status.
+- **Canvas** (`canvas`): every screen background.
+- **Slate** (`slate`): secondary text and section titles; 7.2:1 on white.
+- **Border** (`border`, `borderStrong`): input and outline-button borders, the paused hero.
+- **White**: cards, sheets, inputs.
+- **Dot Orange** (`dotOrange`): Dot, and the round "I'm okay" button on the practice run and Mo's check-in (with `sun` and `rgba(255,159,107,0.35)` rings). Never text, never a status.
 
-### Named Rules
-**The Word-and-Color Rule.** Status is never shown by color alone. Each colored status carries a word ("Checked in", "Late", "Missed", "Waiting") and an icon.
+### Named rules
+**The Word-and-Colour Rule.** Status is never shown by colour alone. Each coloured status carries a word ("Okay today", "Waiting", "Missed", "Said yes", "Not yet").
 
-**The Same-Hue Text Rule.** Text on a pastel surface uses that hue's dark token (mint → mint-text, sun → sun-deep or sun-text, amber → amber-text), never grey. Every pairing reaches 4.5:1.
+**The Same-Hue Text Rule.** Text on a pastel surface uses that hue's dark token (mint → mintText/mintDeep, sun → rust, amber → amberText), never grey. Every pairing reaches 4.5:1.
 
-**The No-Grey-Whisper Rule.** No body or helper text lighter than slate. The old muted grey (#8B8DA3, 3.0:1 on canvas) is being retired.
+**The No-Grey-Whisper Rule.** No body or helper text lighter than slate. `muted` (#8B8DA3) is retired.
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (ExtraBold 800; Bold 700 in older screens)
-**Body Font:** Figtree (Medium 500 to ExtraBold 800)
-
-**Character:** Bricolage gives friendly, slightly quirky headlines that feel human. Figtree is clear and open at large sizes, so it carries everything people actually read.
+**Display font:** Bricolage Grotesque (`FontFamily.*`), for screen titles, hero titles and the "I'm okay" label.
+**Body font:** Figtree (`FigtreeFont.*`), for everything people read.
 
 ### Hierarchy
-- **Display** (800, 38px, 1.08): Welcome and "you're all set" moments only.
-- **Headline** (800, 32px, 1.1): screen greetings ("Good morning, Jordan") and the "I'm okay" label.
-- **Title** (800, 22px, 1.2): card titles and status lines ("Lin is okay today").
-- **Body** (Figtree 500, 17px, 1.45): explanations and helper text. Lines stay short; 2–3 lines per paragraph.
-- **Body strong** (Figtree 700, 17px): button labels and list-row titles.
-- **Label** (Figtree 800, 15px): section labels, chips and tab-like controls.
-- **Caption** (Figtree 600, 14px): dates and timestamps. 14px is the absolute floor.
+- **Display** (Bricolage 800, 38px): Welcome and "You're all set" moments.
+- **Screen title** (Bricolage 700, 34px): tab screen titles ("Settings", "History").
+- **Hero title** (Bricolage 800, 28–32px): "Lin is okay", "Time to check in", "Thanks, Mo!".
+- **Header title** (Figtree 700, 19px): the title beside a round back or close button on pushed screens.
+- **Body** (Figtree 500, 17px): explanations. Short lines, 2–3 lines per paragraph.
+- **Row / button label** (Figtree 700–800, 17–19px).
+- **Section title** (Figtree 800, 14px, uppercase, letterSpacing 0.8, slate): "YOUR CHECK-INS".
+- **Hint / caption** (Figtree 500–600, 14–15px). 14px is the floor.
 
-### Named Rules
+### Named rules
 **The 14px Floor Rule.** No text below 14px, at any scale, on any screen.
 
-**The Scale-With-Them Rule.** All text goes through `AppText`, so the in-app "Bigger text" setting (×1.15) and system font scaling apply. Containers grow with the text: no fixed heights on text rows, and no single-line truncation on names or status.
+**The Scale-With-Them Rule.** All text goes through `AppText`, so "Bigger text" (×1.15) and system font scaling apply. No fixed heights on text rows, and no truncating names or status.
 
-**The Weight-Not-Size Rule.** Set `fontFamily` (FontFamily.* or FigtreeFont.*) to pick a weight, never `fontWeight`.
+**The Weight-Not-Size Rule.** Pick a weight with `fontFamily`, never `fontWeight`.
 
 ## Layout
 
-A single column with 24px side gutters on a 390pt-wide design. Cards stack with 12–16px gaps, and sections are separated by 24–32px. `useScreenScale` shrinks only vertical gaps and the largest headlines on short phones (under 780pt tall), so an iPhone SE fits without scrolling where possible; on regular phones the design spacing is exact. Bottom CTAs sit at the end of the content, or are pinned above the safe area on setup steps. Tab screens use `SafeAreaView edges={["top","left","right"]}` and leave room for the native tab bar.
+One column with 20–24px side gutters on a 390pt design. Cards stack with 10–16px gaps; sections are 20–24px apart. Pushed screens start with a row: round back (or close) button, then a 19px header title. Tab screens start with a big title (or the Home greeting with the date above it). Main buttons sit at the end of the content, or pinned above the safe area on setup steps. Tab screens use `SafeAreaView edges={["top","left","right"]}`.
 
 ## Elevation & Depth
 
-Flat by default. Cards are white on the canvas with a 1px hairline border, and depth comes from tone (white on lilac-grey), not shadow.
+Depth comes from three soft shadows, `Shadows.*` in `theme.ts`:
+- **card**: white cards, option cards, settings rows, the round back/close buttons.
+- **float**: things that hover over the screen: sheets, the web tab bar.
+- **glow**: the screen's main indigo button (and the indigo contact card in Help), in indigo.
 
-### Shadow Vocabulary
-- **Action lift** (shadowColor ink or indigo, offset 0/8, radius 20, opacity ≈0.25; Android elevation 6): only on the screen's primary action, the ink CTA pill or the "I'm okay" button.
-
-### Named Rules
-**The Flat-Plus-One-Lift Rule.** At most one lifted element per screen, and it is the thing to tap. Cards, chips and list rows never cast shadows.
+**The One-Glow Rule.** At most one glowing element per screen, and it is the thing to tap. Hero cards are coloured blocks with no shadow.
 
 ## Shapes
 
-Soft, generous rounding throughout. Cards are 24px, the hero status card and the "I'm okay" button 32px, inputs and small tiles 18px, and CTAs, person chips and status pills are full pills. Icon chips inside buttons are circles. Corners are never sharp; the friendliest shape wins.
+Soft, generous rounding. Buttons, chips and status pills are full pills (999). Cards are 22–24px, hero cards 28px, inputs 18px, icon tiles 14–16px. Round buttons (back, close, gear, call) are circles 48–52px across.
 
-## Components
+## Components (shared, in `src/components/`)
 
 ### Buttons
-- **Primary CTA:** an ink pill, at least 64px tall, with white Figtree Bold text centered and a white circular arrow chip (indigo-or-ink arrow) inset on the right. One per screen, with the action lift.
-- **"I'm okay":** an indigo rounded rectangle at least 120px tall (32px radius), with a white headline label and a smaller subline ("Check in for today"). The biggest target in the app.
-- **Secondary:** a white card button with a hairline border, at least 56px, icon on the left in a tinted square ("Call Lin").
-- **Warm:** sun background with sun-deep text ("I need help", "Check in now").
-- **Text link:** indigo Figtree Bold ("I already have an account"), with at least a 48px hit area.
-- **Pressed state:** scale to 0.97 with opacity 0.9 (no motion under Reduce Motion: opacity only).
+- **`PrimaryButton`**: indigo pill, 58px tall, white Figtree Bold 19, glow, optional white arrow chip on the right (`arrow`), `busy` and `disabled` states. One per screen.
+- **`SecondaryButton`**: white pill, 58px, 1.5px border; "Not now", "Cancel".
+- **Text links**: indigo Figtree ExtraBold 17 ("Sign out"); red for "Delete my account". At least 48px tall.
+- **"I'm okay"**: an indigo pill at least 72px tall on the self Home (`self-check-in-card.tsx`); a 164px peach circle with two rings on the practice run and Mo's check-in (`invitedHome.tsx`).
+- **`BackButton` / `CloseButton`**: white 48–52px circles with `Shadows.card`.
+- **Pressed state**: scale 0.97–0.98 with opacity 0.9; opacity only under Reduce Motion.
 
-### Chips
-- **Person chip:** a white pill with a 32px avatar circle (initial on a pastel), the name in ink, and a hairline border. Selected: lilac fill with a 2px indigo ring.
-- **Status pill:** a pastel fill with same-hue text and an icon (✓ Checked in, ⏱ Waiting, ! Missed).
+### Cards
+- **`Hero`** (`hero-card.tsx`): the big coloured card, tones `okay` (mint), `waiting` (lilac), `missed` (sun), `invite`, `plain`, `paused`, with an uppercase label, Bricolage title, a line, optional art (Dot) and children.
+- **`OptionCard`**: a white choice card with an icon tile and radio; selected = lilacPale fill and indigo border.
+- **`SettingsSection` / `SettingsRow` / `SettingsSwitch`** (`settings-rows.tsx`): an uppercase title, then one white card per setting. A row without `onPress` is read-only (no chevron).
+- **`FaqRow`**: a white question card that opens with + / ×.
+- **`StatusPill`**: pastel pill with a coloured dot and a word.
+- **Privacy note**: a mint card with a teal lock.
 
-### Cards / Containers
-- **Corner Style:** 24px (32px for the hero).
-- **Background:** white; the hero status card is teal (ok), sun (late) or alert (missed).
-- **Shadow Strategy:** none (see Elevation).
-- **Border:** 1px border (#E6E4EF).
-- **Internal Padding:** 20px (24px for the hero).
-
-### Inputs / Fields
-- **Style:** white, 1px border-strong, 18px radius, at least 56px tall, ink 17px text.
-- **Focus:** a 2px indigo border.
-- **Error:** the message is in words under the field (alert text color with an icon), and the border turns alert. Never color alone.
+### Inputs
+- **`TextField`**: label above, white, 1.5px border, 18px radius, 58px tall. Focus: 2px indigo. Error: words under the field and a red border, shown only after the first try. A slate hint goes under the field.
 
 ### Navigation
-- **Tabs:** native tabs (`NativeTabs`): Liquid Glass on iOS 26 and Material on Android, with labels always shown, indigo tint and `minimizeBehavior="never"`. The Figma boards draw a floating ink bar; that is a Figma-only illustration, and the app keeps the native bar (decision, Nov 2026).
-- **Back:** the shared `BackButton` (a 48px circle) plus the system edge-swipe / predictive Back.
-- **Sheets:** `components/bottom-sheet.tsx`: slide up, fade, drag down to close.
+- **Tabs**: native tabs (`NativeTabs`) on phones: Liquid Glass on iOS 26, Material on Android, indigo tint, `minimizeBehavior="never"`. On the web, `_layout.web.tsx` uses `web-tab-bar.tsx`: a floating white pill with a filled indigo active tab.
+- **Sheets**: `bottom-sheet.tsx` (slide up, fade, drag down to close). A sheet that asks a question ends with a `PrimaryButton` and a `SecondaryButton` "Not now".
 
 ### Dot (signature)
-Dot is drawn only by `components/dot.tsx` in its existing wave and cheer poses. It is never redrawn, recolored or given new poses. It appears on welcome, setup, "all set" and the time-to-check-in moment, and never on alert, missed or error screens (use icons there).
+Dot is drawn only by `components/dot.tsx`, in its **wave** and **cheer** poses (`ringColor` / `fillColor` may change the ring, e.g. teal ring with white fill on mint screens). `DotSays` and `SpeechBubble` put a short sentence beside Dot. Dot appears on welcome, setup, help, "all set" and "thanks"; never on missed, alert or error screens.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** use `Colors.*` from `src/constants/theme.ts`; no hex literals in screens.
-- **Do** give every pressable at least 48×48 of hit area, and the "I'm okay" button at least 120px of height.
-- **Do** pair every status color with a word and an icon.
-- **Do** keep text on pastel surfaces in that hue's dark token (at least 4.5:1).
-- **Do** respect Reduce Motion with `useReduceMotion()` (fade instead of rise or scale).
+### Do
+- **Do** use `Colors.*`, `Shadows.*`, `FontFamily.*` / `FigtreeFont.*` and the shared components above.
+- **Do** give every pressable at least 44×44 (48 preferred) and a real `accessibilityRole` and label.
+- **Do** pair every status colour with a word.
+- **Do** respect Reduce Motion with `useReduceMotion()`.
 
-### Don't:
+### Don't
 - **Don't** set text below 14px or lighter than slate.
-- **Don't** put Dot on alert, missed or error screens, or draw a new Dot.
-- **Don't** add shadows to cards; only the primary action lifts.
-- **Don't** fix the height of a text container; let it grow with Bigger text and Dynamic Type.
-- **Don't** replace the native tab bar or back gesture with custom chrome.
+- **Don't** put more than one glowing button on a screen.
+- **Don't** put Dot on missed, alert or error screens, or draw a new Dot.
+- **Don't** use red as decoration; it means someone needs help.
+- **Don't** fix the height of a text container.
+- **Don't** replace the native tab bar on phones.

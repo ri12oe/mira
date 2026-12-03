@@ -2,9 +2,8 @@
  * Mira's colours, in one place. DESIGN.md explains where each one is used.
  *
  * The first block matches the "Mira colors" variables in the Figma file
- * (Mira V3). The second block holds colours the app used before the tokens
- * existed. They keep their exact values so nothing changes on screen, and
- * the polish pass folds them into the Figma tokens one flow at a time.
+ * (5MBkExqpjvKxLTUF6rk4Gg, used by the redesign). The second block holds
+ * colours the app used before the tokens existed, kept at their exact values.
  */
 export const Colors = {
   // ── Figma "Mira colors" ───────────────────────────────────────────
