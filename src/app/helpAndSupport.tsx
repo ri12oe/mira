@@ -1,6 +1,7 @@
 import { AppText } from "@/components/app-test";
 import { BackButton } from "@/components/back-button";
 import { DotSays } from "@/components/dot-says";
+import { FaqRow } from "@/components/faq-row";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import { SecondaryButton } from "@/components/secondary-button";
@@ -10,7 +11,6 @@ import { useCaregiverSetup } from "@/context/caregiver-setup";
 import { ReactNode, useState } from "react";
 import { Alert, LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Path, Svg } from "react-native-svg";
 
 /** The questions, with the name of the person you look after ("Lin") */
 const faqs = (name: string) => [
@@ -124,42 +124,6 @@ function ContactCard({
   );
 }
 
-function FaqRow({
-  question,
-  answer,
-  open,
-  onToggle,
-}: {
-  question: string;
-  answer: string;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <View style={styles.faq}>
-      <Pressable
-        onPress={onToggle}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={question}
-        style={({ pressed }) => [styles.faqQuestion, pressed && styles.pressed]}
-      >
-        <AppText style={styles.faqQuestionText}>{question}</AppText>
-        {/* + turns into × when open */}
-        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-          <Path
-            d={open ? "M6 6l12 12M18 6 6 18" : "M12 5v14M5 12h14"}
-            stroke={Colors.indigo}
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          />
-        </Svg>
-      </Pressable>
-      {open && <AppText style={styles.faqAnswer}>{answer}</AppText>}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -240,35 +204,6 @@ const styles = StyleSheet.create({
     fontFamily: FigtreeFont.extraBold,
     fontSize: 14,
     letterSpacing: 0.8,
-  },
-  faq: {
-    borderRadius: 22,
-    backgroundColor: Colors.white,
-    ...Shadows.card,
-  },
-  faqQuestion: {
-    minHeight: 60,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  faqQuestionText: {
-    flex: 1,
-    color: Colors.ink,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 23,
-  },
-  faqAnswer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    marginTop: -4,
-    color: Colors.slate,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 16,
-    lineHeight: 23,
   },
   feedback: {
     marginTop: 4,

@@ -1,17 +1,17 @@
 import { AppText } from "@/components/app-test";
+import { Hero } from "@/components/hero-card";
 import { Dot } from "@/components/dot";
 import BellIcon from "@/components/icons/BellIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import { SecondaryButton } from "@/components/secondary-button";
-import { FigtreeFont, FontFamily } from "@/constants/fonts";
+import { FigtreeFont } from "@/constants/fonts";
 import { Colors, Shadows } from "@/constants/theme";
 import type { Backup, CheckInMethod } from "@/context/caregiver-setup";
 import type { SendRow } from "@/lib/check-ins";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { formatClock } from "@/utils/local-date";
 import type { TodayState } from "@/utils/today-state";
-import { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
@@ -59,54 +59,6 @@ type Props = {
   onOpenSettings: () => void;
 };
 
-type Tone = "okay" | "waiting" | "missed" | "invite" | "plain" | "paused";
-
-const TONES: Record<Tone, { bg: string; label: string; title: string; line: string }> = {
-  okay: { bg: Colors.mint, label: Colors.mintText, title: Colors.mintDeep, line: Colors.mintInk },
-  waiting: { bg: Colors.lilac, label: Colors.indigo, title: Colors.ink, line: Colors.slate },
-  missed: { bg: Colors.sun, label: Colors.rust, title: Colors.rust, line: Colors.rust },
-  invite: { bg: Colors.sun, label: Colors.rust, title: Colors.ink, line: Colors.slate },
-  plain: { bg: Colors.white, label: Colors.indigo, title: Colors.ink, line: Colors.slate },
-  paused: { bg: Colors.border, label: Colors.slate, title: Colors.ink, line: Colors.slate },
-};
-
-/** The big coloured card at the top of Home (Figma redesign: Hero card) */
-function Hero({
-  tone,
-  label,
-  title,
-  line,
-  art,
-  children,
-}: {
-  tone: Tone;
-  label: string;
-  title: string;
-  line?: string;
-  art?: ReactNode;
-  children?: ReactNode;
-}) {
-  const t = TONES[tone];
-  return (
-    <View
-      style={[styles.hero, { backgroundColor: t.bg }, tone === "plain" && Shadows.card]}
-      accessibilityLiveRegion="polite"
-    >
-      <View style={styles.heroTop}>
-        <View style={styles.heroTexts}>
-          <AppText style={[styles.heroLabel, { color: t.label }]}>{label.toUpperCase()}</AppText>
-          <AppText style={[styles.heroTitle, { color: t.title }]} accessibilityRole="header">
-            {title}
-          </AppText>
-          {line ? <AppText style={[styles.heroLine, { color: t.line }]}>{line}</AppText> : null}
-        </View>
-        {art}
-      </View>
-      {children}
-    </View>
-  );
-}
-
 /**
  * Home's "Today" section (Figma redesign 04–06): a hero card for how today is
  * going for one person, plus the extra card or buttons that state needs.
@@ -118,7 +70,7 @@ export function TodayCard(props: Props) {
   switch (state.kind) {
     case "loading":
       return (
-        <View style={[styles.hero, styles.loading]} accessibilityLabel="Loading today's check-in">
+        <View style={styles.loading} accessibilityLabel="Loading today's check-in">
           <ActivityIndicator color={Colors.indigo} />
           <AppText style={styles.cardLine}>Loading today…</AppText>
         </View>
@@ -456,38 +408,6 @@ function TimelineIcon({ kind }: { kind: TimelineItem["kind"] }) {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    padding: 22,
-    gap: 16,
-    alignSelf: "stretch",
-    borderRadius: 28,
-  },
-  heroTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  heroTexts: {
-    flex: 1,
-    gap: 6,
-  },
-  heroLabel: {
-    fontSize: 14,
-    lineHeight: 18,
-    letterSpacing: 0.8,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  heroTitle: {
-    fontSize: 30,
-    lineHeight: 34,
-    letterSpacing: -0.6,
-    fontFamily: FontFamily.bold,
-  },
-  heroLine: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontFamily: FigtreeFont.medium,
-  },
   artCircle: {
     width: 64,
     height: 64,
@@ -497,6 +417,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loading: {
+    padding: 22,
+    borderRadius: 28,
     backgroundColor: Colors.white,
     flexDirection: "row",
     alignItems: "center",

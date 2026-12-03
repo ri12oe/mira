@@ -5,7 +5,11 @@ import { DemoSheet } from "@/components/demo-sheet";
 import { Dot } from "@/components/dot";
 import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
+import { PrimaryButton } from "@/components/primary-button";
+import { SecondaryButton } from "@/components/secondary-button";
 import { SelfCheckInCard } from "@/components/self-check-in-card";
+import { StatusPill } from "@/components/status-pill";
+import { ThisWeek } from "@/components/this-week";
 import { SyncBanner } from "@/components/sync-banner";
 import { FigtreeFont, FontFamily } from "@/constants/fonts";
 import { Backup, useCaregiverSetup } from "@/context/caregiver-setup";
@@ -23,7 +27,7 @@ import {
 import { avatarColors } from "@/utils/avatar-colors";
 import { feelProblem, feelSuccess, feelTap } from "@/utils/haptics";
 import { joinNames } from "@/utils/day-period";
-import { localDateKey, localMinutes } from "@/utils/local-date";
+import { localDateKey, localMinutes, weekKeys } from "@/utils/local-date";
 import { nextCheckInLabel } from "@/utils/today-state";
 import * as Linking from "expo-linking";
 import { router, useFocusEffect } from "expo-router";
@@ -32,22 +36,8 @@ import { Pressable, ScrollView, StyleSheet, View, RefreshControl } from "react-n
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
-const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const GREEN = Colors.mintInk;
-const LILAC = Colors.lilac;
-const SUN = Colors.sun;
-const RISE = Colors.rust;
+import { Colors, Shadows } from "@/constants/theme";
 const HELP = Colors.danger;
-const HELP_BG = Colors.alertBg3;
-const HELP_BORDER = Colors.alertBorder;
-const AMBER_BG = Colors.amberPale;
-const AMBER_TEXT = Colors.amberInk2;
 
 function HelpIcon() {
   return (
@@ -236,31 +226,17 @@ export default function SelfHome() {
         }
       >
         <SyncBanner />
-        {(reminders.status === "off" || reminders.status === "denied") &&
-          !remindersCardDismissed && (
-            <View style={styles.remindersCard}>
-              <AlertsCard
-                self
-                status={reminders.status}
-                busy={reminders.busy}
-                problem={reminders.problem}
-                onTurnOn={reminders.turnOn}
-                onDismiss={dismissRemindersCard}
-                name={yourFirstName}
-              />
-            </View>
-          )}
         <View style={styles.header}>
           <View style={styles.headerText}>
             <AppText style={styles.date}>{dateLabel}</AppText>
-            <AppText style={styles.greeting}>
+            <AppText style={styles.greeting} accessibilityRole="header">
               {greeting}
               {name ? `, ${name}` : ""}
             </AppText>
           </View>
           {isDemo && (
             <Pressable
-              style={styles.demoButton}
+              style={({ pressed }) => [styles.demoButton, pressed && styles.pressed]}
               onPress={() => setDemoOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="Demo controls"
@@ -276,6 +252,19 @@ export default function SelfHome() {
           />
         </View>
 
+        {(reminders.status === "off" || reminders.status === "denied") &&
+          !remindersCardDismissed && (
+            <AlertsCard
+              self
+              status={reminders.status}
+              busy={reminders.busy}
+              problem={reminders.problem}
+              onTurnOn={reminders.turnOn}
+              onDismiss={dismissRemindersCard}
+              name={yourFirstName}
+            />
+          )}
+
         <SelfCheckInCard
           windowStart={windowStart}
           windowEnd={windowEnd}
@@ -290,7 +279,7 @@ export default function SelfHome() {
         />
         {checkInProblem && (
           <AppText
-            style={[styles.problem, styles.checkInProblem]}
+            style={styles.problem}
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
           >
@@ -314,55 +303,47 @@ export default function SelfHome() {
                 ? "Add someone in My people, so they're told if you miss a check-in."
                 : "Send your invite from My people, then tap “said yes” once they agree."}
             </AppText>
-            <AppText style={styles.warningLink}>Open My people</AppText>
+            <AppText style={styles.warningLink}>Open My people ›</AppText>
           </Pressable>
         )}
 
         {backups.length > 0 && (
-          <View style={styles.people}>
-            <AppText style={styles.sectionTitle}>My people</AppText>
-            <View style={styles.peopleList}>
-              {backups.map((backup, index) => (
+          <View style={styles.section}>
+            <AppText style={styles.sectionTitle} accessibilityRole="header">
+              IF YOU MISS A CHECK-IN
+            </AppText>
+            {backups.map((backup, index) => (
+              <View key={backup.id} style={styles.person}>
                 <View
-                  key={backup.id}
-                  style={[styles.person, index > 0 && styles.personDivider]}
+                  style={[
+                    styles.avatar,
+                    { backgroundColor: avatarColors(index).background },
+                  ]}
                 >
-                  <View
-                    style={[
-                      styles.avatar,
-                      { backgroundColor: avatarColors(index).background },
-                    ]}
+                  <AppText
+                    style={[styles.avatarText, { color: avatarColors(index).text }]}
                   >
-                    <AppText
-                      style={[
-                        styles.avatarText,
-                        { color: avatarColors(index).text },
-                      ]}
-                    >
-                      {backup.name.charAt(0).toUpperCase()}
-                    </AppText>
-                  </View>
-                  <View style={styles.personText}>
-                    <AppText style={styles.personName}>{backup.name}</AppText>
-                    <AppText style={styles.personRelationship}>
-                      My {backup.relationship.toLowerCase()}
-                    </AppText>
-                  </View>
-                  <Pressable
-                    onPress={() => call(backup)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Call ${backup.name}`}
-                    style={({ pressed }) => [
-                      styles.callButton,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <PhoneIcon size={18} color={PRIMARY} />
-                    <AppText style={styles.callText}>Call</AppText>
-                  </Pressable>
+                    {backup.name.charAt(0).toUpperCase()}
+                  </AppText>
                 </View>
-              ))}
-            </View>
+                <View style={styles.personText}>
+                  <AppText style={styles.personName}>{backup.name}</AppText>
+                  <AppText style={styles.personRelationship}>{backup.relationship}</AppText>
+                </View>
+                <StatusPill
+                  status={backup.confirmed ? "okay" : "waiting"}
+                  label={backup.confirmed ? "Said yes" : "Not yet"}
+                />
+                <Pressable
+                  onPress={() => call(backup)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call ${backup.name}`}
+                  style={({ pressed }) => [styles.callButton, pressed && styles.pressed]}
+                >
+                  <PhoneIcon size={20} color={Colors.indigo} />
+                </Pressable>
+              </View>
+            ))}
             {callProblem && (
               <AppText style={styles.problem} accessibilityRole="alert">
                 {callProblem}
@@ -371,14 +352,20 @@ export default function SelfHome() {
           </View>
         )}
 
+        {activity && !paused && (
+          <ThisWeek
+            week={weekKeys(todayKey)}
+            todayKey={todayKey}
+            checkIns={activity.checkIns}
+            days={days}
+          />
+        )}
+
         <Pressable
           onPress={() => setHelpOpen(true)}
           accessibilityRole="button"
           accessibilityLabel="I need help"
-          style={({ pressed }) => [
-            styles.helpButton,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.helpButton, pressed && styles.pressed]}
         >
           <HelpIcon />
           <AppText style={styles.helpText}>I need help</AppText>
@@ -406,25 +393,16 @@ export default function SelfHome() {
                   ]}
                 >
                   <AppText
-                    style={[
-                      styles.avatarText,
-                      { color: avatarColors(index).text },
-                    ]}
+                    style={[styles.avatarText, { color: avatarColors(index).text }]}
                   >
                     {backup.name.charAt(0).toUpperCase()}
                   </AppText>
                 </View>
-                <View style={styles.personText}>
-                  <AppText style={styles.personName}>{backup.name}</AppText>
-                  <AppText style={styles.personRelationship}>
-                    My {backup.relationship.toLowerCase()}
-                  </AppText>
-                </View>
+                <AppText style={[styles.personName, styles.helpName]} numberOfLines={1}>
+                  {backup.name}
+                </AppText>
                 <Pressable
-                  style={({ pressed }) => [
-                    styles.helpCall,
-                    pressed && styles.pressed,
-                  ]}
+                  style={({ pressed }) => [styles.helpCall, pressed && styles.pressed]}
                   accessibilityRole="button"
                   accessibilityLabel={`Call ${backup.name}`}
                   onPress={() => {
@@ -436,10 +414,7 @@ export default function SelfHome() {
                   <AppText style={styles.helpCallText}>Call</AppText>
                 </Pressable>
                 <Pressable
-                  style={({ pressed }) => [
-                    styles.helpText2,
-                    pressed && styles.pressed,
-                  ]}
+                  style={({ pressed }) => [styles.helpTextButton, pressed && styles.pressed]}
                   accessibilityRole="button"
                   accessibilityLabel={`Text ${backup.name}`}
                   onPress={() => {
@@ -447,34 +422,22 @@ export default function SelfHome() {
                     reach(backup, "text");
                   }}
                 >
-                  <MessageIcon size={18} color={RISE} />
+                  <MessageIcon size={18} color={Colors.indigo} />
                   <AppText style={styles.helpTextLabel}>Text</AppText>
                 </Pressable>
               </View>
             ))}
           </View>
         ) : (
-          <Pressable
-            style={({ pressed }) => [
-              styles.sheetPrimary,
-              pressed && styles.pressed,
-            ]}
-            accessibilityRole="button"
+          <PrimaryButton
+            label="Add someone"
             onPress={() => {
               setHelpOpen(false);
-              router.push("/selfSetup3");
+              router.navigate("/selfPeople");
             }}
-          >
-            <AppText style={styles.sheetPrimaryText}>Add someone</AppText>
-          </Pressable>
+          />
         )}
-        <Pressable
-          style={styles.sheetCancel}
-          accessibilityRole="button"
-          onPress={() => setHelpOpen(false)}
-        >
-          <AppText style={styles.sheetCancelText}>Not now</AppText>
-        </Pressable>
+        <SecondaryButton label="Not now" onPress={() => setHelpOpen(false)} />
       </BottomSheet>
       {isDemo && (
         <DemoSheet
@@ -494,21 +457,21 @@ export default function SelfHome() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    gap: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 32,
   },
   header: {
-    marginTop: 12,
-    marginBottom: 20,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 12,
   },
   headerText: {
@@ -516,216 +479,166 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   date: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.semiBold,
     fontSize: 16,
   },
   greeting: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 30,
-    lineHeight: 34,
+    fontSize: 28,
+    lineHeight: 33,
     letterSpacing: -0.6,
   },
-  remindersCard: {
-    marginTop: 8,
+  demoButton: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    justifyContent: "center",
+    borderRadius: 999,
+    backgroundColor: Colors.amberPale,
   },
-  checkInProblem: {
-    marginTop: 12,
+  demoButtonText: {
+    color: Colors.amberInk2,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 15,
+  },
+  problem: {
+    color: Colors.alertDeep,
+    fontFamily: FigtreeFont.semiBold,
+    fontSize: 16,
+    lineHeight: 23,
   },
   warning: {
-    marginTop: 16,
-    padding: 16,
     gap: 6,
-    borderRadius: 18,
-    backgroundColor: AMBER_BG,
+    padding: 18,
+    borderRadius: 24,
+    backgroundColor: Colors.amberPale,
   },
   warningTitle: {
-    color: AMBER_TEXT,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.extraBold,
     fontSize: 17,
     lineHeight: 23,
   },
   warningBody: {
-    color: AMBER_TEXT,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.medium,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 22,
   },
   warningLink: {
     marginTop: 4,
-    color: PRIMARY,
+    color: Colors.amberInk2,
     fontFamily: FigtreeFont.extraBold,
-    fontSize: 15,
+    fontSize: 16,
   },
-  people: {
-    marginTop: 24,
+  section: {
     gap: 10,
   },
   sectionTitle: {
-    color: INK,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-  },
-  peopleList: {
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
+    color: Colors.slate,
+    fontFamily: FigtreeFont.extraBold,
+    fontSize: 14,
+    letterSpacing: 0.8,
   },
   person: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-  },
-  personDivider: {
-    borderTopWidth: 1,
-    borderTopColor: Colors.divider,
+    gap: 12,
+    padding: 16,
+    borderRadius: 24,
+    backgroundColor: Colors.white,
+    ...Shadows.card,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: MINT,
-    justifyContent: "center",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
+    justifyContent: "center",
   },
   avatarText: {
-    color: GREEN,
-    fontSize: 20,
     fontFamily: FigtreeFont.extraBold,
+    fontSize: 19,
   },
   personText: {
     flex: 1,
     gap: 2,
   },
   personName: {
-    color: INK,
-    fontSize: 18,
+    color: Colors.ink,
     fontFamily: FigtreeFont.extraBold,
+    fontSize: 18,
   },
   personRelationship: {
-    color: SUBTITLE,
-    fontSize: 15,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
+    fontSize: 15,
   },
   callButton: {
-    minHeight: 48,
-    paddingHorizontal: 18,
-    flexDirection: "row",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.lilac,
     alignItems: "center",
-    gap: 8,
-    borderRadius: 16,
-    backgroundColor: LILAC,
-  },
-  callText: {
-    color: PRIMARY,
-    fontSize: 17,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  problem: {
-    color: HELP,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
+    justifyContent: "center",
   },
   helpButton: {
-    marginTop: 24,
-    height: 64,
+    minHeight: 60,
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     gap: 10,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: HELP_BORDER,
-    backgroundColor: HELP_BG,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.alertBorder,
+    backgroundColor: Colors.white,
   },
   helpText: {
     color: HELP,
-    fontSize: 18,
     fontFamily: FigtreeFont.extraBold,
-  },
-  pressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
+    fontSize: 18,
   },
   helpList: {
-    gap: 10,
+    gap: 12,
   },
   helpRow: {
-    padding: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
-    backgroundColor: Colors.white,
+  },
+  helpName: {
+    flex: 1,
   },
   helpCall: {
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 14,
-    backgroundColor: HELP,
+    borderRadius: 999,
+    backgroundColor: Colors.indigo,
   },
   helpCallText: {
     color: Colors.white,
-    fontSize: 16,
     fontFamily: FigtreeFont.extraBold,
+    fontSize: 16,
   },
-  helpText2: {
+  helpTextButton: {
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 14,
-    backgroundColor: SUN,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
   },
   helpTextLabel: {
-    color: RISE,
-    fontSize: 16,
+    color: Colors.indigo,
     fontFamily: FigtreeFont.extraBold,
-  },
-  sheetPrimary: {
-    height: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 18,
-    backgroundColor: PRIMARY,
-  },
-  sheetPrimaryText: {
-    color: Colors.white,
-    fontSize: 19,
-    fontFamily: FigtreeFont.bold,
-  },
-  sheetCancel: {
-    height: 52,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  sheetCancelText: {
-    color: SUBTITLE,
-    fontSize: 17,
-    fontFamily: FigtreeFont.bold,
-  },
-  demoButton: {
-    height: 48,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 16,
-    backgroundColor: LILAC,
-  },
-  demoButtonText: {
-    color: PRIMARY,
-    fontFamily: FigtreeFont.bold,
     fontSize: 16,
+  },
+  pressed: {
+    opacity: 0.85,
   },
 });

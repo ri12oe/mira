@@ -26,13 +26,13 @@ import { forgetThisPhone } from "@/lib/push";
 import { formatTimeRange } from "@/utils/format-time-short";
 import { router } from "expo-router";
 import { Image } from "expo-image";
-import { ReactNode, useState } from "react";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-import { ToggleSwitch } from "@/components/toggle-switch";
+import { SettingsRow, SettingsSection, SettingsSwitch } from "@/components/settings-rows";
+import { isBiggerText, setBiggerText } from "@/lib/text-size";
 
-import { Colors, Shadows } from "@/constants/theme";
+import { Colors } from "@/constants/theme";
 
 export default function CaregiverSetting() {
   const {
@@ -68,6 +68,7 @@ export default function CaregiverSetting() {
     null,
   );
   const [alsoText, setAlsoText] = useState(true);
+  const [bigger, setBigger] = useState(isBiggerText);
 
   const updateCheckIn = (
     changes: Partial<
@@ -120,42 +121,53 @@ export default function CaregiverSetting() {
             ))}
           </View>
         )}
-        <Section title={name ? `${name}'s check-in` : "Their check-in"}>
-          <Row
+        <SettingsSection title={name ? `${name}'s check-in` : "Their check-in"}>
+          <SettingsRow
             icon={<ClockIcon size={22} color={Colors.indigo} />}
             label="Check-in window"
             value={formatTimeRange(start, end)}
             onPress={() => setSheet("window")}
           />
-          <Row
+          <SettingsRow
             icon={<MessageIcon size={22} color={Colors.indigo} />}
             label={name ? `How ${name} checks in` : "How they check in"}
             value={METHOD_LABELS[method]}
             onPress={() => setSheet("method")}
           />
-          <Row
+          <SettingsRow
             icon={<BellIcon size={22} color={Colors.indigo} />}
             label="Extra time before alerts"
             value={formatMinutes(extraMinutes).replace("minutes", "min")}
             onPress={() => setSheet("extraTime")}
           />
-          <SwitchRow
+          <SettingsSwitch
             label="Pause check-ins"
             hint="For trips or hospital stays. Nobody is alerted."
             value={paused}
             onValueChange={(value) => updateCheckIn({ paused: value })}
           />
-        </Section>
-        <Section title="Your alerts">
-          <SwitchRow
+        </SettingsSection>
+        <SettingsSection title="Your alerts">
+          <SettingsSwitch
             label="Also text me"
             hint="In case an app alert doesn't come through."
             value={alsoText}
             onValueChange={setAlsoText}
           />
-        </Section>
-        <Section title="Account">
-          <Row
+        </SettingsSection>
+        <SettingsSection title="Easier to use">
+          <SettingsSwitch
+            label="Bigger text"
+            hint="Makes words in Mira easier to read."
+            value={bigger}
+            onValueChange={(value) => {
+              setBigger(value);
+              setBiggerText(value);
+            }}
+          />
+        </SettingsSection>
+        <SettingsSection title="Account">
+          <SettingsRow
             icon={
               yourPhotoUri ? (
                 <Image source={{ uri: yourPhotoUri }} style={styles.profilePhoto} contentFit="cover" />
@@ -167,12 +179,12 @@ export default function CaregiverSetting() {
             accessibilityLabel={`Your profile, ${yourFirstName.trim() || "you"}`}
             onPress={() => router.push("/caregiverProfile")}
           />
-          <Row
+          <SettingsRow
             icon={<HeartIcon size={22} color={Colors.indigo} />}
             label="Help and support"
             onPress={() => router.push("/helpAndSupport")}
           />
-        </Section>
+        </SettingsSection>
         <Pressable
           style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}
           onPress={signOut}
@@ -234,70 +246,6 @@ export default function CaregiverSetting() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <AppText style={styles.sectionTitle} accessibilityRole="header">
-        {title.toUpperCase()}
-      </AppText>
-      {children}
-    </View>
-  );
-}
-
-/** One white card that opens something (Figma redesign: Settings row) */
-function Row({
-  icon,
-  label,
-  value,
-  accessibilityLabel,
-  onPress,
-}: {
-  icon: ReactNode;
-  label: string;
-  value?: string;
-  accessibilityLabel?: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? (value ? `${label}, ${value}` : label)}
-    >
-      <View style={styles.iconTile}>{icon}</View>
-      <AppText style={styles.rowText}>{label}</AppText>
-      {value ? <AppText style={styles.rowValue}>{value}</AppText> : null}
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-        <Path d="m9 6 6 6-6 6" stroke={Colors.slate} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-      </Svg>
-    </Pressable>
-  );
-}
-
-function SwitchRow({
-  label,
-  hint,
-  value,
-  onValueChange,
-}: {
-  label: string;
-  hint: string;
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-}) {
-  return (
-    <View style={styles.row}>
-      <View style={styles.rowFrame}>
-        <AppText style={[styles.rowText, styles.switchLabel]}>{label}</AppText>
-        <AppText style={styles.rowHint}>{hint}</AppText>
-      </View>
-      <ToggleSwitch value={value} onValueChange={onValueChange} label={label} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -325,63 +273,9 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 10,
   },
-  section: {
-    gap: 10,
-  },
-  sectionTitle: {
-    color: Colors.slate,
-    fontFamily: FigtreeFont.extraBold,
-    fontSize: 14,
-    letterSpacing: 0.8,
-  },
-  row: {
-    minHeight: 64,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    borderRadius: 22,
-    backgroundColor: Colors.white,
-    ...Shadows.card,
-  },
-  iconTile: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: Colors.lilac,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
   profilePhoto: {
     width: "100%",
     height: "100%",
-  },
-  rowFrame: {
-    flex: 1,
-    gap: 2,
-  },
-  rowText: {
-    flex: 1,
-    color: Colors.ink,
-    fontFamily: FigtreeFont.bold,
-    fontSize: 17,
-    lineHeight: 22,
-  },
-  switchLabel: {
-    flex: 0,
-  },
-  rowValue: {
-    color: Colors.slate,
-    fontFamily: FigtreeFont.semiBold,
-    fontSize: 16,
-  },
-  rowHint: {
-    color: Colors.slate,
-    fontFamily: FigtreeFont.medium,
-    fontSize: 15,
-    lineHeight: 20,
   },
   signOut: {
     alignSelf: "center",

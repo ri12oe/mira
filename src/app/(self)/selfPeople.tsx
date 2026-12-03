@@ -27,18 +27,10 @@ import MessageIcon from "@/components/icons/MessageIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 
-import { Colors } from "@/constants/theme";
-const INK = Colors.ink;
-const SUBTITLE = Colors.slate;
+import { StatusPill } from "@/components/status-pill";
+import { formatMinutes } from "@/components/extra-time-picker";
+import { Colors, Shadows } from "@/constants/theme";
 const PRIMARY = Colors.indigo;
-const BACKGROUND = Colors.canvas;
-const BORDERCOLOR = Colors.border;
-const MINT = Colors.mint;
-const GREEN = Colors.mintInk;
-const SUN = Colors.sun;
-const RISE = Colors.rust;
-const LILAC = Colors.lilac;
-const PROBLEM = Colors.danger;
 
 export default function SelfPeople() {
   const { yourFirstName, backups, update, takerId, applyBackupConfirmations } =
@@ -195,9 +187,11 @@ export default function SelfPeople() {
       >
         <SyncBanner />
         <View style={styles.header}>
-          <AppText style={styles.title}>My people</AppText>
+          <AppText style={styles.title} accessibilityRole="header">
+            My people
+          </AppText>
           <AppText style={styles.subtitle}>
-            They get a message if you don&apos;t check in.
+            If you miss a check-in, Mira tells them in this order.
           </AppText>
         </View>
 
@@ -206,10 +200,7 @@ export default function SelfPeople() {
           const busy = busyId === backup.id;
           const colors = avatarColors(index);
           return (
-            <View
-              key={backup.id}
-              style={[styles.cardShadow, isConnected && styles.cardConnected]}
-            >
+            <View key={backup.id} style={styles.cardShadow}>
               <View style={styles.cardClip}>
                 <SwipeToDelete label={backup.name} onDelete={() => removeBackup(backup.id)}>
                   <View style={styles.card}>
@@ -227,16 +218,14 @@ export default function SelfPeople() {
                 <View style={styles.cardText}>
                   <AppText style={styles.name}>{backup.name}</AppText>
                   <AppText style={styles.subtext}>
-                    {isConnected
-                      ? `My ${backup.relationship.toLowerCase()}`
-                      : `Waiting for ${backup.name} to say yes`}
+                    {backup.relationship} ·{" "}
+                    {index === 0 ? "first" : `${formatMinutes(backup.alertAfter).replace("minutes", "min")} later`}
                   </AppText>
                 </View>
-                {isConnected && (
-                  <View style={styles.pill}>
-                    <AppText style={styles.pillText}>Connected</AppText>
-                  </View>
-                )}
+                <StatusPill
+                  status={isConnected ? "okay" : "waiting"}
+                  label={isConnected ? "Said yes" : "Not yet"}
+                />
               </Pressable>
 
               {isConnected ? (
@@ -245,50 +234,44 @@ export default function SelfPeople() {
                     onPress={() => reach(backup, "call")}
                     accessibilityRole="button"
                     accessibilityLabel={`Call ${backup.name}`}
-                    style={({ pressed }) => [
-                      styles.action,
-                      { backgroundColor: LILAC },
-                      pressed && styles.pressed,
-                    ]}
+                    style={({ pressed }) => [styles.action, pressed && styles.pressed]}
                   >
                     <PhoneIcon size={20} color={PRIMARY} />
-                    <AppText style={[styles.actionText, { color: PRIMARY }]}>Call</AppText>
+                    <AppText style={styles.actionText}>Call</AppText>
                   </Pressable>
                   <Pressable
                     onPress={() => reach(backup, "text")}
                     accessibilityRole="button"
                     accessibilityLabel={`Text ${backup.name}`}
-                    style={({ pressed }) => [
-                      styles.action,
-                      { backgroundColor: SUN },
-                      pressed && styles.pressed,
-                    ]}
+                    style={({ pressed }) => [styles.action, pressed && styles.pressed]}
                   >
-                    <MessageIcon size={20} color={RISE} />
-                    <AppText style={[styles.actionText, { color: RISE }]}>Text</AppText>
+                    <MessageIcon size={20} color={PRIMARY} />
+                    <AppText style={styles.actionText}>Text</AppText>
                   </Pressable>
                 </View>
               ) : (
-                <View style={styles.links}>
+                <View style={styles.actions}>
                   {busy ? (
                     <ActivityIndicator color={PRIMARY} accessibilityLabel="Sending" />
                   ) : (
                     <>
                       <Pressable
                         onPress={() => sendInvite(backup)}
-                        hitSlop={10}
                         accessibilityRole="button"
                         accessibilityLabel={`Send the invite to ${backup.name}`}
+                        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
                       >
-                        <AppText style={styles.linkText}>Send invite</AppText>
+                        <AppText style={styles.actionText}>Send invite</AppText>
                       </Pressable>
                       <Pressable
                         onPress={() => markConfirmed(backup)}
-                        hitSlop={10}
                         accessibilityRole="button"
                         accessibilityLabel={`${backup.name} said yes`}
+                        style={({ pressed }) => [styles.action, styles.actionOutline, pressed && styles.pressed]}
                       >
-                        <AppText style={styles.linkText}>{backup.name} said yes</AppText>
+                        <AppText style={styles.actionText} numberOfLines={1}>
+                          {backup.name} said yes
+                        </AppText>
                       </Pressable>
                     </>
                   )}
@@ -313,19 +296,19 @@ export default function SelfPeople() {
         )}
 
         <Pressable
-          style={styles.addButton}
+          style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           onPress={() => openSheet(null)}
           accessibilityRole="button"
           accessibilityLabel="Add someone"
         >
-          <PlusIcon />
+          <PlusIcon size={20} color={Colors.indigo} />
           <AppText style={styles.addButtonText}>Add someone</AppText>
         </Pressable>
 
         <View style={styles.privacy}>
-          <LockIcon size={24} color={GREEN} />
+          <LockIcon size={22} color={Colors.mintInk} />
           <AppText style={styles.privacyText}>
-            They only see whether you checked in. Nothing else.
+            They only see whether you checked in, and when. Nothing else.
           </AppText>
         </View>
       </ScrollView>
@@ -345,7 +328,7 @@ export default function SelfPeople() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BACKGROUND,
+    backgroundColor: Colors.canvas,
   },
   content: {
     flex: 1,
@@ -353,36 +336,35 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     gap: 14,
-    paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 32,
-    marginTop: 56,
   },
   header: {
     gap: 6,
+    marginBottom: 4,
   },
   title: {
-    color: INK,
+    color: Colors.ink,
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
+    fontSize: 34,
+    lineHeight: 40,
     letterSpacing: -0.7,
   },
   subtitle: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontFamily: FigtreeFont.medium,
     fontSize: 17,
-    lineHeight: 24.65,
+    lineHeight: 24,
   },
   // The shadow and the rounded clip are separate layers: clipping would cut the shadow off
   cardShadow: {
     borderRadius: 24,
     backgroundColor: Colors.white,
+    ...Shadows.card,
   },
   cardClip: {
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: BORDERCOLOR,
     overflow: "hidden",
   },
   card: {
@@ -390,27 +372,20 @@ const styles = StyleSheet.create({
     gap: 14,
     backgroundColor: Colors.white,
   },
-  cardConnected: {
-    shadowColor: INK,
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
-  },
   cardTop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     justifyContent: "center",
     alignItems: "center",
   },
   avatarText: {
-    fontSize: 22,
+    fontSize: 20,
     fontFamily: FigtreeFont.extraBold,
   },
   cardText: {
@@ -418,80 +393,67 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   name: {
-    color: INK,
+    color: Colors.ink,
     fontSize: 18,
     fontFamily: FigtreeFont.extraBold,
   },
   subtext: {
-    color: SUBTITLE,
+    color: Colors.slate,
     fontSize: 15,
     lineHeight: 21,
     fontFamily: FigtreeFont.medium,
   },
-  pill: {
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    backgroundColor: MINT,
-  },
-  pillText: {
-    color: GREEN,
-    fontSize: 14,
-    fontFamily: FigtreeFont.extraBold,
-  },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
   },
   action: {
-    flex: 1,
-    minHeight: 52,
+    flexGrow: 1,
+    flexBasis: 120,
+    minHeight: 50,
+    paddingHorizontal: 14,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    borderRadius: 16,
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
+  },
+  actionOutline: {
+    backgroundColor: Colors.white,
+    borderWidth: 1.5,
+    borderColor: Colors.lilacLine,
   },
   actionText: {
-    fontSize: 17,
-    fontFamily: FigtreeFont.extraBold,
-  },
-  links: {
-    flexDirection: "row",
-    gap: 20,
-    paddingLeft: 70, // lines up under the name, past the avatar
-  },
-  linkText: {
     color: PRIMARY,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: FigtreeFont.extraBold,
   },
   problem: {
-    color: PROBLEM,
+    color: Colors.alertDeep,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 22,
   },
   notice: {
-    color: GREEN,
+    color: Colors.mintInk,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 22,
   },
   addButton: {
-    height: 56,
+    minHeight: 58,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: Colors.lilacLine,
-    borderStyle: "dashed",
+    borderRadius: 999,
+    backgroundColor: Colors.lilac,
   },
   addButtonText: {
-    color: INK,
-    fontSize: 17,
+    color: PRIMARY,
+    fontSize: 18,
     fontFamily: FigtreeFont.extraBold,
   },
   privacy: {
@@ -499,15 +461,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 18,
-    backgroundColor: MINT,
+    borderRadius: 20,
+    backgroundColor: Colors.mint,
   },
   privacyText: {
     flex: 1,
-    color: Colors.mintDeep,
+    color: Colors.mintInk,
     fontFamily: FigtreeFont.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 22,
   },
   pressed: {
     transform: [{ scale: 0.97 }],

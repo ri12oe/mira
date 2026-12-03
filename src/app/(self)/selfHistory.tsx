@@ -51,7 +51,9 @@ export default function SelfHistory() {
           />
         }
       >
-        <AppText style={styles.title}>History</AppText>
+        <AppText style={styles.title} accessibilityRole="header">
+          History
+        </AppText>
         <HistoryCalendar
           entries={entries}
           days={days}
@@ -86,15 +88,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: 16,
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingBottom: 32,
-    marginTop: 56,
   },
   title: {
     color: INK,
     fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 35.2,
+    fontSize: 34,
+    lineHeight: 40,
     letterSpacing: -0.7,
   },
 });
