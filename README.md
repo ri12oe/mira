@@ -119,7 +119,9 @@ npx expo start
 | `npm start` | Start the Expo dev server |
 | `npm run android` / `npm run ios` / `npm run web` | Start and open on that platform |
 | `npm run lint` | Lint with ESLint (`expo lint`) |
-| `npx tsc --noEmit` | Type-check |
+| `npx tsc --noEmit` | Type-check the app |
+| `npm test` | Unit tests for `src/utils/` (Node's built-in test runner, no extra packages) |
+| `npx tsc --noEmit -p tests` | Type-check the unit tests |
 
 Backend tests are SQL scripts in `supabase/tests/`. Each runs inside a transaction that is rolled back, so nothing is kept, and prints `ALL CHECKS PASSED` or names the failed check:
 
@@ -128,6 +130,17 @@ npx supabase db query --linked -f supabase/tests/security-check.sql
 ```
 
 They cover security (people can't see each other's data), privacy, the scheduler (a whole day replayed minute by minute), replies, invites, Check in now, push tokens, account deletion, and the self and invited flows.
+
+Unit tests live in `tests/unit/` and cover time formatting, dates in each person's own time zone (including daylight saving), phone numbers, the Today card's state and History. `tests/alias-loader.mjs` lets Node understand the app's `@/` imports.
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request, with two jobs:
+
+- **App**: both type checks, lint and the unit tests.
+- **Database**: `supabase start` builds a fresh database from `supabase/migrations/` on GitHub's machine, then [`supabase/tests/run-all.sh`](supabase/tests/run-all.sh) runs every SQL check, loads the demo seed and checks it. No secrets are used and the real project is never touched.
+
+With Docker installed you can run the database job locally: `npx supabase start`, then `bash supabase/tests/run-all.sh`.
 
 ## Demo
 
@@ -181,7 +194,11 @@ supabase/
   migrations/   Database schema, security rules and scheduler (SQL)
   functions/    Edge Functions: send-invite, confirm-invite, deliver-sends,
                 twilio-inbound, twilio-voice, twilio-status, delete-account
-  tests/        SQL checks
+  tests/        SQL checks (run-all.sh runs them all)
+tests/
+  unit/         Unit tests for src/utils (npm test)
+.github/
+  workflows/    CI: type checks, lint, unit tests and SQL checks
 assets/images/  App icon, Android icons, splash and favicon
 ```
 

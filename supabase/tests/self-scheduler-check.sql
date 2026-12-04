@@ -18,7 +18,10 @@ declare
   me uuid := gen_random_uuid(); lin uuid := gen_random_uuid();
   sam uuid := gen_random_uuid(); kim uuid := gen_random_uuid();
   lee uuid := gen_random_uuid(); bo uuid := gen_random_uuid();
-  day date := '2026-11-04'; -- a Wednesday, after "now", so Ana has joined by then
+  -- The replayed week is always in the future (next Wednesday after today),
+  -- so the people set up "now" have joined before it. Fixed November dates
+  -- stopped working once the real date passed them (Dec 2026).
+  day date := current_date + 1 + (10 - extract(isodow from current_date + 1)::int) % 7;
   indy text := 'America/Indianapolis';
   me_ci uuid; lin_ci uuid; n int; r record; sam_sms uuid; lin_prompt uuid;
 begin

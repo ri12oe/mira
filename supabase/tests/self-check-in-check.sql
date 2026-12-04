@@ -13,7 +13,11 @@ declare
   a uuid := '00000000-0000-0000-0000-00000000000a';  -- Ana, for herself
   b uuid := '00000000-0000-0000-0000-00000000000b';  -- a caregiver
   me uuid := gen_random_uuid(); lin uuid := gen_random_uuid(); sam uuid := gen_random_uuid();
-  wed date := '2026-11-04'; thu date := '2026-11-05'; fri date := '2026-11-06'; sat date := '2026-11-07';
+  -- The replayed week is always in the future (next Wednesday after today),
+  -- so the people set up "now" have joined before it. Fixed November dates
+  -- stopped working once the real date passed them (Dec 2026).
+  wed date := current_date + 1 + (10 - extract(isodow from current_date + 1)::int) % 7;
+  thu date := wed + 1; fri date := wed + 2; sat date := wed + 3;
   indy text := 'America/Indianapolis';
   n int; res text; st text; ci uuid;
 begin
@@ -78,9 +82,9 @@ begin
 
   -- CI6: on a break, nothing is recorded
   update public.takers set paused = true where id = me;
-  select public.check_in_self_at(a, ('2026-11-09'::date + time '07:00') at time zone indy) into res;
+  select public.check_in_self_at(a, ((wed + 5) + time '07:00') at time zone indy) into res;
   assert res = 'paused', 'CI6 on a break should say paused, got ' || res;
-  select count(*) into n from public.check_ins where taker_id = me and local_date = '2026-11-09';
+  select count(*) into n from public.check_ins where taker_id = me and local_date = wed + 5;
   assert n = 0, 'CI6 no check-in on a break';
   update public.takers set paused = false where id = me;
 

@@ -17,7 +17,11 @@ declare
   l uuid := '00000000-0000-0000-0000-0000000000a3';
   x uuid := '00000000-0000-0000-0000-0000000000a4';
   lin_j uuid := gen_random_uuid(); lin_m uuid := gen_random_uuid(); mo uuid := gen_random_uuid();
-  wed date := '2026-11-04'; thu date := '2026-11-05'; sat date := '2026-11-07';
+  -- The replayed week is always in the future (next Wednesday after today),
+  -- so the people set up "now" have joined before it. Fixed November dates
+  -- stopped working once the real date passed them (Dec 2026).
+  wed date := current_date + 1 + (10 - extract(isodow from current_date + 1)::int) % 7;
+  thu date := wed + 1; sat date := wed + 3;
   indy text := 'America/Indianapolis';
   n int; res text; r record; st text;
 begin
@@ -150,10 +154,10 @@ begin
   -- I11: both on a break: nothing recorded
   update public.takers set paused = true where id in (lin_j, lin_m);
   set local role service_role;
-  select public.check_in_invited_at(l, ('2026-11-09'::date + time '08:00') at time zone indy) into res;
+  select public.check_in_invited_at(l, ((wed + 5) + time '08:00') at time zone indy) into res;
   reset role;
   assert res = 'paused', 'I11 on a break should say paused, got ' || res;
-  select count(*) into n from public.check_ins where taker_id in (lin_j, lin_m) and local_date = '2026-11-09';
+  select count(*) into n from public.check_ins where taker_id in (lin_j, lin_m) and local_date = wed + 5;
   assert n = 0, 'I11 nothing recorded on a break';
   update public.takers set paused = false where id in (lin_j, lin_m);
 

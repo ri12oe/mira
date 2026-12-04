@@ -1,0 +1,12 @@
+{
+  // Type-checks the unit tests with Node's types (node:test, node:assert).
+  // Kept apart from the app's tsconfig so phone code never sees Node-only APIs.
+  // Run: npx tsc --noEmit -p tests
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["unit/**/*.ts", "../expo-env.d.ts", "../.expo/types/**/*.ts"],
+  "exclude": []
+}

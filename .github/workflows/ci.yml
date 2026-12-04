@@ -1,0 +1,70 @@
+# Checks every push and pull request. Two jobs run side by side:
+#   app       – type checks, lint and unit tests (the same commands you run locally)
+#   database  – builds a fresh Supabase database from supabase/migrations on
+#               GitHub's machine and runs every SQL check against it
+# No secrets are needed: nothing here touches the real Supabase project.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# A newer push to the same branch cancels the run that's still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App (types, lint, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check (app)
+        run: npx tsc --noEmit
+
+      - name: Type check (tests)
+        run: npx tsc --noEmit -p tests
+
+      - name: Lint
+        run: npx expo lint
+
+      - name: Unit tests
+        run: npm test
+
+  database:
+    name: Database (SQL checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Installs the Supabase CLI from package.json, so CI uses your version
+      - run: npm ci
+
+      # Starts Postgres (with pg_cron, pg_net and Vault), Auth, Storage and
+      # Realtime in Docker and applies every migration. The rest isn't needed.
+      - name: Start a local Supabase
+        run: npx supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,supavisor
+
+      - name: Run the SQL checks
+        run: bash supabase/tests/run-all.sh
+
+      - name: Stop Supabase
+        if: always()
+        run: npx supabase stop --no-backup
