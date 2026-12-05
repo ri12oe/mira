@@ -687,6 +687,7 @@ export type Database = {
         }
         Returns: string
       }
+      taker_insights: { Args: { p_taker_id: string }; Returns: Json }
     }
     Enums: {
       check_in_kind: "scheduled" | "on_demand"

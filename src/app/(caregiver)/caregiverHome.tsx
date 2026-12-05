@@ -6,6 +6,7 @@ import { BackupSheet } from "@/components/backup-sheet";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { DemoSheet } from "@/components/demo-sheet";
 import { Chip } from "@/components/chip";
+import { InsightCard } from "@/components/insight-card";
 import {
   ExtraTimePicker,
   formatMinutes,
@@ -43,6 +44,7 @@ import {
 } from "@/context/caregiver-setup";
 import { useAlerts } from "@/hooks/use-alerts";
 import { useDemoAccount } from "@/hooks/use-demo-account";
+import { useInsights } from "@/hooks/use-insights";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { useTakerActivity } from "@/hooks/use-taker-activity";
 import { markCheckedIn } from "@/lib/check-ins";
@@ -195,6 +197,8 @@ export default function CaregiverHome() {
     { kind: "week" },
   );
   const pull = usePullToRefresh(refresh);
+  // "Mira noticed…": reloads with the activity, so a new check-in updates it
+  const insights = useInsights(takerId, activity);
 
   const schedule = { paused, days, windowEnd, timeZone };
   const today = todayState(activity, schedule, todayKey, now);
@@ -472,6 +476,9 @@ export default function CaregiverHome() {
                 <AppText style={styles.iconTileLabel}>Call {displayName}</AppText>
               </Pressable>
             </View>
+            {today.kind !== "notJoined" && insights && (
+              <InsightCard insights={insights} name={displayName} />
+            )}
             {today.kind !== "notJoined" && (
               <ThisWeek
                 week={weekKeys(todayKey)}

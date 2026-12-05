@@ -152,11 +152,19 @@ begin
       v_ends := (d + make_interval(mins => t.window_end)) at time zone tz;
       v_alert_at := (d + make_interval(mins => t.window_end + t.extra_minutes)) at time zone tz;
       -- Varied but repeatable times: on time somewhere inside the window,
-      -- late a little after it ends (before anyone is alerted)
-      answered_at := case outcome
+      -- late a little after it ends (before anyone is alerted).
+      -- Lin usually answers around 9:10-9:25, but this past week around
+      -- 9:50-10:05, so Home shows "Mira noticed… later than usual"
+      -- (taker_insights). Mo is steady, around 8:05-8:25.
+      answered_at := case
+        when outcome = 'on_time' and t.id = lin and n <= 7 then v_starts + make_interval(mins => 50 + (n * 7) % 16)
+        when outcome = 'on_time' and t.id = lin then v_starts + make_interval(mins => 8 + (n * 5) % 18)
+        when outcome = 'on_time' and t.id = mo then v_starts + make_interval(mins => 5 + (n * 7) % 21)
+      end;
+      answered_at := coalesce(answered_at, case outcome
         when 'on_time' then v_starts + make_interval(mins => 4 + (n * 37 + t.window_start) % (t.window_end - t.window_start - 10))
         when 'late' then v_ends + make_interval(mins => 6 + n % 15)
-      end;
+      end);
 
       insert into public.check_ins (
         taker_id, kind, local_date, window_starts_at, window_ends_at, alert_at,
