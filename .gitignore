@@ -49,3 +49,6 @@ service-account*.json
 
 # Firebase client config: provided to EAS Build as the GOOGLE_SERVICES_JSON file variable
 google-services.json
+
+# Claude Code local files
+.claude/

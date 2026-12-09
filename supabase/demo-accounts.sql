@@ -4,13 +4,14 @@
 --   npx supabase db query --linked -f supabase/demo-accounts.sql
 --
 -- seed-demo.sql does this for the seeded accounts. This is for testing the
--- real sign-up flow on the demo numbers (+1 312 555 0101 to 0105).
+-- real sign-up flow on the demo numbers (+1 312 555 0101 to 0107).
 -- Demo controls only ever act on the caller's own people.
 
 insert into public.demo_accounts (id)
 select u.id
 from auth.users u
-where u.phone in ('13125550101', '13125550102', '13125550103', '13125550104', '13125550105')
+where u.phone in ('13125550101', '13125550102', '13125550103', '13125550104', '13125550105',
+                  '13125550106', '13125550107')
 on conflict (id) do nothing;
 
 -- Who has the Demo button now
